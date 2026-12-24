@@ -1,57 +1,66 @@
 # Shopwise+ — AI-Assisted E-Commerce Platform
 
-A security-hardened, full-stack e-commerce web application built with **React 19, Vite, Express 5, and MongoDB/Mongoose**, featuring server-authoritative Razorpay payments (with local mock mode), expiring atomic inventory reservations, a role-protected admin console, and a catalog-aware OpenAI shopping assistant.
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20M0-47A248?logo=mongodb&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-shopwise--q9d2.onrender.com-b85c39)](https://shopwise-q9d2.onrender.com)
 
+A security-hardened, full-stack e-commerce web application built with **React 19, Vite, Express 5, and MongoDB Atlas**, featuring server-authoritative order-first payments, strict COD vs. online order lifecycles, atomic expiring inventory reservations, a role-protected admin console, and a catalog-aware OpenAI shopping assistant.
+
+> **Live Demo:** https://shopwise-q9d2.onrender.com  
 > **GitHub:** https://github.com/Avani02d/e-commerce-website  
-> **Live Demo:** _Pending deployment (Render Blueprint ready in `render.yaml`)_
+> **Release:** `v1.0.0`  
+> **Demo Notice:** Online payments are disabled on the public deployment (`PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`). Simulated Cash-on-Delivery orders do not charge real money or ship physical products. *(Render Free instances sleep after idle; the first cold request may take ~30–50 seconds.)*
 
-## Screenshots
+## Production Screenshots
 
 | Light Storefront | Dark Storefront |
 |---|---|
-| ![Shopwise+ Light Home](docs/screenshots/home-light.png) | ![Shopwise+ Dark Home](docs/screenshots/home-dark.png) |
+| ![Shopwise+ Live Light Home](docs/screenshots/production/01-home-light.png) | ![Shopwise+ Live Dark Home](docs/screenshots/production/02-home-dark.png) |
 
-| Order Tracking Timeline | AI Shopping Assistant |
+| Product Catalog | Product Details |
 |---|---|
-| ![Order Details Timeline](docs/screenshots/order-details.png) | ![AI Shopping Assistant](docs/screenshots/ai-assistant.png) |
+| ![Live Product Catalog](docs/screenshots/production/03-products.png) | ![Live Product Details](docs/screenshots/production/04-product-details.png) |
 
-| Admin Orders Dashboard | Mobile Layout (375×812) |
+| Cart & AI Assistant | Mobile Layout (375×812) |
 |---|---|
-| ![Admin Orders Dashboard](docs/screenshots/admin-orders.png) | ![Mobile Storefront](docs/screenshots/mobile-home.png) |
+| ![Live Cart & AI Assistant](docs/screenshots/production/07-ai-assistant.png) | ![Live Mobile Storefront](docs/screenshots/production/08-mobile-home.png) |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  User["Browser (React 19 + Vite)"] -->|"HTTPS / Same-Origin /api"| API["Express 5 API (server/app.js)"]
-  API -->|"Mongoose"| DB[("MongoDB 8")]
-  API -->|"HMAC Signature + REST Verify"| RZP["Razorpay Gateway / Mock Mode"]
-  RZP -->|"Raw-Body Webhook"| API
-  API -->|"Catalog-Only Grounding"| AI["OpenAI API / Demo Fallback"]
-  Sweeper["Reservation Sweeper"] -->|"Atomic Cancel & Restock"| DB
+  User["Browser (React 19 + Vite)"] -->|"HTTPS / Same-Origin /api"| Render["Render Web Service (Express 5)"]
+  Render -->|"Mongoose (TLS)"| Atlas[("MongoDB Atlas M0 (shopwise-prod)")]
+  Render -->|"HMAC + REST Verify (disabled in demo)"| RZP["Razorpay Gateway / Mock Mode"]
+  RZP -->|"Raw-Body Webhook"| Render
+  Render -->|"Catalog-Only Grounding"| AI["OpenAI API / Demo Fallback"]
+  Sweeper["Reservation Sweeper (Startup + 5m)"] -->|"Expire Online Orders Only"| Atlas
 ```
 
 ## Key Features
 
-- **Storefront:** Responsive light/dark theme UI, search, category filtering, price/name sorting, wishlist, and stock-aware persistent cart
-- **Authentication & RBAC:** HS256 JWT auth, outage-tolerant session checking, and DB-backed admin role re-validation
-- **Order-First Secure Checkout:** Server-calculated totals in integer paise, duplicate item aggregation, atomic stock reservation, and automatic 30-minute expiry for abandoned unpaid orders
-- **Payments & Webhooks:** Explicit `PAYMENT_MODE=disabled|mock|live` (`disabled` default, `mock` blocked in production, `rzp_live_*` blocked unless `ALLOW_LIVE_PAYMENTS=true`), timing-safe HMAC verification, replay protection, idempotency, and raw-body Razorpay webhook processing (`payment.captured`, `order.paid`, `payment.failed`)
-- **Admin Operations:** Metrics summary, order search/filtering, order detail inspection, status transitions, and full catalog CRUD
-- **AI Shopping Assistant:** Catalog-aware recommendations grounded only in public product data, with timeouts, rate limits, and demo fallback when `OPENAI_API_KEY` is unset
+- **Storefront:** Responsive light/dark themes, search, category filtering, price/name sorting, wishlist, and stock-aware persistent cart
+- **Auth & RBAC:** HS256 JWT authentication, outage-tolerant session checking, and DB-backed admin role re-validation
+- **Order-First Checkout & Lifecycle Separation:** Server-calculated totals in integer paise, duplicate-item aggregation, atomic stock reservation, per-user open COD order cap (`5`), order rate limiter (`20/15m`), and 30-minute reservation expiry strictly for unpaid **online** orders (confirmed COD orders never expire)
+- **Payments & Webhooks:** Explicit `PAYMENT_MODE=disabled|mock|live` (`disabled` default, `mock` blocked in production, `rzp_live_*` blocked unless `ALLOW_LIVE_PAYMENTS=true`), timing-safe HMAC verification, replay protection, idempotency, and raw-body Razorpay webhook processing
+- **Admin Console:** Order metrics, search/filtering, order detail inspection, status transitions, and full catalog CRUD
+- **AI Shopping Assistant:** Catalog-aware recommendations grounded only in public product data, with timeouts, rate limits, and automatic demo fallback when `OPENAI_API_KEY` is unset
+
+## Verified Quality & Performance
+
+- **Live Production Lighthouse (`https://shopwise-q9d2.onrender.com`, warm instance):** Performance **97**, Accessibility **100**, Best Practices **100**, SEO **100** (`0` binary failures)
+- **Live Production QA (Playwright):** **13 / 13 passed**, **0 console errors**, **0 page errors**, **0 failed requests**, **0px** horizontal overflow across `375×812`, `768×1024`, `1366×768`, and `1920×1080`
+- **Automated Regression Tests:** **31 / 31 passed** (`23` backend/security/payment/COD/concurrency tests, `3` DB outage HTTP `503` tests, `5` client checks) + local **18 / 18** Playwright E2E suite (`e2e/shopwise.e2e.mjs`)
+- **Security & Audits:** **0** production dependency vulnerabilities (root, client, server); **0** leaked secrets; **HSTS**, tight **CSP**, `nosniff`, `SAMEORIGIN`
 
 ## Tech Stack
 
 - **Frontend:** React 19, Vite 8, React Router 7, CSS custom properties
-- **Backend:** Node.js 22/24, Express 5, Mongoose 9, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`
-- **Integrations:** Razorpay SDK, OpenAI SDK
-- **DevOps & QA:** MongoDB 8, Docker (multi-stage non-root), Docker Compose, Render, GitHub Actions, `node:test`, Playwright, Lighthouse
-
-## Quality & Performance (Measured)
-
-- **Lighthouse (production build, `127.0.0.1`):** Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100**
-- **Automated Tests:** **27 / 27 passed** (19 backend/security/payment/reservation/webhook tests, 3 DB outage HTTP 503 tests, 5 client regression tests) + reproducible Playwright E2E suite (`e2e/shopwise.e2e.mjs`)
-- **Dependency Audits:** **0 vulnerabilities** across root, `client/`, and `server/`
+- **Backend:** Node.js 22+, Express 5, Mongoose 9, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`
+- **Cloud & CI:** Render (Free Web Service), MongoDB Atlas (M0 Free), GitHub Actions (CI with MongoDB 8 service), Docker (multi-stage non-root)
 
 ## Local Quick Start
 
@@ -61,34 +70,15 @@ npm ci --prefix client
 npm ci --prefix server
 ```
 
-Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`. Set `MONGO_URI`, a strong `JWT_SECRET` (32+ chars), and `PAYMENT_MODE=mock` for local checkout testing (with `VITE_ENABLE_PAYMENTS=true` in `client/.env`). Vite proxies `/api` to `http://localhost:5000` automatically in development.
+Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`. Set `MONGO_URI`, a strong `JWT_SECRET` (32+ chars), and `PAYMENT_MODE=mock` for local checkout testing (with `VITE_ENABLE_PAYMENTS=true` in `client/.env`). Vite proxies `/api` to `http://localhost:5000`.
 
 ```powershell
-# Optional if you prefer Docker instead of a local MongoDB service
-docker compose up -d mongo
-
-# Idempotent product seeding (safe to re-run)
-npm --prefix server run seed:products
-
-# Run frontend (http://localhost:5173) and API (http://localhost:5000)
-npm run dev
+npm --prefix server run seed:products   # Idempotent catalog seed
+npm run dev                             # http://localhost:5173 + http://localhost:5000
+npm run check                           # Production Vite build + server syntax checks
+npm test                                # DB outage (503) + client regression tests
+npm run test:server                     # Full backend integration & security suite
 ```
-
-## Testing & Verification
-
-```powershell
-npm run check          # Production Vite build + server syntax checks
-npm test               # DB outage (HTTP 503) + client security/build checks
-npm run test:server    # Full backend integration, payment, webhook & reservation tests
-```
-
-## Security Highlights
-
-- Order-first server-side amount calculation in integer paise (client-supplied amounts ignored)
-- Timing-safe HMAC verification, unique `razorpayPaymentId` index against replay, and idempotent duplicate handling
-- Abandoned unpaid order sweeper (`server/services/reservationService.js`) with atomic `findOneAndUpdate` claiming and late-webhook `refund_pending` flagging
-- `PAYMENT_MODE=mock` strictly rejected at startup and runtime when `NODE_ENV=production`
-- Helmet CSP tuned for Razorpay, strict CORS allowlist, Express 5-compatible NoSQL/prototype sanitizer, route-specific rate limiters, and fail-closed HTTP `503` DB outage responses
 
 ## API Overview
 
@@ -103,22 +93,11 @@ npm run test:server    # Full backend integration, payment, webhook & reservatio
 | Payments | `POST /api/payments/create-order`, `POST /api/payments/verify`, `POST /api/payments/webhook` |
 | AI | `POST /api/ai` |
 
-## Deployment (Render)
+## Known Limitations
 
-1. Push the repository to GitHub and verify GitHub Actions CI passes.
-2. Create a Web Service / Blueprint on Render from `render.yaml`.
-3. Add secrets in Render: `MONGO_URI` (MongoDB Atlas), `CLIENT_URL` (your Render URL), and optionally `OPENAI_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`.
-4. Run `npm --prefix server run seed:products` once against Atlas and promote your admin account via `npm --prefix server run make:admin -- <email>`.
-5. Keep `VITE_ENABLE_PAYMENTS=false` until Razorpay test-mode checkout and webhook verification succeed.
-
-See [SETUP.md](SETUP.md) for detailed configuration steps and [PORTFOLIO.md](PORTFOLIO.md) for resume bullets and architecture Q&A.
-
-## Future Enhancements
-
-- Razorpay live/test end-to-end verification with hosted webhook endpoint
-- Real product photography via CDN / object storage
-- Automated refund initiation API integration for `refund_pending` orders
-- Email notifications for order placement, shipping updates, and cancellation
+- Free Render instances sleep after inactivity (~30–50s cold start on first request).
+- Online payments (`PAYMENT_MODE=disabled`) and OpenAI live mode (`OPENAI_API_KEY` unset) are intentionally disabled on the public demo.
+- `refund_pending` orders require manual review and gateway reconciliation; automatic refunds are not implemented.
 
 ## License
 

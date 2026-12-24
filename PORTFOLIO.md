@@ -1,8 +1,8 @@
 # Shopwise+ — Portfolio, Resume & Interview Guide
 
 **GitHub:** https://github.com/Avani02d/e-commerce-website  
-**Live Website:** _Pending Atlas + Render deployment (Blueprint ready in `render.yaml`)_  
-**License:** MIT
+**Live Website:** https://shopwise-q9d2.onrender.com  
+**Release:** `v1.0.0` · **License:** MIT
 
 ## 30-Second Project Introduction
 
@@ -12,13 +12,13 @@ Shopwise+ is a full-stack, AI-assisted e-commerce platform I built with React 19
 
 **Shopwise+ — AI-Assisted Full-Stack E-Commerce Platform**  
 *React 19, Vite, Node.js, Express 5, MongoDB, Mongoose, JWT, Razorpay, OpenAI, Docker, GitHub Actions, Playwright*  
-GitHub: `https://github.com/Avani02d/e-commerce-website`
+GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://shopwise-q9d2.onrender.com`
 
 - Built a responsive full-stack storefront and role-protected admin console featuring dark/light themes, search/filter/sort, wishlists, stock-aware carts, order tracking timelines, and catalog/order CRUD.
 - Engineered an **order-first, server-authoritative payment pipeline** computing totals in integer paise from MongoDB, enforcing timing-safe HMAC verification, replay protection via unique indexes, raw-body webhook validation, explicit `PAYMENT_MODE=disabled|mock|live`, and an `rzp_live_*` real-money guard.
 - Implemented **atomic inventory reservation and lifecycle separation**: confirmed COD orders remain exempt from online expiry, while abandoned unpaid online orders auto-cancel and restock once via a startup-and-interval `findOneAndUpdate` sweeper; late captures flag `refund_pending` for reconciliation.
 - Hardened the Express 5 API with HS256 JWT validation, DB-backed admin role re-checks, Helmet CSP tuned for Razorpay, strict CORS, in-place NoSQL/prototype sanitization, route-specific rate limits, and fail-closed HTTP `503` DB outage responses.
-- Achieved **0 production dependency vulnerabilities**, **99/100/100/100** local production-build Lighthouse scores, **29/29** automated backend/outage/client checks, and **18/18** Playwright E2E checks across 4 viewports.
+- Achieved **0 production dependency vulnerabilities**, **97/100/100/100** live production Lighthouse scores (warm Render Free instance), **31/31** automated backend/outage/client checks, **18/18** local E2E checks, and **13/13** live HTTPS QA checks across 4 viewports.
 
 ## LinkedIn Project Announcement (Draft for Review)
 
@@ -29,8 +29,9 @@ GitHub: `https://github.com/Avani02d/e-commerce-website`
 > • **Clean COD vs. online order lifecycles** — confirmed COD orders never expire, while abandoned unpaid online checkouts release stock atomically after 30 minutes (and late captures flag `refund_pending` for manual reconciliation).
 > • **Security hardening** — HS256 JWTs, DB-backed admin role re-validation, Helmet CSP, strict CORS, Express 5-compatible NoSQL sanitization, route-specific rate limiters, and HTTP `503` database outage protection.
 > • **Catalog-aware AI assistant** — grounded only in public product data with timeouts, rate limits, and demo fallback.
-> • **Verified quality** — automated backend/security/outage/client test suites, reproducible Playwright E2E tests across 4 responsive viewports, 0 production dependency vulnerabilities, and a 99/100/100/100 localhost production-build Lighthouse score.
+> • **Verified quality** — 31/31 automated tests, 18/18 local E2E + 13/13 live QA checks, 0 dependency vulnerabilities, and **97/100/100/100** live production Lighthouse scores.
 >
+> Live Demo: https://shopwise-q9d2.onrender.com
 > GitHub: https://github.com/Avani02d/e-commerce-website
 >
 > #FullStack #React #NodeJS #Express #MongoDB #WebSecurity #DevOps #SoftwareEngineering #PortfolioProject

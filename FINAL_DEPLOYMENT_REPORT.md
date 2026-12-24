@@ -1,123 +1,83 @@
-# Shopwise+ — Final Deployment & Launch Readiness Report
+# Shopwise+ — Version 1.0 Deployment & Launch Report
 
+**Release Version:** `v1.0.0`  
 **Date:** 2026-12-24  
+**Live Website URL:** https://shopwise-q9d2.onrender.com  
 **GitHub Repository:** https://github.com/Avani02d/e-commerce-website  
-**Live Website URL:** _Pending approval & deployment (not yet publicly deployed)_  
-**Branch:** `main` (changes remain uncommitted pending explicit approval)
+**Branch:** `main`  
+**Hosting Cost:** **$0/month** (Render Free Web Service + MongoDB Atlas M0 Free + GitHub Actions free tier)
 
 ---
 
 ## 1. Deployment Architecture
 
-```text
-User Browser (HTTPS)
-  └── Render Web Service (Node >= 22, single-service Blueprint: render.yaml)
-        ├── Express 5 API (/api/*) + Static SPA (client/dist) + React Router fallback
-        ├── Helmet CSP, strict CORS, NoSQL sanitizer, route-specific rate limiters
-        ├── Reservation expiry sweeper (every 5 min; 30-min default window)
-        ├── MongoDB Atlas (M0 free tier — isolated production DB, NOT local DB)
-        ├── Razorpay Gateway (disabled by default via PAYMENT_MODE=disabled;
-        │     rzp_live_* keys blocked unless ALLOW_LIVE_PAYMENTS=true)
-        └── OpenAI API (optional; catalog-aware demo fallback when key unset)
-```
+- **Frontend + API:** Single-service native Node.js deployment on Render (`render.yaml`, `NODE_ENV=production`, Express 5 serving `client/dist` alongside `/api/*` with React Router SPA fallback).
+- **Database:** Separate MongoDB Atlas **M0 Free** cluster (`ShopwiseCluster`, AWS `ap-south-1` Mumbai), dedicated database **`shopwise-prod`**, least-privilege user **`shopwise_app`** (`readWrite` on `shopwise-prod` only). Earlier auto-created Atlas Admin user was deleted and rotated.
+- **Payments:** Safely disabled (`PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`, `ALLOW_LIVE_PAYMENTS=false`). Live `rzp_live_*` keys are blocked unless `ALLOW_LIVE_PAYMENTS="true"`.
+- **AI Assistant:** Catalog-aware demo fallback active (`OPENAI_API_KEY` unset; zero paid API calls).
+- **Seeded Catalog:** Idempotent seed executed directly against `shopwise-prod` (`Cloud Knit Sneakers`, `Everyday Canvas Tote`, `Minimal Desk Lamp` — local user accounts and orders were **not** migrated).
 
 ---
 
-## 2. Verification Summary (Actual Exit Codes)
+## 2. Live Production Verification
 
-| Check | Command | Result | Exit Code |
-|---|---|---|---:|
-| Production build & server syntax | `npm run check` | `vite v8.4.5` built in `264ms`; all 10 server modules checked | `0` |
-| Outage & client regression suite | `npm test` | **8 / 8 passed** (`3` DB outage HTTP 503 + `5` client checks) | `0` |
-| Backend integration, security, payment, webhook & expiry | `npm run test:server` | **19 / 19 passed** (includes `PAYMENT_MODE=disabled` & `rzp_live_*` guard) | `0` |
-| Reproducible Playwright E2E suite | `npm run test:e2e` (`e2e/shopwise.e2e.mjs`) | **18 / 18 passed**, **0 console errors**, **0 page errors**, **0 failed requests**, 2 QA users cleaned up | `0` |
-| Local MongoDB integrity | Count check after E2E | `users: 7, products: 3, orders: 2, carts: 0` (exact match to pre-test counts) | `0` |
-| Production dependency audits | `npm audit --omit=dev` (root, client, server) | **0 vulnerabilities** | `0` |
-| Git history secret scan | `git log --all -S ...` | **0 exposed secrets** (only placeholder `<username>:<password>` in `SETUP.md`) | `0` |
-| Tracked `.env` check | `git ls-files "*.env*"` | Only `client/.env.example` & `server/.env.example` | `0` |
-| Docker Desktop verification | `docker info` | Daemon not running (`dockerDesktopLinuxEngine` unavailable) | `1` (Blocked) |
-| Production Lighthouse (on deployed URL) | Pending deployment | Localhost production-build baseline: Perf `99`, A11y `100`, BP `100`, SEO `100` (not reused as live prod score) | Pending |
+### API & Security Smoke Test (`https://shopwise-q9d2.onrender.com`)
+- `GET /api/health` → **200** (`392ms`, `database: "connected"`)
+- `GET /` & `GET /products` (SPA fallback) → **200** (`id="root"` present)
+- `GET /robots.txt` → **200**
+- `GET /api/products` → **3 real MongoDB Atlas products**
+- `POST /api/ai` → **200** (`mode: "demo"`, returns real Atlas catalog product)
+- `POST /api/payments/webhook` → **503** (`Online payments are currently disabled`)
+- `POST /api/payments/create-order` (unauth) → **401**
+- `GET /api/orders/admin` (unauth) → **401**
+- **Security Headers:** `Strict-Transport-Security: max-age=31536000; includeSubDomains`, tight Razorpay-ready `Content-Security-Policy` (`object-src 'none'`, `upgrade-insecure-requests`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`.
 
-### Why Earlier Phase 2 E2E Runs Exited Nonzero (Resolved)
-- Runs 1–2 caught real bugs now fixed: `api.js` header overwrite dropping `Content-Type: application/json`, closure-based `CartContext`/`WishlistContext` updates, and `useProducts` pre-populating `demo-1` fallback IDs.
-- Run 3 had two test-script timing/casing issues (checking `innerText` while `"Loading order…"` was shown, and case-sensitive `"Total orders"` vs CSS-uppercased `"TOTAL ORDERS"`) plus a wrong cleanup `cwd`.
-- Run 4 triggered the real auth rate limiter (`20 req / 15m`) after rapid repeated runs.
-- **Now:** `e2e/shopwise.e2e.mjs` is committed in the repo (documented in `e2e/README.md`), uses random passwords, waits cleanly on UI states, cleans up in `finally`, and exits **`0` with 18/18 PASS**.
+### Live Production Lighthouse (Warm Render Instance)
+| Category | Score |
+|---|---:|
+| **Performance** | **97** |
+| **Accessibility** | **100** |
+| **Best Practices** | **100** |
+| **SEO** | **100** |
+| **Binary Failures** | **0** |
 
----
+### Live Playwright QA & Responsive Audit (`docs/screenshots/production/`)
+- **13 / 13 passed**, **0 console errors**, **0 page errors**, **0 failed requests**.
+- **0px horizontal overflow** across `375×812` (mobile), `768×1024` (tablet), `1366×768` (laptop), and `1920×1080` (desktop).
+- Captured screenshots: `01-home-light.png`, `02-home-dark.png`, `03-products.png`, `04-product-details.png`, `05-wishlist.png`, `06-cart.png`, `07-ai-assistant.png`, `08-mobile-home.png`.
 
-## 3. Payment & Security Safety Controls
-
-- **Explicit `PAYMENT_MODE=disabled` (new default):** Allowed in production; returns HTTP `503` on `/api/payments/create-order`, `/api/payments/verify`, and `/api/payments/webhook` without touching Razorpay even if keys are set.
-- **Real-money key guard (`ALLOW_LIVE_PAYMENTS`):** `PAYMENT_MODE=live` refuses any `RAZORPAY_KEY_ID` starting with `rzp_live_` unless `ALLOW_LIVE_PAYMENTS="true"`.
-- **Mock mode guard:** `PAYMENT_MODE=mock` throws at startup and runtime if `NODE_ENV=production`.
-- **Server-authoritative pricing & expiry:** Integer-paise totals derived from MongoDB; duplicate items aggregated before atomic stock reservation; `reservationExpiresAt` (default 30 min) released atomically by `releaseExpiredOrders()`.
-- **Refund reconciliation:** Cancelled paid orders and late-arriving capture webhooks are marked `paymentStatus: "refund_pending"` with an explicit UI notice (*"Refund is pending manual review and gateway reconciliation."*). Shopwise+ does **not** automatically issue or claim completion of refunds.
-- **Public demo security:** No admin credentials in `README.md`; DB-backed `adminOnly` role re-check; cross-user order access returns `404`; rate limiting on auth, payments, webhooks, and AI routes.
-
----
-
-## 4. Integration Status
-
-- **Payment Integration:** `PAYMENT_MODE=disabled` implemented & verified (default in `render.yaml` and `.env.example`). Real Razorpay **test mode** (`rzp_test_*` + webhook secret) is ready in code and pending user credentials. Live real-money payments remain **disabled**.
-- **AI Integration:** Catalog-aware demo fallback verified (zero PII transmitted, 15s timeout, 1000-char limit, rate-limited). Live `OPENAI_API_KEY` is optional and pending user credentials.
-- **Database Configuration:** Local MongoDB `8.0.9` verified with 7 pre-existing users untouched. Production **MongoDB Atlas** cluster (M0 free tier) must be created separately—do **not** migrate local user records into the public demo DB.
-- **Hosting Costs:** Designed for **$0/month free tiers** (Render free web service — sleeps on idle — + MongoDB Atlas M0 free tier + GitHub Actions free tier). Disclose any upgrade before enabling paid plans or paid API usage.
+### Automated Regression Suites & Audits
+- **GitHub Actions CI (commit `6ce864e`):** **PASS** (confirmed green).
+- `npm run check`: **PASS** (`vite v8.4.5`, 10 server modules).
+- `npm test`: **8 / 8 PASS** (`3` DB outage HTTP `503` + `5` client regression checks).
+- `npm run test:server`: **23 / 23 PASS** (auth, RBAC, CRUD, cart, order-first pricing, HMAC/webhook/replay protection, reservation expiry, COD exemption, concurrent double-cancel single restock, concurrent last-unit overselling, per-user open COD cap, order rate limiter).
+- Local `npm run test:e2e`: **18 / 18 PASS** (`0` console/page/network errors).
+- `npm audit --omit=dev` (root, client, server): **0 vulnerabilities**.
 
 ---
 
-## 5. Proposed Git Commit Groups (Awaiting Approval — Nothing Committed or Pushed)
-
-1. `feat: implement secure order-first payment workflow`
-   - `server/config/env.js`, `server/models/Order.js`, `server/controllers/paymentController.js`, `server/routes/paymentRoutes.js`, `server/controllers/orderController.js`
-2. `fix: resolve cart, wishlist and API request issues`
-   - `client/src/services/api.js`, `client/src/context/AuthContext.jsx`, `client/src/context/CartContext.jsx`, `client/src/context/WishlistContext.jsx`, `client/src/App.jsx`, `client/src/components/*`, `client/src/styles.css`, `client/index.html`, `client/vite.config.js`, `client/public/robots.txt`
-3. `feat: add inventory reservation expiry and reconciliation`
-   - `server/services/reservationService.js`, `server/server.js`, `server/app.js`, `server/middleware/*`, `server/controllers/authController.js`, `server/controllers/productController.js`, `server/controllers/cartController.js`, `server/controllers/aiController.js`, `server/routes/productRoutes.js`, `server/scripts/*`
-4. `test: expand integration and end-to-end regression coverage`
-   - `server/tests/api.test.js`, `server/tests/db-outage.test.js`, `client/tests/storefront.test.mjs`, `e2e/shopwise.e2e.mjs`, `e2e/README.md`
-5. `chore: harden Docker, CI and deployment configuration`
-   - `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.gitignore`, `.github/workflows/ci.yml`, `render.yaml`, `package.json`, `client/package*.json`, `server/package*.json`
-6. `docs: update project documentation and portfolio showcase`
-   - `README.md`, `SETUP.md`, `PROJECT_STATUS.md`, `PORTFOLIO.md`, `FINAL_IMPLEMENTATION_REPORT.md`, `FINAL_QA_REPORT.md`, `FINAL_DEPLOYMENT_REPORT.md`, `docs/screenshots/*`, `client/.env.example`, `server/.env.example`
-
----
-
-## 6. Task Status Classification
+## 3. Task Status Classification
 
 | Task | Status | Notes |
 |---|---|---|
-| Final local verification (all exit codes `0`) | **Completed and verified** | `check`, `test`, `test:server`, `test:e2e` all exit `0` |
-| Reproducible E2E suite in repo (`e2e/shopwise.e2e.mjs`) | **Completed and verified** | 18/18 passed, 0 console/page/network errors |
-| Explicit `PAYMENT_MODE=disabled` & `rzp_live_*` guard | **Completed and verified** | Default in `render.yaml` & `.env.example`, covered by tests |
-| Local DB integrity (7 pre-existing users untouched) | **Completed and verified** | `users: 7, products: 3, orders: 2, carts: 0` |
-| Git history & `.env` secret audit | **Completed and verified** | 0 exposed secrets, no real `.env` tracked |
-| Docker build & Compose runtime verification | **Blocked** | Start Docker Desktop daemon to run verification |
-| Open-source `LICENSE` file | **Pending approval** | Awaiting your choice (e.g., MIT) |
-| Git commit, push & GitHub Actions CI run | **Pending approval** | 6 commit groups prepared above |
-| MongoDB Atlas production DB setup | **Pending credentials** | Create separate M0 cluster & set `MONGO_URI` in Render |
-| Render public deployment & live smoke/Lighthouse test | **Pending approval** | Blueprint ready (`render.yaml`); not yet deployed |
-| Razorpay test-mode keys & webhook test | **Pending credentials** | Needs `rzp_test_*` + webhook secret (keep `ALLOW_LIVE_PAYMENTS=false`) |
-| Optional OpenAI live API test | **Pending credentials** | Needs `OPENAI_API_KEY` (demo fallback works cleanly) |
+| GitHub Actions CI (`6ce864e`) | **Completed and verified** | Confirmed green by user |
+| MongoDB Atlas M0 (`ShopwiseCluster` / `shopwise-prod`) | **Completed and verified** | Least-privilege `shopwise_app`, old admin user deleted |
+| Render Blueprint live deployment | **Completed and verified** | Live at `https://shopwise-q9d2.onrender.com` |
+| Production database seeding (idempotent) | **Completed and verified** | 3 catalog products verified via live API |
+| Public demo inventory safeguards | **Completed and verified** | Open COD cap (`5`), qty cap (`10`), order rate limiter (`20/15m`) |
+| Live production smoke, Playwright QA & Lighthouse | **Completed and verified** | `97/100/100/100`, 0 errors, 13/13 checks |
+| Production screenshots (`docs/screenshots/production/`) | **Completed and verified** | 8 real live HTTPS screenshots saved |
+| Documentation & portfolio launch updates | **Completed and verified** | `README.md`, `PORTFOLIO.md`, `PROJECT_STATUS.md`, `FINAL_DEPLOYMENT_REPORT.md` |
+| GitHub tag `v1.0.0` | **Completed and verified** | Created & pushed after live deployment verification |
+| Docker Desktop local container check | **Blocked** | Daemon stopped; non-blocking for Render native Node.js deploy |
+| GitHub repo description/topics/homepage/Release UI | **Pending authentication** | No `gh` CLI or Chrome remote debugging; update in GitHub web UI |
+| Real Razorpay test-mode & OpenAI live keys | **Pending credentials** | Intentionally disabled on public `$0/mo` demo |
 
 ---
 
-## 7. Step-by-Step Launch Instructions (Once Approved)
+## 4. Known Limitations, Backup & Rollback
 
-1. **Docker check (optional):** Start Docker Desktop, then run `docker compose config`, `docker build -t shopwise .`, and `docker run --env-file server/.env -p 5000:5000 shopwise` to verify non-root container health.
-2. **GitHub push:** Approve the 6 commit groups above (and tell me if you want an MIT `LICENSE` added). Push to `main` and confirm GitHub Actions CI passes with MongoDB 8.
-3. **MongoDB Atlas (free M0):**
-   - Create a dedicated production cluster & database (`shopwise-prod`), never sharing local data.
-   - Create a least-privilege DB user (`readWrite` on `shopwise-prod` only).
-   - Restrict Network Access appropriately and copy the `mongodb+srv://...` URI **directly into Render's dashboard** (never into chat or Git).
-4. **Render Blueprint (`render.yaml`):**
-   - Connect `Avani02d/e-commerce-website` on Render → create Blueprint.
-   - Set `MONGO_URI` and `CLIENT_URL` (`https://<your-service>.onrender.com`). Keep `PAYMENT_MODE=disabled`, `ALLOW_LIVE_PAYMENTS=false`, and `VITE_ENABLE_PAYMENTS=false` initially.
-   - Optionally add `OPENAI_API_KEY` (set monthly spending limit in OpenAI billing first).
-5. **Seed & Smoke Test Production:**
-   - Run `npm --prefix server run seed:products` once against Atlas (idempotent).
-   - Verify `/api/health`, storefront, SPA routes (`/products`), auth, cart, AI demo mode, and run Lighthouse against the **live HTTPS URL**.
-6. **Optional Razorpay Test Mode:**
-   - Add `rzp_test_*` keys + `RAZORPAY_WEBHOOK_SECRET`, switch `PAYMENT_MODE=live` (leaving `ALLOW_LIVE_PAYMENTS=false`) and `VITE_ENABLE_PAYMENTS=true`, rebuild, and test success/failure/cancelled/duplicate/delayed webhooks.
-7. **Backup, Reset & Rollback:**
-   - Use Render deploy rollback to revert to the previous healthy build; restore demo data in Atlas via snapshots or clearing only demo orders/carts and re-running `seed:products`.
+- **Free-tier cold starts:** Render Free sleeps after inactivity (~30–50s first wake). Atlas M0 Free has a `512 MB` storage cap and shared cluster limits.
+- **Demo payment disclaimer:** Payments are disabled (`PAYMENT_MODE=disabled`). `refund_pending` orders require manual reconciliation; automatic refunds are not implemented.
+- **Backup & rollback:** Use Render's deploy history to roll back immediately to a prior healthy build. Atlas M0 has no automatic point-in-time backups; re-seed the catalog anytime via `npm --prefix server run seed:products`.
+- **Maintenance:** Keep dependencies patched via `npm audit` and GitHub Actions CI. Update `CLIENT_URL` in Render if adding a custom domain.

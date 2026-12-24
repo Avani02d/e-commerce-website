@@ -17,6 +17,13 @@
 - Multi-stage non-root Dockerfile with health check, MongoDB Compose health check, hardened Render blueprint, and GitHub Actions CI with automated MongoDB-backed security regression tests
 - Zero high/critical production dependency vulnerabilities across root, client, and server
 
+## Live Deployment (`v1.0.0`)
+
+- **Public URL:** https://shopwise-q9d2.onrender.com (Render Free Web Service + MongoDB Atlas M0 `shopwise-prod`)
+- **Live Lighthouse (warm instance):** Performance `97`, Accessibility `100`, Best Practices `100`, SEO `100`
+- **Payments:** `PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`, `ALLOW_LIVE_PAYMENTS=false`
+- **AI Assistant:** Catalog-aware demo fallback active
+
 ## Pending External Credentials / Manual Steps
 
 1. Start Docker Desktop if you want to validate `docker build` / `docker compose` locally (local MongoDB 8.0.9 Windows service is already running and seeded).
