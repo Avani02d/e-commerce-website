@@ -6,11 +6,13 @@ import { useCompare } from "./context/CompareContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Chatbot from "./components/Chatbot.jsx";
+import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
 import PwaManager from "./components/PwaManager.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
 
-// Route-based code splitting keeps the initial storefront bundle fast and lean.
+// Route-based code splitting keeps secondary and admin chunks off the initial storefront payload.
+// ProductDetailsPage stays eagerly loaded to avoid a lazy-chunk waterfall on mobile LCP.
 const ComparePage = lazy(() => import("./components/ComparePage.jsx"));
 const AdminOrders = lazy(() => import("./components/AdminOrders.jsx"));
 const AdminAnalyticsPage = lazy(() => import("./components/AdminAnalyticsPage.jsx"));
@@ -19,7 +21,6 @@ const AdminCouponsPage = lazy(() => import("./components/AdminCouponsPage.jsx"))
 const AdminNotificationsPage = lazy(() => import("./components/AdminNotificationsPage.jsx"));
 const AdminReviewsPage = lazy(() => import("./components/AdminReviewsPage.jsx"));
 const OrderDetailsPage = lazy(() => import("./components/OrderDetailsPage.jsx"));
-const ProductDetailsPage = lazy(() => import("./components/ProductDetailsPage.jsx"));
 const ForgotPasswordPage = lazy(() =>
   import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ForgotPasswordPage }))
 );
@@ -112,20 +113,21 @@ function ProductCard({ product, reason }) {
   const displayReason = reason || product.reason || product.matchReasons?.[0] || "";
   return (
     <article className="product-tile">
-      <Link to={`/products/${product.id}`} className={`product-image ${getProductTone(product)}`}>
-        <span>{product.category}</span>
+      <div className="product-media">
+        <Link to={`/products/${product.id}`} className={`product-image ${getProductTone(product)}`}>
+          <span>{product.category}</span>
+          <div>{product.name.split(" ").slice(0, 2).join(" ")}</div>
+        </Link>
         <button
+          type="button"
           className="heart"
-          onClick={(event) => {
-            event.preventDefault();
-            toggle(product);
-          }}
-          aria-label="Toggle wishlist"
+          onClick={() => toggle(product)}
+          aria-label={has(product.id) ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          aria-pressed={has(product.id)}
         >
           {has(product.id) ? "♥" : "♡"}
         </button>
-        <div>{product.name.split(" ").slice(0, 2).join(" ")}</div>
-      </Link>
+      </div>
       <div className="product-meta">
         <div>
           <Link to={`/products/${product.id}`}>
@@ -185,8 +187,27 @@ function readLocalRecentIds() {
   }
 }
 
+function ProductSkeletonGrid({ count = 6 }) {
+  return (
+    <section className="product-grid" aria-busy="true" aria-label="Loading products">
+      {Array.from({ length: count }, (_, idx) => (
+        <article className="product-tile skeleton-tile" key={idx} aria-hidden="true">
+          <div className="product-image skeleton-block" />
+          <div className="product-meta">
+            <div className="skeleton-lines">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line short" />
+            </div>
+            <div className="skeleton-line price" />
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 function Home() {
-  const { items, error } = useProducts();
+  const { items, loading, error } = useProducts();
   const { session } = useAuth();
   const [recs, setRecs] = useState(null);
 
@@ -248,11 +269,15 @@ function Home() {
         <Link to="/products">See all →</Link>
       </section>
       {error && <p className="lede">{error}</p>}
-      <section className="product-grid">
-        {items.slice(0, 6).map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </section>
+      {loading ? (
+        <ProductSkeletonGrid count={6} />
+      ) : (
+        <section className="product-grid">
+          {items.slice(0, 6).map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </section>
+      )}
 
       {recs?.recommendedForYou?.length > 0 && recs.strategy !== "empty" && (
         <section className="rec-section">
@@ -400,8 +425,9 @@ function Products() {
         </div>
       )}
 
+      <h2 className="sr-only">Product catalog</h2>
       {loading || searching ? (
-        <p className="lede">{searching ? "Searching catalog…" : "Loading the collection…"}</p>
+        <ProductSkeletonGrid count={6} />
       ) : filtered.length ? (
         <section className="product-grid">
           {filtered.map((product) => (

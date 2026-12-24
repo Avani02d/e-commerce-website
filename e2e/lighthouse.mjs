@@ -67,12 +67,18 @@ function runLighthouse(url, preset, outName) {
       const scores = Object.fromEntries(
         Object.entries(report.categories).map(([k, v]) => [k, Math.round((v.score || 0) * 100)])
       );
+      const failedA11y = Object.values(report.audits)
+        .filter((a) => a.score !== null && a.score < 1 && report.categories.accessibility.auditRefs.some((r) => r.id === a.id && r.weight > 0))
+        .map((a) => a.id);
+      const lcpItem = report.audits["largest-contentful-paint-element"]?.details?.items?.[0]?.items?.[0];
       const audits = report.audits;
       resolve({
         page: outName,
         url,
         preset,
         scores,
+        failedA11y,
+        lcpEl: lcpItem?.node?.snippet || lcpItem?.node?.selector || "",
         metrics: {
           fcp: audits["first-contentful-paint"]?.displayValue,
           lcp: audits["largest-contentful-paint"]?.displayValue,
@@ -94,7 +100,7 @@ try {
   console.log("\n=== LIGHTHOUSE v2.0 LOCAL PRODUCTION BUILD RESULTS ===");
   for (const row of summary) {
     console.log(
-      `${row.page} (${row.preset}): Perf=${row.scores.performance} A11y=${row.scores.accessibility} BP=${row.scores["best-practices"]} SEO=${row.scores.seo} | FCP=${row.metrics.fcp} LCP=${row.metrics.lcp} TBT=${row.metrics.tbt} CLS=${row.metrics.cls} SI=${row.metrics.si}`
+      `${row.page} (${row.preset}): Perf=${row.scores.performance} A11y=${row.scores.accessibility} BP=${row.scores["best-practices"]} SEO=${row.scores.seo} | FCP=${row.metrics.fcp} LCP=${row.metrics.lcp} TBT=${row.metrics.tbt} CLS=${row.metrics.cls} SI=${row.metrics.si}${row.failedA11y?.length ? ` | A11y issues: ${row.failedA11y.join(",")}` : ""}${row.lcpEl ? ` | LCP=${row.lcpEl}` : ""}`
     );
   }
 } finally {

@@ -71,7 +71,24 @@ export default function ProductDetailsPage() {
     };
   }, [id, session?.token]);
 
-  if (loading) return <main className="page empty"><p className="lede">Loading product…</p></main>;
+  if (loading) {
+    return (
+      <main className="page" aria-busy="true" aria-label="Loading product">
+        <section className="detail-grid">
+          <div className="detail-gallery">
+            <div className="detail-image skeleton-block" />
+          </div>
+          <div className="detail-copy">
+            <div className="skeleton-line short" />
+            <div className="skeleton-line wide" style={{ height: 42, marginTop: 12 }} />
+            <div className="skeleton-line wide" style={{ marginTop: 16 }} />
+            <div className="skeleton-line wide" style={{ width: "60%", marginTop: 8 }} />
+            <div className="skeleton-line price" style={{ height: 28, marginTop: 20, width: 96 }} />
+          </div>
+        </section>
+      </main>
+    );
+  }
   if (error || !product) {
     return (
       <main className="page empty">
