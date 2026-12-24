@@ -1,7 +1,11 @@
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
+import PasswordResetToken from "../models/PasswordResetToken.js";
 import User from "../models/User.js";
+import { getEmailMode } from "../services/emailService.js";
 import { verifyGoogleIdToken } from "../services/googleAuthService.js";
+import { enqueueNotification } from "../services/notificationService.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,10 +37,17 @@ function publicUser(user) {
 
 export function getAuthProviders(_req, res) {
   const googleClientId = process.env.GOOGLE_CLIENT_ID || "";
+  let emailMode = "disabled";
+  try {
+    emailMode = getEmailMode();
+  } catch {
+    emailMode = "disabled";
+  }
   res.json({
     local: true,
     googleEnabled: Boolean(googleClientId),
-    googleClientId: googleClientId || null
+    googleClientId: googleClientId || null,
+    passwordResetEnabled: emailMode !== "disabled"
   });
 }
 
@@ -71,6 +82,12 @@ export async function register(req, res) {
     role: "user",
     authProvider: "local"
   });
+  enqueueNotification({
+    type: "welcome",
+    recipient: user.email,
+    idempotencyKey: `welcome:${user._id}`,
+    templateData: { name: user.name }
+  }).catch((error) => console.error("[notification] welcome enqueue failed:", error.message));
   res.status(201).json({ user: publicUser(user), token: createToken(user) });
 }
 
@@ -147,6 +164,88 @@ export async function linkGoogleAccount(req, res) {
   await user.save();
 
   res.json({ user: publicUser(user), token: createToken(user) });
+}
+
+export async function forgotPassword(req, res) {
+  let emailMode = "disabled";
+  try {
+    emailMode = getEmailMode();
+  } catch {
+    return res.status(503).json({ message: "Password reset service is currently unavailable." });
+  }
+  if (emailMode === "disabled") {
+    return res.status(503).json({ message: "Password reset email delivery is currently disabled." });
+  }
+
+  const rawEmail = req.body?.email;
+  if (typeof rawEmail !== "string" || !EMAIL_PATTERN.test(rawEmail.trim().toLowerCase())) {
+    return res.status(400).json({ message: "Please provide a valid email address" });
+  }
+
+  const normalizedEmail = rawEmail.trim().toLowerCase();
+  const genericResponse = {
+    message: "If an account exists for that email, a password reset link has been queued."
+  };
+
+  const user = await User.findOne({ email: normalizedEmail });
+  if (!user) {
+    return res.json(genericResponse);
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+  await PasswordResetToken.deleteMany({ user: user._id, usedAt: null });
+  await PasswordResetToken.create({ user: user._id, tokenHash, expiresAt });
+
+  const baseUrl = (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim().replace(/\/$/, "");
+  const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+
+  await enqueueNotification({
+    type: "password_reset",
+    recipient: user.email,
+    idempotencyKey: `password_reset:${tokenHash.slice(0, 24)}`,
+    templateData: { resetUrl },
+    redactPreview: true
+  }).catch((error) => console.error("[notification] password_reset enqueue failed:", error.message));
+
+  return res.json(genericResponse);
+}
+
+export async function resetPassword(req, res) {
+  const { token, password } = req.body || {};
+  if (typeof token !== "string" || token.trim().length < 32 || token.trim().length > 256) {
+    return res.status(400).json({ message: "Invalid or expired password reset token" });
+  }
+  if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ message: "Password must be between 8 and 128 characters" });
+  }
+
+  const tokenHash = crypto.createHash("sha256").update(token.trim()).digest("hex");
+  const claimed = await PasswordResetToken.findOneAndUpdate(
+    { tokenHash, usedAt: null, expiresAt: { $gt: new Date() } },
+    { $set: { usedAt: new Date() } },
+    { returnDocument: "after" }
+  );
+
+  if (!claimed) {
+    return res.status(400).json({ message: "Invalid or expired password reset token" });
+  }
+
+  const user = await User.findById(claimed.user).select("+password");
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  user.password = await bcrypt.hash(password, 12);
+  user.authProvider = user.googleSub ? "both" : "local";
+  await user.save();
+
+  // Invalidate any remaining tokens for this user.
+  await PasswordResetToken.deleteMany({ user: user._id, _id: { $ne: claimed._id } });
+
+  return res.json({ message: "Your password has been updated. You can now sign in." });
 }
 
 export async function me(req, res) {

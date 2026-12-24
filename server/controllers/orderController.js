@@ -2,12 +2,29 @@ import mongoose from "mongoose";
 import { getPaymentMode } from "../config/env.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import User from "../models/User.js";
 import {
   evaluateCoupon,
   releaseCouponForOrder,
   reserveCouponForOrder
 } from "../services/couponService.js";
+import { enqueueNotification } from "../services/notificationService.js";
 import { getReservationWindowMs } from "../services/reservationService.js";
+
+function notifyOrderUser(userId, payload) {
+  User.findById(userId)
+    .select("email")
+    .lean()
+    .then((u) => {
+      if (!u?.email) return null;
+      return enqueueNotification({ ...payload, recipient: u.email });
+    })
+    .catch((error) => console.error(`[notification] ${payload.type} failed:`, error.message));
+}
+
+function orderShortRef(orderId) {
+  return String(orderId).slice(-8).toUpperCase();
+}
 
 const MAX_QUANTITY_PER_ITEM = Math.max(1, Number(process.env.MAX_ORDER_QTY_PER_ITEM) || 10);
 const MAX_LINE_ITEMS = 50;
@@ -205,6 +222,18 @@ export async function createOrder(req, res) {
       shippingAddress: safeAddress,
       ...(isOnlineOrder ? { reservationExpiresAt: new Date(Date.now() + getReservationWindowMs()) } : {})
     });
+    notifyOrderUser(req.user.id, {
+      type: "order_confirmation",
+      idempotencyKey: `order_confirmation:${order._id}`,
+      templateData: {
+        orderRef: orderShortRef(order._id),
+        isDemo: order.paymentMethod !== "razorpay",
+        paymentMethod: order.paymentMethod,
+        items: order.items,
+        discountAmount: order.discountAmount,
+        total: order.total
+      }
+    });
     return res.status(201).json(order);
   } catch (error) {
     if (couponReserved) await releaseCouponForOrder(orderId);
@@ -254,6 +283,14 @@ export async function cancelOrder(req, res) {
   if (!order) return res.status(409).json({ message: "Order cannot be cancelled" });
   await restockOrderItems(order);
   await releaseCouponForOrder(order._id);
+  notifyOrderUser(order.user, {
+    type: "order_cancelled",
+    idempotencyKey: `order_cancelled:${order._id}`,
+    templateData: {
+      orderRef: orderShortRef(order._id),
+      paymentStatus: order.paymentStatus
+    }
+  });
   res.json(order);
 }
 
@@ -308,6 +345,17 @@ export async function updateOrderStatus(req, res) {
     await restockOrderItems(order);
     await releaseCouponForOrder(order._id);
     await order.populate("user", "name email");
+    if (order.user?.email) {
+      enqueueNotification({
+        type: "order_cancelled",
+        recipient: order.user.email,
+        idempotencyKey: `order_cancelled:${order._id}`,
+        templateData: {
+          orderRef: orderShortRef(order._id),
+          paymentStatus: order.paymentStatus
+        }
+      }).catch((error) => console.error("[notification] order_cancelled failed:", error.message));
+    }
     return res.json(order);
   }
   const order = await Order.findById(req.params.id);
@@ -315,7 +363,8 @@ export async function updateOrderStatus(req, res) {
   if (order.status === "cancelled") {
     return res.status(409).json({ message: "Cancelled orders cannot be reopened" });
   }
-  if (order.status !== req.body.status) {
+  const statusChanged = order.status !== req.body.status;
+  if (statusChanged) {
     order.status = req.body.status;
     if (req.body.status !== "pending") {
       order.reservationExpiresAt = undefined;
@@ -323,5 +372,17 @@ export async function updateOrderStatus(req, res) {
     await order.save();
   }
   await order.populate("user", "name email");
+  if (statusChanged && order.user?.email) {
+    enqueueNotification({
+      type: "order_status",
+      recipient: order.user.email,
+      idempotencyKey: `order_status:${order._id}:${order.status}`,
+      templateData: {
+        orderRef: orderShortRef(order._id),
+        status: order.status,
+        isDemo: order.paymentMethod !== "razorpay"
+      }
+    }).catch((error) => console.error("[notification] order_status failed:", error.message));
+  }
   res.json(order);
 }

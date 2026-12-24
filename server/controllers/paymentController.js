@@ -4,7 +4,29 @@ import Razorpay from "razorpay";
 import { getPaymentMode } from "../config/env.js";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
+import User from "../models/User.js";
 import { markCouponRedeemed } from "../services/couponService.js";
+import { enqueueNotification } from "../services/notificationService.js";
+
+function notifyPaymentConfirmed(order) {
+  User.findById(order.user)
+    .select("email")
+    .lean()
+    .then((u) => {
+      if (!u?.email) return null;
+      return enqueueNotification({
+        type: "payment_confirmed",
+        recipient: u.email,
+        idempotencyKey: `payment_confirmed:${order._id}`,
+        templateData: {
+          orderRef: String(order._id).slice(-8).toUpperCase(),
+          total: order.total,
+          isDemo: order.paymentMethod !== "razorpay"
+        }
+      });
+    })
+    .catch((error) => console.error("[notification] payment_confirmed failed:", error.message));
+}
 
 function getRazorpayClient() {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) return null;
@@ -292,6 +314,7 @@ export async function verifyPayment(req, res) {
 
     await Cart.findOneAndDelete({ user: req.user.id });
     await markCouponRedeemed(updated._id);
+    notifyPaymentConfirmed(updated);
 
     return res.json({
       verified: true,
@@ -396,6 +419,7 @@ export async function handleRazorpayWebhook(req, res) {
     );
     await Cart.findOneAndDelete({ user: order.user });
     await markCouponRedeemed(order._id);
+    notifyPaymentConfirmed(order);
     return res.status(200).json({ received: true, processed: event });
   }
 
