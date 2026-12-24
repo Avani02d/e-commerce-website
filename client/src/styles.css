@@ -874,7 +874,10 @@ footer {
   margin: 1.25rem 0;
 }
 .analytics-kpi-grid.fin-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.analytics-kpi-grid.fin-grid .kpi-card.highlight {
+  grid-column: span 2;
 }
 .analytics-kpi-grid.ops-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -886,6 +889,7 @@ footer {
 :root[data-theme="dark"] .chart-axis-line { stroke: #3a3b36; }
 @media (max-width: 960px) {
   .analytics-kpi-grid.fin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-kpi-grid.fin-grid .kpi-card.highlight { grid-column: span 2; }
   .analytics-kpi-grid.ops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-summary.four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -893,6 +897,7 @@ footer {
   .analytics-kpi-grid.fin-grid,
   .analytics-kpi-grid.ops-grid,
   .admin-summary.four-col { grid-template-columns: 1fr; }
+  .analytics-kpi-grid.fin-grid .kpi-card.highlight { grid-column: span 1; }
 }
 .kpi-card {
   display: grid;
@@ -1001,4 +1006,43 @@ footer {
 @media (max-width: 820px) {
   .analytics-two-col { grid-template-columns: 1fr; }
   .notification-row { grid-template-columns: 1fr; }
+}
+
+/* Shopwise+ v2 Sprint 4 — PWA banners, focus visibility & reduced motion */
+.pwa-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.1rem;
+  background: #20211f;
+  color: #f5f3ee;
+  border: 1px solid #3a3b36;
+  border-radius: 6px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  max-width: min(560px, calc(100vw - 2rem));
+  font-size: 0.85rem;
+}
+.pwa-banner.offline { background: #7a331d; border-color: #b85c39; }
+.pwa-banner.update { background: #26593f; border-color: #4f8c6b; }
+.pwa-banner-actions { display: flex; align-items: center; gap: 0.65rem; }
+.pwa-banner .text-button { color: #f0b789; }
+:focus-visible {
+  outline: 2px solid #b85c39;
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] :focus-visible { outline-color: #f0b789; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

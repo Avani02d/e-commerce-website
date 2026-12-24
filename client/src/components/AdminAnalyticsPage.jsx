@@ -257,6 +257,11 @@ export default function AdminAnalyticsPage() {
               <small>Dev/test mode only</small>
             </div>
             <div className="kpi-card">
+              <span>Razorpay test mode</span>
+              <strong>{paiseToInr(fin.razorpayTestValuePaise)}</strong>
+              <small>Sandbox only (not revenue)</small>
+            </div>
+            <div className="kpi-card">
               <span>Pending online</span>
               <strong>{paiseToInr(fin.pendingOnlineValuePaise)}</strong>
               <small>Awaiting payment confirmation</small>

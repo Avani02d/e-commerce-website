@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
@@ -6,18 +6,26 @@ import { useCompare } from "./context/CompareContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Chatbot from "./components/Chatbot.jsx";
-import ComparePage from "./components/ComparePage.jsx";
-import AdminOrders from "./components/AdminOrders.jsx";
-import AdminAnalyticsPage from "./components/AdminAnalyticsPage.jsx";
-import AdminCatalogPage from "./components/AdminCatalogPage.jsx";
-import AdminCouponsPage from "./components/AdminCouponsPage.jsx";
-import AdminNotificationsPage from "./components/AdminNotificationsPage.jsx";
-import AdminReviewsPage from "./components/AdminReviewsPage.jsx";
-import { ForgotPasswordPage, ResetPasswordPage } from "./components/PasswordResetPages.jsx";
-import OrderDetailsPage from "./components/OrderDetailsPage.jsx";
-import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
+import PwaManager from "./components/PwaManager.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
+
+// Route-based code splitting keeps the initial storefront bundle fast and lean.
+const ComparePage = lazy(() => import("./components/ComparePage.jsx"));
+const AdminOrders = lazy(() => import("./components/AdminOrders.jsx"));
+const AdminAnalyticsPage = lazy(() => import("./components/AdminAnalyticsPage.jsx"));
+const AdminCatalogPage = lazy(() => import("./components/AdminCatalogPage.jsx"));
+const AdminCouponsPage = lazy(() => import("./components/AdminCouponsPage.jsx"));
+const AdminNotificationsPage = lazy(() => import("./components/AdminNotificationsPage.jsx"));
+const AdminReviewsPage = lazy(() => import("./components/AdminReviewsPage.jsx"));
+const OrderDetailsPage = lazy(() => import("./components/OrderDetailsPage.jsx"));
+const ProductDetailsPage = lazy(() => import("./components/ProductDetailsPage.jsx"));
+const ForgotPasswordPage = lazy(() =>
+  import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ResetPasswordPage }))
+);
 
 const demoFallbackProducts = [
   { id: "demo-1", name: "Cloud Knit Sneakers", category: "Footwear", price: 2499, stock: 12, tone: "violet" },
@@ -80,6 +88,7 @@ function Layout({ children }) {
         </Link>
       </header>
       {children}
+      <PwaManager />
       <CompareTray />
       <Chatbot />
       <footer>Thoughtful products, smarter shopping.</footer>
@@ -1163,28 +1172,30 @@ function Account() {
 export default function App() {
   return (
     <Layout>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/products/:id" element={<ProductDetailsPage />} />
-        <Route path="/compare" element={<ComparePage />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/wishlist" element={<Wishlist />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/orders" element={<OrderHistory />} />
-        <Route path="/orders/:id" element={<OrderDetailsPage />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-        <Route path="/admin/catalog" element={<AdminCatalogPage />} />
-        <Route path="/admin/orders" element={<AdminOrders />} />
-        <Route path="/admin/coupons" element={<AdminCouponsPage />} />
-        <Route path="/admin/reviews" element={<AdminReviewsPage />} />
-        <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={<main className="page empty"><p className="lede">Loading page…</p></main>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/orders" element={<OrderHistory />} />
+          <Route path="/orders/:id" element={<OrderDetailsPage />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+          <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+          <Route path="/admin/orders" element={<AdminOrders />} />
+          <Route path="/admin/coupons" element={<AdminCouponsPage />} />
+          <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+          <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </Layout>
   );
 }
