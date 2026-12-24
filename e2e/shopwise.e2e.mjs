@@ -89,9 +89,9 @@ try {
 
   // 1. Home page
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   const heroTitle = await page.locator(".hero h1").innerText();
-  const cardCount = await page.locator(".product-tile").count();
+  const cardCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
   await shot(page, "01-home-light.png");
   record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Find things"), `${cardCount} product tiles`);
 
@@ -106,24 +106,26 @@ try {
   // 3. Browse, search, filter, sort
   await page.getByRole("link", { name: "Products", exact: true }).click();
   await page.getByRole("heading", { name: "Products" }).waitFor({ timeout: 8000 });
-  await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   await page.getByLabel("Search products").fill("Sneakers");
   await page.locator(".search-meta").waitFor({ timeout: 8000 });
-  const searchCount = await page.locator(".product-tile").count();
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
+  const searchCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
   await page.getByLabel("Search products").fill("");
-  await page.waitForTimeout(300);
+  await page.locator(".search-meta").waitFor({ state: "detached", timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").nth(1).waitFor({ timeout: 8000 });
   await page.getByLabel("Filter by category").selectOption("Footwear");
-  const filterCount = await page.locator(".product-tile").count();
+  const filterCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
   await page.getByLabel("Filter by category").selectOption("All");
   await page.getByLabel("Sort products").selectOption("price-desc");
-  const firstPriceDesc = await page.locator(".product-tile h3").first().innerText();
+  const firstPriceDesc = await page.locator(".product-tile:not(.skeleton-tile) h3").first().innerText();
   await page.getByLabel("Sort products").selectOption("name");
-  const firstNameAsc = await page.locator(".product-tile h3").first().innerText();
+  const firstNameAsc = await page.locator(".product-tile:not(.skeleton-tile) h3").first().innerText();
   await shot(page, "03-products.png");
   record(
     "3. Search, filter, and sort products",
     searchCount === 1 && filterCount === 1 && firstPriceDesc.includes("Sneakers") && firstNameAsc.includes("Ceramic"),
-    `search=${searchCount}, filter=${filterCount}, desc=${firstPriceDesc}`
+    `search=${searchCount}, filter=${filterCount}, desc=${firstPriceDesc}, asc=${firstNameAsc}`
   );
 
   // 4. Product details
@@ -150,7 +152,11 @@ try {
   await page.getByRole("button", { name: /Create account/i }).click();
   await page.getByRole("heading", { name: /Hello, QA Customer/i }).waitFor({ timeout: 8000 });
   await page.reload({ waitUntil: "networkidle" });
-  const persistedHeading = await page.getByRole("heading", { name: /Hello, QA Customer/i }).isVisible();
+  const persistedHeading = await page
+    .getByRole("heading", { name: /Hello, QA Customer/i })
+    .waitFor({ timeout: 8000 })
+    .then(() => true)
+    .catch(() => false);
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(`${BASE_URL}/`);
   await page.getByLabel("Account").click();
@@ -162,9 +168,9 @@ try {
 
   // 7. Cart add, quantity update, remove
   await page.getByRole("link", { name: "Products", exact: true }).click();
-  await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
-  await page.locator(".product-tile", { hasText: "Cloud Knit Sneakers" }).getByRole("button", { name: "Add" }).click();
-  await page.locator(".product-tile", { hasText: "Minimal Desk Lamp" }).getByRole("button", { name: "Add" }).click();
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Cloud Knit Sneakers" }).getByRole("button", { name: "Add" }).click();
+  await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Minimal Desk Lamp" }).getByRole("button", { name: "Add" }).click();
   await page.getByRole("link", { name: /Cart/ }).click();
   await page.getByRole("heading", { name: "Your cart." }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Increase quantity for Cloud Knit Sneakers" }).click();

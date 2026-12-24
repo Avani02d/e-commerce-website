@@ -63,7 +63,7 @@ try {
 
   // 1. Homepage light & dark + manifest
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   await shot(page, "01-home-light.png");
   const manifestRes = await fetch(`${BASE_URL}/manifest.webmanifest`);
   const manifest = await manifestRes.json();

@@ -58,13 +58,13 @@ try {
 
   // 1. Home recommendations cold-start
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.locator(".product-tile").first().waitFor({ timeout: 10000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 10000 });
   const hasRecHeading = await page.getByRole("heading", { name: /Popular products|Recommended for you/i }).isVisible();
   record("1. Home renders recommendations section", hasRecHeading);
 
   // 2. Natural-language search with budget
   await page.getByRole("link", { name: "Products", exact: true }).click();
-  await page.locator(".product-tile").first().waitFor({ timeout: 10000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 10000 });
   await page.getByLabel("Search products").fill("Best headphones for studying under ₹2,000");
   await page.locator(".search-meta").waitFor({ timeout: 8000 });
   const metaText = await page.locator(".search-meta").innerText();
@@ -88,7 +88,7 @@ try {
   record("4. Empty search shows suggestions", hasSuggestion);
 
   await page.getByRole("button", { name: "Reset" }).click();
-  await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
 
   // 5. Product details records view -> Recently viewed & clear history
   await page.locator(".product-tile h3", { hasText: "Cloud Knit Sneakers" }).click();
@@ -105,7 +105,7 @@ try {
   // 6. Product comparison (2 products)
   await page.getByRole("link", { name: "Products", exact: true }).click();
   await page.getByRole("heading", { name: "Products" }).waitFor({ timeout: 8000 });
-  await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
+  await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   await page.locator(".product-tile", { hasText: "Cloud Knit Sneakers" }).getByRole("button", { name: /\+ Compare/i }).click();
   await page.locator(".product-tile", { hasText: "Everyday Canvas Tote" }).getByRole("button", { name: /\+ Compare/i }).click();
   await page.getByRole("link", { name: /Compare now/i }).click();
