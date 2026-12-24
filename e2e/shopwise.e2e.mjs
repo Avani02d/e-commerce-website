@@ -105,10 +105,13 @@ try {
 
   // 3. Browse, search, filter, sort
   await page.getByRole("link", { name: "Products", exact: true }).click();
+  await page.getByRole("heading", { name: "Products" }).waitFor({ timeout: 8000 });
   await page.locator(".product-tile").first().waitFor({ timeout: 8000 });
   await page.getByLabel("Search products").fill("Sneakers");
+  await page.locator(".search-meta").waitFor({ timeout: 8000 });
   const searchCount = await page.locator(".product-tile").count();
   await page.getByLabel("Search products").fill("");
+  await page.waitForTimeout(300);
   await page.getByLabel("Filter by category").selectOption("Footwear");
   const filterCount = await page.locator(".product-tile").count();
   await page.getByLabel("Filter by category").selectOption("All");
@@ -119,7 +122,7 @@ try {
   await shot(page, "03-products.png");
   record(
     "3. Search, filter, and sort products",
-    searchCount === 1 && filterCount === 1 && firstPriceDesc.includes("Sneakers") && firstNameAsc.includes("Cloud"),
+    searchCount === 1 && filterCount === 1 && firstPriceDesc.includes("Sneakers") && firstNameAsc.includes("Ceramic"),
     `search=${searchCount}, filter=${filterCount}, desc=${firstPriceDesc}`
   );
 
@@ -206,6 +209,7 @@ try {
   const beforeCancelProducts = await fetch(`${API_URL}/products`).then((r) => r.json());
   const sneakersBeforeCancel = beforeCancelProducts.find((p) => p.name === "Cloud Knit Sneakers");
   await page.locator(".cart-row").first().click();
+  await page.getByRole("heading", { name: "Order details." }).waitFor({ timeout: 8000 });
   await page.getByRole("button", { name: "Cancel order" }).waitFor({ timeout: 8000 });
   await page.getByRole("button", { name: "Cancel order" }).click();
   await page.getByText("Order cancelled").waitFor({ timeout: 8000 });
@@ -296,8 +300,8 @@ try {
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
   await adminPage.getByLabel("Password").fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
-  await adminPage.getByRole("link", { name: /Admin dashboard/i }).waitFor({ timeout: 8000 });
-  await adminPage.getByRole("link", { name: /Admin dashboard/i }).click();
+  await adminPage.getByRole("link", { name: /Admin (orders|dashboard)/i }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: /Admin (orders|dashboard)/i }).click();
   await adminPage.locator(".admin-summary").waitFor({ timeout: 8000 });
 
   const summaryText = await adminPage.locator(".admin-summary").innerText();

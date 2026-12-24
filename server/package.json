@@ -11,7 +11,7 @@
     "start": "node server.js",
     "seed:products": "node scripts/seedProducts.js",
     "make:admin": "node scripts/promoteAdmin.js",
-    "test": "node --test tests/api.test.js tests/v2-sprint1.test.js",
+    "test": "node --test tests/api.test.js tests/v2-sprint1.test.js tests/v2-sprint2.test.js",
     "test:outage": "node --test tests/db-outage.test.js"
   },
   "dependencies": {
