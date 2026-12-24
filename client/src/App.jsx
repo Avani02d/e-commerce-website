@@ -8,9 +8,12 @@ import { useTheme } from "./context/ThemeContext.jsx";
 import Chatbot from "./components/Chatbot.jsx";
 import ComparePage from "./components/ComparePage.jsx";
 import AdminOrders from "./components/AdminOrders.jsx";
+import AdminAnalyticsPage from "./components/AdminAnalyticsPage.jsx";
 import AdminCatalogPage from "./components/AdminCatalogPage.jsx";
 import AdminCouponsPage from "./components/AdminCouponsPage.jsx";
+import AdminNotificationsPage from "./components/AdminNotificationsPage.jsx";
 import AdminReviewsPage from "./components/AdminReviewsPage.jsx";
+import { ForgotPasswordPage, ResetPasswordPage } from "./components/PasswordResetPages.jsx";
 import OrderDetailsPage from "./components/OrderDetailsPage.jsx";
 import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
@@ -67,7 +70,7 @@ function Layout({ children }) {
           <Link to="/cart">
             Cart <b className="cart-badge">{count}</b>
           </Link>
-          {session?.user?.role === "admin" && <Link to="/admin/catalog">Admin</Link>}
+          {session?.user?.role === "admin" && <Link to="/admin/analytics">Admin</Link>}
         </nav>
         <button className="theme-toggle" onClick={toggle} aria-label="Toggle theme">
           {dark ? "☼" : "☾"}
@@ -886,11 +889,23 @@ function Admin() {
       <p className="eyebrow">Catalog management</p>
       <h1>Add a product.</h1>
       <div className="admin-links">
+        <Link className="text-button" to="/admin/analytics">
+          Analytics →
+        </Link>
         <Link className="text-button" to="/admin/catalog">
           Manage existing products →
         </Link>
         <Link className="text-button" to="/admin/orders">
           Manage orders →
+        </Link>
+        <Link className="text-button" to="/admin/coupons">
+          Coupons →
+        </Link>
+        <Link className="text-button" to="/admin/reviews">
+          Reviews →
+        </Link>
+        <Link className="text-button" to="/admin/notifications">
+          Notifications →
         </Link>
       </div>
       <form
@@ -1014,9 +1029,11 @@ function Account() {
           </Link>
           {session.user.role === "admin" && (
             <>
+              <Link className="text-button" to="/admin/analytics">Analytics →</Link>
               <Link className="text-button" to="/admin/orders">Admin orders →</Link>
               <Link className="text-button" to="/admin/coupons">Coupons →</Link>
               <Link className="text-button" to="/admin/reviews">Moderate reviews →</Link>
+              <Link className="text-button" to="/admin/notifications">Notifications →</Link>
             </>
           )}
         </div>
@@ -1134,6 +1151,11 @@ function Account() {
       >
         {registering ? "Already have an account? Sign in" : "New here? Create an account"}
       </button>
+      {!registering && (
+        <Link className="text-button" to="/forgot-password">
+          Forgot password?
+        </Link>
+      )}
     </main>
   );
 }
@@ -1152,10 +1174,14 @@ export default function App() {
         <Route path="/orders" element={<OrderHistory />} />
         <Route path="/orders/:id" element={<OrderDetailsPage />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
         <Route path="/admin/catalog" element={<AdminCatalogPage />} />
         <Route path="/admin/orders" element={<AdminOrders />} />
         <Route path="/admin/coupons" element={<AdminCouponsPage />} />
         <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+        <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/account" element={<Account />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

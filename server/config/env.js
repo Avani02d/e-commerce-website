@@ -1,3 +1,6 @@
+import { getEmailMode } from "../services/emailService.js";
+import { getImageStorageMode } from "../services/imageStorageService.js";
+
 const ALLOWED_PAYMENT_MODES = new Set(["disabled", "mock", "live"]);
 
 export function getPaymentMode() {
@@ -79,6 +82,31 @@ export function validateEnv() {
 
   if (!process.env.OPENAI_API_KEY) {
     warnings.push("OPENAI_API_KEY is not set; AI assistant will run in catalog-aware demo mode.");
+  }
+
+  try {
+    const emailMode = getEmailMode();
+    if (emailMode === "disabled") {
+      warnings.push("EMAIL_MODE=disabled; email notifications and password reset emails are disabled.");
+    } else if (emailMode === "live" && (!process.env.EMAIL_API_KEY || !process.env.EMAIL_FROM)) {
+      warnings.push("EMAIL_MODE=live but EMAIL_API_KEY or EMAIL_FROM is missing; deliveries will fail safely into the outbox.");
+    }
+  } catch (error) {
+    errors.push(error.message);
+  }
+
+  try {
+    const imageMode = getImageStorageMode();
+    if (imageMode === "disabled") {
+      warnings.push("IMAGE_STORAGE_MODE=disabled; admin image uploads will return HTTP 503.");
+    } else if (
+      imageMode === "cloudinary" &&
+      (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET)
+    ) {
+      warnings.push("IMAGE_STORAGE_MODE=cloudinary but Cloudinary credentials are incomplete.");
+    }
+  } catch (error) {
+    errors.push(error.message);
   }
 
   if (process.env.ORDER_RESERVATION_MINUTES !== undefined && process.env.ORDER_RESERVATION_MINUTES !== "") {

@@ -115,9 +115,11 @@ export default function AdminCouponsPage() {
       <p className="eyebrow">Admin promotions</p>
       <h1>Coupons.</h1>
       <div className="admin-links">
+        <Link className="text-button" to="/admin/analytics">Analytics →</Link>
         <Link className="text-button" to="/admin/catalog">Products →</Link>
         <Link className="text-button" to="/admin/orders">Orders →</Link>
         <Link className="text-button" to="/admin/reviews">Reviews →</Link>
+        <Link className="text-button" to="/admin/notifications">Notifications →</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
       {message && <p className="success-message">{message}</p>}

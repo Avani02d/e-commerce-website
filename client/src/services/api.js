@@ -29,6 +29,9 @@ export const authApi = {
   providers: () => request("/auth/providers"),
   register: (payload) => request("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
   login: (payload) => request("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  forgotPassword: (email) => request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+  resetPassword: (token, password) =>
+    request("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
   googleSignIn: (idToken) => request("/auth/google", { method: "POST", body: JSON.stringify({ idToken }) }),
   linkGoogle: (token, idToken) =>
     request("/auth/link/google", {
@@ -223,4 +226,110 @@ export const paymentApi = {
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload)
     })
+};
+
+function buildQuery(params = {}) {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : "";
+}
+
+async function fetchBlob(path, token) {
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) {
+    let message = "Download failed";
+    try {
+      const data = await response.json();
+      if (data?.message) message = data.message;
+    } catch {
+      // keep default
+    }
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
+  }
+  return response.blob();
+}
+
+export const analyticsApi = {
+  overview: (token, range = {}) =>
+    request(`/admin/analytics/overview${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
+  orders: (token, range = {}) =>
+    request(`/admin/analytics/orders${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
+  products: (token) =>
+    request("/admin/analytics/products", { headers: { Authorization: `Bearer ${token}` } }),
+  customers: (token, range = {}) =>
+    request(`/admin/analytics/customers${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
+  coupons: (token) =>
+    request("/admin/analytics/coupons", { headers: { Authorization: `Bearer ${token}` } }),
+  reviews: (token) =>
+    request("/admin/analytics/reviews", { headers: { Authorization: `Bearer ${token}` } }),
+  exportCsv: (token, report, range = {}) =>
+    fetchBlob(`/admin/analytics/export${buildQuery({ report, ...range })}`, token)
+};
+
+export const invoiceApi = {
+  download: (token, orderId) => fetchBlob(`/orders/${orderId}/pdf`, token)
+};
+
+export const notificationsApi = {
+  list: (token, params = {}) =>
+    request(`/admin/notifications${buildQuery(params)}`, { headers: { Authorization: `Bearer ${token}` } }),
+  preview: (token, id) =>
+    request(`/admin/notifications/${id}/preview`, { headers: { Authorization: `Bearer ${token}` } }),
+  retry: (token, id) =>
+    request(`/admin/notifications/${id}/retry`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` }
+    })
+};
+
+export const uploadsApi = {
+  status: (token) => request("/uploads/status", { headers: { Authorization: `Bearer ${token}` } }),
+  uploadProductImage: async (token, productId, file, { alt = "", isPrimary = false } = {}) => {
+    const response = await fetch(`${API_URL}/uploads/products/${productId}/images`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": file.type || "application/octet-stream",
+        "X-Image-Alt": alt,
+        "X-Image-Primary": isPrimary ? "true" : "false"
+      },
+      body: file
+    });
+    const text = await response.text();
+    let data = {};
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = {};
+      }
+    }
+    if (!response.ok) {
+      const error = new Error(data.message || "Upload failed");
+      error.status = response.status;
+      throw error;
+    }
+    return { ...data, product: normalizeProduct(data.product) };
+  },
+  setPrimary: async (token, productId, imageId) =>
+    normalizeProduct(
+      await request(`/uploads/products/${productId}/images/${imageId}/primary`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` }
+      })
+    ),
+  remove: async (token, productId, imageId) =>
+    normalizeProduct(
+      await request(`/uploads/products/${productId}/images/${imageId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      })
+    )
 };
