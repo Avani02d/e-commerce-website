@@ -20,7 +20,8 @@ import {
 } from "../services/imageStorageService.js";
 import { deliverNotification, processPendingNotifications } from "../services/notificationService.js";
 
-const TEST_DB = process.env.TEST_MONGO_URI || `mongodb://127.0.0.1:27017/shopwise_s4_test_${Date.now()}`;
+const BASE_MONGO_URI = (process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017").replace(/\/$/, "");
+const TEST_DB = `${BASE_MONGO_URI}/shopwise_s4_test_${Date.now()}`;
 
 describe("Shopwise+ v2 Sprint 4 — Security, Integrations, Migration & PWA Guards", () => {
   let server;

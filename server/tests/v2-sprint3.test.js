@@ -16,7 +16,8 @@ import { rowsToCsv } from "../services/analyticsService.js";
 import { deleteStoredImage, detectImageType, LOCAL_UPLOAD_DIR } from "../services/imageStorageService.js";
 import { enqueueNotification } from "../services/notificationService.js";
 
-const TEST_DB = process.env.TEST_MONGO_URI || `mongodb://127.0.0.1:27017/shopwise_s3_test_${Date.now()}`;
+const BASE_MONGO_URI = (process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017").replace(/\/$/, "");
+const TEST_DB = `${BASE_MONGO_URI}/shopwise_s3_test_${Date.now()}`;
 
 // Minimal valid image magic-byte buffers for tests
 const VALID_PNG = Buffer.from([

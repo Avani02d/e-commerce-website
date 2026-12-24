@@ -38,7 +38,7 @@ jobs:
           TEST_MONGO_URI: mongodb://127.0.0.1:27017
         run: npm run test:server
       - name: Install Playwright Chromium for isolated E2E suites
-        run: npx playwright-core install chromium
+        run: npx playwright-core install --with-deps chromium
       - name: Isolated Playwright E2E regression suites
         env:
           E2E_SAVE_SCREENSHOTS: "false"
