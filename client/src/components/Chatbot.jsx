@@ -61,7 +61,8 @@ export default function Chatbot() {
       <button
         className="chat-toggle"
         onClick={() => setOpen(!open)}
-        aria-label="Open AI shopping assistant"
+        aria-label={open ? "Close AI shopping assistant" : "Open AI shopping assistant"}
+        aria-expanded={open}
       >
         {open ? "×" : "✦"}
       </button>
