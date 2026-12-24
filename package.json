@@ -15,9 +15,13 @@
     "test:client": "node --test client/tests/*.test.mjs",
     "test:e2e": "node e2e/shopwise.e2e.mjs",
     "test:e2e:isolated": "node e2e/run-isolated.mjs e2e/shopwise.e2e.mjs",
+    "test:e2e:all": "node e2e/run-isolated.mjs e2e/shopwise.e2e.mjs && node e2e/run-isolated.mjs e2e/sprint1.e2e.mjs && node e2e/run-isolated.mjs e2e/sprint2.e2e.mjs && node e2e/run-isolated.mjs e2e/sprint3.e2e.mjs && node e2e/run-isolated.mjs e2e/sprint4.e2e.mjs",
+    "audit:lighthouse": "node e2e/lighthouse.mjs",
     "test": "npm run test:outage && npm run test:client"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "lighthouse": "^13.9.1",
+    "playwright-core": "^1.66.1"
   }
 }
