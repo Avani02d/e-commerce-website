@@ -79,7 +79,7 @@ try {
   execFileSync(
     process.execPath,
     [path.join(REPO_ROOT, "server", "scripts", "promoteAdmin.js"), ADMIN_EMAIL],
-    { cwd: path.join(REPO_ROOT, "server"), stdio: "pipe" }
+    { cwd: path.join(REPO_ROOT, "server"), stdio: "pipe", env: { ...process.env, MONGO_URI } }
   );
 
   // Admin context: create coupon & test admin UI
