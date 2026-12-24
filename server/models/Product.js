@@ -1,5 +1,15 @@
 import mongoose from "mongoose";
 
+const productImageSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true, trim: true },
+    alt: { type: String, default: "", trim: true, maxlength: 160 },
+    assetId: { type: String, default: "", trim: true },
+    isPrimary: { type: Boolean, default: false }
+  },
+  { _id: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -7,6 +17,7 @@ const productSchema = new mongoose.Schema(
     category: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
     image: { type: String, default: "" },
+    images: { type: [productImageSchema], default: [] },
     stock: { type: Number, default: 0, min: 0 },
     tags: { type: [String], default: [] },
     features: { type: [String], default: [] },

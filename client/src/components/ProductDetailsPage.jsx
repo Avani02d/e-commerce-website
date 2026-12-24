@@ -37,8 +37,10 @@ export default function ProductDetailsPage() {
   const [similar, setSimilar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   useEffect(() => {
+    setActiveImageIdx(0);
     let active = true;
     setLoading(true);
     setError("");
@@ -82,13 +84,43 @@ export default function ProductDetailsPage() {
   const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
   const specsEntries =
     product.specs && typeof product.specs === "object" ? Object.entries(product.specs) : [];
+  const galleryImages = Array.isArray(product.images) && product.images.length
+    ? product.images
+    : product.image
+      ? [{ url: product.image, alt: product.name, _id: "primary" }]
+      : [];
+  const currentImg = galleryImages[activeImageIdx] || galleryImages[0] || null;
 
   return (
     <main className="page">
       <section className="detail-grid">
-        <div className={`detail-image ${getTone(product)}`}>
-          <span>{product.category}</span>
-          <strong>{product.name}</strong>
+        <div className="detail-gallery">
+          {currentImg ? (
+            <div className="detail-image has-photo">
+              <img src={currentImg.url} alt={currentImg.alt || product.name} loading="eager" />
+            </div>
+          ) : (
+            <div className={`detail-image ${getTone(product)}`}>
+              <span>{product.category}</span>
+              <strong>{product.name}</strong>
+            </div>
+          )}
+          {galleryImages.length > 1 && (
+            <div className="gallery-thumbs" role="group" aria-label="Product image gallery">
+              {galleryImages.map((img, idx) => (
+                <button
+                  type="button"
+                  key={img._id || img.url}
+                  className={`gallery-thumb ${idx === activeImageIdx ? "active" : ""}`}
+                  onClick={() => setActiveImageIdx(idx)}
+                  aria-label={`View image ${idx + 1} of ${galleryImages.length}`}
+                  aria-pressed={idx === activeImageIdx}
+                >
+                  <img src={img.url} alt={img.alt || `${product.name} ${idx + 1}`} loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="detail-copy">
           <p className="eyebrow">{product.category}</p>
