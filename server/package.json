@@ -3,7 +3,17 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": { "dev": "node --watch server.js", "start": "node server.js", "seed:products": "node scripts/seedProducts.js", "make:admin": "node scripts/promoteAdmin.js" },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "seed:products": "node scripts/seedProducts.js",
+    "make:admin": "node scripts/promoteAdmin.js",
+    "test": "node --test tests/api.test.js",
+    "test:outage": "node --test tests/db-outage.test.js"
+  },
   "dependencies": {
     "bcryptjs": "latest",
     "cors": "latest",
@@ -12,8 +22,8 @@
     "express-rate-limit": "latest",
     "helmet": "latest",
     "jsonwebtoken": "latest",
-    "mongoose": "latest"
-    ,"openai": "latest"
-    ,"razorpay": "latest"
+    "mongoose": "^9.13.6",
+    "openai": "latest",
+    "razorpay": "latest"
   }
 }
