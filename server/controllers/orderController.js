@@ -121,7 +121,7 @@ export async function createOrder(req, res) {
     for (const item of normalizedItems) {
       const updated = await Product.findOneAndUpdate(
         { _id: item.product, stock: { $gte: item.quantity } },
-        { $inc: { stock: -item.quantity } },
+        { $inc: { stock: -item.quantity, soldCount: item.quantity } },
         { returnDocument: "after" }
       );
       if (!updated) throw new Error("Stock changed while placing the order");
@@ -131,7 +131,7 @@ export async function createOrder(req, res) {
     if (reserved.length) {
       await Product.bulkWrite(
         reserved.map((item) => ({
-          updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity } } }
+          updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
         }))
       );
     }
@@ -155,7 +155,7 @@ export async function createOrder(req, res) {
   } catch (error) {
     await Product.bulkWrite(
       normalizedItems.map((item) => ({
-        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity } } }
+        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
       }))
     );
     throw error;
@@ -207,7 +207,7 @@ export async function restockOrderItems(order) {
   if (restockable.length) {
     await Product.bulkWrite(
       restockable.map((item) => ({
-        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity } } }
+        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
       }))
     );
   }

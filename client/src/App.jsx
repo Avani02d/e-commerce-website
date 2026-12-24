@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
+import { useCompare } from "./context/CompareContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Chatbot from "./components/Chatbot.jsx";
+import ComparePage from "./components/ComparePage.jsx";
 import AdminOrders from "./components/AdminOrders.jsx";
 import AdminCatalogPage from "./components/AdminCatalogPage.jsx";
 import OrderDetailsPage from "./components/OrderDetailsPage.jsx";
 import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
-import { orderApi, paymentApi, productsApi } from "./services/api";
+import { orderApi, paymentApi, productsApi, recommendationsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
 
 const demoFallbackProducts = [
@@ -17,6 +19,33 @@ const demoFallbackProducts = [
   { id: "demo-2", name: "Everyday Canvas Tote", category: "Accessories", price: 1299, stock: 24, tone: "sunset" },
   { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8, tone: "ocean" }
 ];
+
+function CompareTray() {
+  const { items, notice, remove, clear } = useCompare();
+  if (!items.length && !notice) return null;
+  return (
+    <aside className="compare-tray" aria-label="Product comparison tray">
+      <div className="compare-tray-items">
+        <strong>Compare ({items.length}/4):</strong>
+        {items.map((item) => (
+          <span className="match-chip" key={item.id}>
+            {item.name}
+            <button onClick={() => remove(item.id)} aria-label={`Remove ${item.name}`}>×</button>
+          </span>
+        ))}
+        {notice && <span className="form-error-inline">{notice}</span>}
+      </div>
+      <div className="compare-tray-actions">
+        {items.length >= 2 && (
+          <Link className="button compare-go" to="/compare">
+            Compare now <span>→</span>
+          </Link>
+        )}
+        <button className="text-button" onClick={clear}>Clear</button>
+      </div>
+    </aside>
+  );
+}
 
 function Layout({ children }) {
   const { count } = useCart();
@@ -31,6 +60,7 @@ function Layout({ children }) {
         <nav>
           <Link to="/">Discover</Link>
           <Link to="/products">Products</Link>
+          <Link to="/compare">Compare</Link>
           <Link to="/wishlist">Wishlist</Link>
           <Link to="/cart">
             Cart <b className="cart-badge">{count}</b>
@@ -45,6 +75,7 @@ function Layout({ children }) {
         </Link>
       </header>
       {children}
+      <CompareTray />
       <Chatbot />
       <footer>Thoughtful products, smarter shopping.</footer>
     </>
@@ -54,15 +85,17 @@ function Layout({ children }) {
 function getProductTone(product) {
   if (product?.tone) return product.tone;
   const cat = (product?.category || "").toLowerCase();
-  if (cat.includes("foot") || cat.includes("shoe")) return "violet";
-  if (cat.includes("access") || cat.includes("bag") || cat.includes("tote")) return "sunset";
+  if (cat.includes("foot") || cat.includes("shoe") || cat.includes("elec") || cat.includes("audio")) return "violet";
+  if (cat.includes("access") || cat.includes("bag") || cat.includes("tote") || cat.includes("sleeve")) return "sunset";
   return "ocean";
 }
 
-function ProductCard({ product }) {
+function ProductCard({ product, reason }) {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
+  const { toggle: toggleCompare, has: isComparing } = useCompare();
   const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
+  const displayReason = reason || product.reason || product.matchReasons?.[0] || "";
   return (
     <article className="product-tile">
       <Link to={`/products/${product.id}`} className={`product-image ${getProductTone(product)}`}>
@@ -85,6 +118,14 @@ function ProductCard({ product }) {
             <h3>{product.name}</h3>
           </Link>
           <p>{outOfStock ? "Out of stock" : product.category}</p>
+          {displayReason && <p className="rec-reason">{displayReason}</p>}
+          <button
+            type="button"
+            className={`compare-toggle ${isComparing(product.id) ? "active" : ""}`}
+            onClick={() => toggleCompare(product)}
+          >
+            {isComparing(product.id) ? "✓ Comparing" : "+ Compare"}
+          </button>
         </div>
         <div className="product-price">
           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
@@ -117,8 +158,37 @@ function useProducts() {
   return { items, loading, error };
 }
 
+function readLocalRecentIds() {
+  try {
+    const raw = localStorage.getItem("shopwise-recent");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function Home() {
   const { items, error } = useProducts();
+  const { session } = useAuth();
+  const [recs, setRecs] = useState(null);
+
+  useEffect(() => {
+    const recentIds = readLocalRecentIds();
+    recommendationsApi
+      .get(session?.token, recentIds)
+      .then(setRecs)
+      .catch(() => {});
+  }, [session?.token]);
+
+  async function clearHistory() {
+    localStorage.removeItem("shopwise-recent");
+    if (session?.token) {
+      await recommendationsApi.clearRecent(session.token).catch(() => {});
+    }
+    setRecs((current) => (current ? { ...current, recentlyViewed: [] } : current));
+  }
+
   return (
     <main>
       <section className="hero">
@@ -128,11 +198,16 @@ function Home() {
             Find things you’ll <em>love</em> to live with.
           </h1>
           <p className="hero-copy">
-            Curated essentials, helpful recommendations, and an AI shopping companion that understands what you mean.
+            Curated essentials, natural-language search, side-by-side comparisons, and an AI shopping companion grounded in our live catalog.
           </p>
-          <Link className="button" to="/products">
-            Explore collection <span>→</span>
-          </Link>
+          <div className="admin-links">
+            <Link className="button" to="/products">
+              Explore collection <span>→</span>
+            </Link>
+            <Link className="text-button" to="/compare">
+              Compare items →
+            </Link>
+          </div>
         </div>
         <div className="hero-art">
           <div className="orb orb-one" />
@@ -157,10 +232,50 @@ function Home() {
       </section>
       {error && <p className="lede">{error}</p>}
       <section className="product-grid">
-        {items.map((product) => (
+        {items.slice(0, 6).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </section>
+
+      {recs?.recommendedForYou?.length > 0 && recs.strategy !== "empty" && (
+        <section className="rec-section">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">
+                {recs.strategy === "cold-start" ? "Popular picks" : "Tailored for you"}
+              </p>
+              <h2>
+                {recs.strategy === "cold-start" ? "Popular products." : "Recommended for you."}
+              </h2>
+            </div>
+            <Link to="/products">Explore all →</Link>
+          </div>
+          <div className="product-grid">
+            {recs.recommendedForYou.slice(0, 3).map((product) => (
+              <ProductCard key={`rec-${product.id}`} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recs?.recentlyViewed?.length > 0 && (
+        <section className="rec-section">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Pick up where you left off</p>
+              <h2>Recently viewed.</h2>
+            </div>
+            <button className="text-button" onClick={clearHistory}>
+              Clear history
+            </button>
+          </div>
+          <div className="product-grid">
+            {recs.recentlyViewed.slice(0, 3).map((product) => (
+              <ProductCard key={`recent-${product.id}`} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
@@ -170,32 +285,52 @@ function Products() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
+  const [smartResult, setSmartResult] = useState(null);
+  const [searching, setSearching] = useState(false);
 
   const categories = ["All", ...new Set(items.map((item) => item.category))];
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setSmartResult(null);
+      setSearching(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setSearching(true);
+      productsApi
+        .search({ q: trimmed, category })
+        .then(setSmartResult)
+        .catch(() => setSmartResult(null))
+        .finally(() => setSearching(false));
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [query, category]);
+
   const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    const matched = items.filter(
-      (item) =>
-        item.name.toLowerCase().includes(normalizedQuery) &&
-        (category === "All" || item.category === category)
-    );
-    if (sortBy === "price-asc") return [...matched].sort((a, b) => a.price - b.price);
-    if (sortBy === "price-desc") return [...matched].sort((a, b) => b.price - a.price);
-    if (sortBy === "name") return [...matched].sort((a, b) => a.name.localeCompare(b.name));
-    return matched;
-  }, [items, query, category, sortBy]);
+    const base = smartResult
+      ? smartResult.results
+      : items.filter((item) => category === "All" || item.category === category);
+    if (sortBy === "price-asc") return [...base].sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") return [...base].sort((a, b) => b.price - a.price);
+    if (sortBy === "name") return [...base].sort((a, b) => a.name.localeCompare(b.name));
+    return base;
+  }, [items, smartResult, category, sortBy]);
 
   return (
     <main className="page">
       <p className="eyebrow">The collection</p>
       <h1>Products</h1>
-      <p className="lede">Simple, useful, and selected with intention.</p>
+      <p className="lede">
+        Try natural-language queries like “best headphones for studying under ₹2,000” or “affordable college gifts”.
+      </p>
       {error && <p className="form-error">{error}</p>}
       <div className="catalog-tools">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search products…"
+          placeholder="Search naturally (e.g. gifts under ₹1,500)…"
           aria-label="Search products"
         />
         <select
@@ -212,14 +347,44 @@ function Products() {
           onChange={(event) => setSortBy(event.target.value)}
           aria-label="Sort products"
         >
-          <option value="featured">Featured</option>
+          <option value="featured">Relevance / Featured</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="name">Name: A to Z</option>
         </select>
       </div>
-      {loading ? (
-        <p className="lede">Loading the collection…</p>
+
+      {smartResult && (
+        <div className="search-meta">
+          <span className="match-chip">Mode: {smartResult.mode}</span>
+          {smartResult.interpreted?.category && (
+            <span className="match-chip">Category: {smartResult.interpreted.category}</span>
+          )}
+          {smartResult.interpreted?.maxPrice !== null && (
+            <span className="match-chip">Max ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
+          )}
+          {smartResult.interpreted?.minPrice !== null && (
+            <span className="match-chip">Min ₹{smartResult.interpreted.minPrice.toLocaleString("en-IN")}</span>
+          )}
+          {smartResult.interpreted?.budgetIntent && (
+            <span className="match-chip">Intent: {smartResult.interpreted.budgetIntent}</span>
+          )}
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setQuery("");
+              setCategory("All");
+              setSortBy("featured");
+            }}
+          >
+            Reset
+          </button>
+        </div>
+      )}
+
+      {loading || searching ? (
+        <p className="lede">{searching ? "Searching catalog…" : "Loading the collection…"}</p>
       ) : filtered.length ? (
         <section className="product-grid">
           {filtered.map((product) => (
@@ -227,7 +392,21 @@ function Products() {
           ))}
         </section>
       ) : (
-        <p className="lede">No products match your search.</p>
+        <div className="empty">
+          <p className="lede">No exact matches found for “{query}”.</p>
+          {smartResult?.suggestions?.length > 0 && (
+            <>
+              <p className="eyebrow">You might consider</p>
+              <div className="admin-links">
+                {smartResult.suggestions.map((s) => (
+                  <Link className="text-button" to={`/products/${s.id}`} key={s.id}>
+                    {s.name} (₹{s.price.toLocaleString("en-IN")}) →
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       )}
     </main>
   );
@@ -834,6 +1013,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/:id" element={<ProductDetailsPage />} />
+        <Route path="/compare" element={<ComparePage />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/checkout" element={<Checkout />} />

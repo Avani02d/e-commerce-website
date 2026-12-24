@@ -1,10 +1,13 @@
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
+import { compareProductsByIds } from "../services/comparisonService.js";
+import { getSimilarProducts } from "../services/recommendationService.js";
+import { searchProductsHybrid } from "../services/searchService.js";
 
 export const demoProducts = [
-  { id: "demo-1", name: "Cloud Knit Sneakers", category: "Footwear", price: 2499, stock: 12 },
-  { id: "demo-2", name: "Everyday Canvas Tote", category: "Accessories", price: 1299, stock: 24 },
-  { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8 }
+  { id: "demo-1", name: "Cloud Knit Sneakers", category: "Footwear", price: 2499, stock: 12, tags: ["sneakers", "shoes", "college"], features: ["Breathable knit upper"] },
+  { id: "demo-2", name: "Everyday Canvas Tote", category: "Accessories", price: 1299, stock: 24, tags: ["tote", "bag", "college"], features: ["Heavyweight canvas"] },
+  { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8, tags: ["lamp", "desk", "study"], features: ["Warm illumination"] }
 ];
 
 function isSafeImageUrl(value) {
@@ -70,6 +73,33 @@ function pickProductPayload(body, { partial = false } = {}) {
     data.image = body.image;
   }
 
+  if (body.tags !== undefined) {
+    if (!Array.isArray(body.tags) || body.tags.length > 20 || body.tags.some((t) => typeof t !== "string" || t.length > 40)) {
+      return { error: "Product tags must be an array of up to 20 short strings" };
+    }
+    data.tags = [...new Set(body.tags.map((t) => t.trim().toLowerCase()).filter(Boolean))];
+  }
+
+  if (body.features !== undefined) {
+    if (!Array.isArray(body.features) || body.features.length > 15 || body.features.some((f) => typeof f !== "string" || f.length > 160)) {
+      return { error: "Product features must be an array of up to 15 strings" };
+    }
+    data.features = body.features.map((f) => f.trim()).filter(Boolean);
+  }
+
+  if (body.specs !== undefined) {
+    if (!body.specs || typeof body.specs !== "object" || Array.isArray(body.specs)) {
+      return { error: "Product specs must be a key-value object" };
+    }
+    const cleanSpecs = {};
+    for (const [k, v] of Object.entries(body.specs).slice(0, 20)) {
+      if (typeof k === "string" && typeof v === "string" && k.trim() && v.trim()) {
+        cleanSpecs[k.trim().slice(0, 60)] = v.trim().slice(0, 160);
+      }
+    }
+    data.specs = cleanSpecs;
+  }
+
   if (partial && !Object.keys(data).length) {
     return { error: "No valid product fields provided for update" };
   }
@@ -82,12 +112,63 @@ export async function listProducts(_req, res) {
   res.json(await Product.find().sort({ createdAt: -1 }));
 }
 
+export async function searchProducts(req, res) {
+  const q = typeof req.query?.q === "string" ? req.query.q.slice(0, 200) : "";
+  const category = typeof req.query?.category === "string" ? req.query.category.slice(0, 80) : undefined;
+  const minPrice = req.query?.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : NaN;
+  const maxPrice = req.query?.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : NaN;
+  const inStockOnly = req.query?.inStock === "true";
+
+  const catalog =
+    mongoose.connection.readyState === 1
+      ? await Product.find().lean()
+      : demoProducts;
+
+  const outcome = searchProductsHybrid(catalog, q, {
+    category,
+    minPrice: Number.isFinite(minPrice) && minPrice >= 0 ? minPrice : undefined,
+    maxPrice: Number.isFinite(maxPrice) && maxPrice >= 0 ? maxPrice : undefined,
+    inStockOnly
+  });
+
+  res.json({
+    ...outcome,
+    results: outcome.results.map(({ product, score, matchReasons }) => ({
+      ...product,
+      id: product.id || product._id?.toString(),
+      score,
+      matchReasons
+    }))
+  });
+}
+
+export async function compareProducts(req, res) {
+  const { productIds } = req.body || {};
+  const result = await compareProductsByIds(productIds);
+  if (result.error) {
+    return res.status(result.status || 400).json({ message: result.error });
+  }
+  res.json(result.data);
+}
+
+export async function similarProducts(req, res) {
+  if (mongoose.connection.readyState !== 1 || !mongoose.isValidObjectId(req.params.id)) {
+    return res.json([]);
+  }
+  const items = await getSimilarProducts(req.params.id, 4);
+  res.json(items);
+}
+
 export async function getProduct(req, res) {
   if (mongoose.connection.readyState !== 1 || !mongoose.isValidObjectId(req.params.id)) {
     const product = demoProducts.find((item) => item.id === req.params.id);
     return product ? res.json(product) : res.status(404).json({ message: "Product not found" });
   }
-  const product = await Product.findById(req.params.id);
+  const product = await Product.findByIdAndUpdate(
+    req.params.id,
+    { $inc: { viewCount: 1 } },
+    { returnDocument: "after" }
+  );
   if (!product) return res.status(404).json({ message: "Product not found" });
   res.json(product);
 }

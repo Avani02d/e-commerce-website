@@ -7,11 +7,19 @@ const productSchema = new mongoose.Schema(
     category: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
     image: { type: String, default: "" },
-    stock: { type: Number, default: 0, min: 0 }
+    stock: { type: Number, default: 0, min: 0 },
+    tags: { type: [String], default: [] },
+    features: { type: [String], default: [] },
+    specs: { type: Map, of: String, default: {} },
+    viewCount: { type: Number, default: 0, min: 0 },
+    soldCount: { type: Number, default: 0, min: 0 }
   },
   { timestamps: true }
 );
 
 productSchema.index({ category: 1, createdAt: -1 });
+productSchema.index({ price: 1, stock: -1 });
+productSchema.index({ soldCount: -1, viewCount: -1 });
+productSchema.index({ name: "text", description: "text", category: "text", tags: "text" });
 
 export default mongoose.model("Product", productSchema);

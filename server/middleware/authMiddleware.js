@@ -24,3 +24,26 @@ export function protect(req, res, next) {
     res.status(401).json({ message: "Invalid or expired token" });
   }
 }
+
+export function optionalProtect(req, _res, next) {
+  const header = req.headers.authorization;
+  const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
+
+  if (!token || !process.env.JWT_SECRET) {
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    if (decoded && typeof decoded.id === "string" && mongoose.isValidObjectId(decoded.id)) {
+      req.user = {
+        id: decoded.id,
+        email: typeof decoded.email === "string" ? decoded.email : undefined,
+        role: typeof decoded.role === "string" ? decoded.role : "user"
+      };
+    }
+  } catch {
+    // Guest fallback when optional token is invalid or expired.
+  }
+  next();
+}

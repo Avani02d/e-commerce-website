@@ -50,7 +50,8 @@ export const cartApi = {
   clear: (token) => request("/cart", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
 };
 
-export const askAI = (message) => request("/ai", { method: "POST", body: JSON.stringify({ message }) });
+export const askAI = (message, history = []) =>
+  request("/ai", { method: "POST", body: JSON.stringify({ message, history }) });
 
 function normalizeProduct(product) {
   return product ? { ...product, id: product.id || product._id } : product;
@@ -58,6 +59,20 @@ function normalizeProduct(product) {
 
 export const productsApi = {
   list: async () => (await request("/products")).map(normalizeProduct),
+  search: async ({ q = "", category = "", inStock = false } = {}) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (category && category !== "All") params.set("category", category);
+    if (inStock) params.set("inStock", "true");
+    const result = await request(`/products/search?${params.toString()}`);
+    return {
+      ...result,
+      results: (result.results || []).map(normalizeProduct)
+    };
+  },
+  compare: (productIds) =>
+    request("/products/compare", { method: "POST", body: JSON.stringify({ productIds }) }),
+  similar: async (id) => (await request(`/products/${id}/similar`)).map(normalizeProduct),
   get: async (id) => normalizeProduct(await request(`/products/${id}`)),
   create: async (token, payload) =>
     normalizeProduct(
@@ -77,6 +92,32 @@ export const productsApi = {
     ),
   remove: (token, id) =>
     request(`/products/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+};
+
+export const recommendationsApi = {
+  get: async (token, recentIds = []) => {
+    const query = recentIds.length ? `?recentIds=${encodeURIComponent(recentIds.join(","))}` : "";
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const data = await request(`/recommendations${query}`, { headers });
+    return {
+      ...data,
+      recommendedForYou: (data.recommendedForYou || []).map(normalizeProduct),
+      recentlyViewed: (data.recentlyViewed || []).map(normalizeProduct),
+      popular: (data.popular || []).map(normalizeProduct),
+      youMayAlsoLike: (data.youMayAlsoLike || []).map(normalizeProduct)
+    };
+  },
+  recordView: (token, productId) =>
+    request("/recommendations/views", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ productId })
+    }),
+  clearRecent: (token) =>
+    request("/recommendations/recent", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    })
 };
 
 export const orderApi = {

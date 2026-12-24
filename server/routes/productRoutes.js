@@ -1,11 +1,23 @@
 import express from "express";
-import { createProduct, deleteProduct, getProduct, listProducts, updateProduct } from "../controllers/productController.js";
+import {
+  compareProducts,
+  createProduct,
+  deleteProduct,
+  getProduct,
+  listProducts,
+  searchProducts,
+  similarProducts,
+  updateProduct
+} from "../controllers/productController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { adminOnly } from "../middleware/adminMiddleware.js";
 import { databaseRequired } from "../middleware/databaseMiddleware.js";
 
 const router = express.Router();
 router.get("/", listProducts);
+router.get("/search", searchProducts);
+router.post("/compare", databaseRequired, compareProducts);
+router.get("/:id/similar", similarProducts);
 router.get("/:id", getProduct);
 router.post("/", protect, databaseRequired, adminOnly, createProduct);
 router.put("/:id", protect, databaseRequired, adminOnly, updateProduct);

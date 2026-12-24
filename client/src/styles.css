@@ -670,3 +670,91 @@ footer {
   .order-timeline { gap: 0.35rem; }
   .section-head { flex-direction: column; align-items: flex-start; margin-top: 3rem; }
 }
+
+/* Shopwise+ v2 Sprint 1 — Search, Recommendations, Compare & Enhanced Chat */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.rec-section { margin-top: 3rem; }
+.rec-reason { font-size: 0.76rem; color: #9e4b2b; margin: 0.35rem 0 0; }
+.compare-toggle {
+  margin-top: 0.45rem;
+  border: 1px solid #cbc7be;
+  background: transparent;
+  color: #5c5c55;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.74rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.compare-toggle.active { border-color: #b85c39; color: #9e4b2b; font-weight: 600; }
+.search-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: -0.75rem 0 1.5rem; }
+.match-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: #eee9df;
+  color: #20211f;
+}
+.match-chip button { border: 0; background: transparent; cursor: pointer; font-size: 0.9rem; padding: 0; color: inherit; }
+.compare-tray {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fbfaf7;
+  border: 1px solid #dfddd6;
+  box-shadow: 0 10px 30px #20211f22;
+  border-radius: 4px;
+  max-width: calc(100vw - 6rem);
+}
+.compare-tray-items, .compare-tray-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.compare-go { padding: 0.5rem 0.9rem; font-size: 0.8rem; }
+.compare-summary { padding: 1rem 1.25rem; border: 1px solid #dfddd6; background: #fbfaf7; margin: 1rem 0 1.5rem; border-radius: 2px; }
+.compare-summary p { margin: 0.6rem 0 0; }
+.compare-scroll { overflow-x: auto; }
+.compare-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.compare-table th, .compare-table td { border: 1px solid #dfddd6; padding: 0.85rem; text-align: left; vertical-align: top; font-size: 0.88rem; }
+.compare-table th { background: #eee9df; }
+.compare-remove { display: block; margin-top: 0.35rem; font-size: 0.74rem; border: 0; background: transparent; color: #9e4b2b; cursor: pointer; padding: 0; text-decoration: underline; }
+.compare-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+.feature-list { margin: 0 0 1rem; padding-left: 1.2rem; color: #5c5c55; font-size: 0.9rem; display: grid; gap: 0.25rem; }
+.spec-list { display: grid; gap: 0.4rem; margin: 0 0 1.25rem; max-width: 380px; border-top: 1px solid #dfddd6; padding-top: 0.75rem; }
+.spec-list div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.85rem; }
+.spec-list dt { color: #5c5c55; }
+.spec-list dd { margin: 0; font-weight: 500; text-align: right; }
+.form-error-inline { color: #9e2a2b; font-size: 0.78rem; }
+.chat-header-row { display: flex; justify-content: space-between; align-items: center; }
+.chat-reset { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 1rem; padding: 0.1rem 0.35rem; }
+.chat-bubble-wrap { display: grid; gap: 0.35rem; }
+.chat-bubble-wrap.user { justify-items: end; }
+.chat-bubble-wrap.assistant { justify-items: start; }
+.chat-products { display: grid; gap: 0.35rem; width: 100%; max-width: 92%; }
+.chat-product-link { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.76rem; padding: 0.4rem 0.55rem; border: 1px solid #dfddd6; background: #fff; border-radius: 2px; }
+.chat-product-link:hover { border-color: #b85c39; }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0 0.75rem 0.65rem; }
+.chat-suggestions button { border: 1px solid #cbc7be; background: #fbfaf7; color: #20211f; font-size: 0.7rem; padding: 0.25rem 0.5rem; border-radius: 999px; cursor: pointer; }
+:root[data-theme="dark"] .rec-reason { color: #f0b789; }
+:root[data-theme="dark"] .match-chip,
+:root[data-theme="dark"] .compare-table th { background: #2e2f2a; color: #f5f3ee; }
+:root[data-theme="dark"] .compare-tray,
+:root[data-theme="dark"] .compare-summary,
+:root[data-theme="dark"] .chat-product-link,
+:root[data-theme="dark"] .chat-suggestions button { background: #262723; color: #f5f3ee; border-color: #45453f; }
+:root[data-theme="dark"] .compare-table th,
+:root[data-theme="dark"] .compare-table td,
+:root[data-theme="dark"] .spec-list { border-color: #3a3b36; }
+:root[data-theme="dark"] .compare-toggle { border-color: #55554e; color: #c7c4ba; }
+:root[data-theme="dark"] .compare-toggle.active { border-color: #f0b789; color: #f0b789; }
+:root[data-theme="dark"] .feature-list,
+:root[data-theme="dark"] .spec-list dt { color: #c7c4ba; }
+@media (max-width: 760px) {
+  .detail-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .compare-tray { left: 0.75rem; right: 4.5rem; max-width: none; }
+}

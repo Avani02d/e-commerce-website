@@ -13,6 +13,7 @@ import aiRoutes from "./routes/aiRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import recommendationRoutes from "./routes/recommendationRoutes.js";
 import { databaseRequired } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { sanitizeRequest } from "./middleware/sanitizeMiddleware.js";
@@ -121,6 +122,7 @@ export function createApp({ rateLimitOverrides = {} } = {}) {
   app.post("/api/orders", orderLimiter);
   app.use("/api/orders", orderRoutes);
   app.use("/api/products", productRoutes);
+  app.use("/api/recommendations", recommendationRoutes);
   app.use("/api/payments", paymentLimiter, paymentRoutes);
 
   app.get("/api/health", (_req, res) => {
