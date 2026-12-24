@@ -1,81 +1,125 @@
-# AI E-commerce Website
+# Shopwise+ — AI-Assisted E-Commerce Platform
 
-Full-stack e-commerce starter based on the project roadmap.
+A security-hardened, full-stack e-commerce web application built with **React 19, Vite, Express 5, and MongoDB/Mongoose**, featuring server-authoritative Razorpay payments (with local mock mode), expiring atomic inventory reservations, a role-protected admin console, and a catalog-aware OpenAI shopping assistant.
 
-## Structure
+> **GitHub:** https://github.com/Avani02d/e-commerce-website  
+> **Live Demo:** _Pending deployment (Render Blueprint ready in `render.yaml`)_
 
-- `client/` — React + Vite storefront
-- `server/` — Express API foundation
+## Screenshots
 
-## Run locally
+| Light Storefront | Dark Storefront |
+|---|---|
+| ![Shopwise+ Light Home](docs/screenshots/home-light.png) | ![Shopwise+ Dark Home](docs/screenshots/home-dark.png) |
 
-```bash
-npm install
+| Order Tracking Timeline | AI Shopping Assistant |
+|---|---|
+| ![Order Details Timeline](docs/screenshots/order-details.png) | ![AI Shopping Assistant](docs/screenshots/ai-assistant.png) |
+
+| Admin Orders Dashboard | Mobile Layout (375×812) |
+|---|---|
+| ![Admin Orders Dashboard](docs/screenshots/admin-orders.png) | ![Mobile Storefront](docs/screenshots/mobile-home.png) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  User["Browser (React 19 + Vite)"] -->|"HTTPS / Same-Origin /api"| API["Express 5 API (server/app.js)"]
+  API -->|"Mongoose"| DB[("MongoDB 8")]
+  API -->|"HMAC Signature + REST Verify"| RZP["Razorpay Gateway / Mock Mode"]
+  RZP -->|"Raw-Body Webhook"| API
+  API -->|"Catalog-Only Grounding"| AI["OpenAI API / Demo Fallback"]
+  Sweeper["Reservation Sweeper"] -->|"Atomic Cancel & Restock"| DB
+```
+
+## Key Features
+
+- **Storefront:** Responsive light/dark theme UI, search, category filtering, price/name sorting, wishlist, and stock-aware persistent cart
+- **Authentication & RBAC:** HS256 JWT auth, outage-tolerant session checking, and DB-backed admin role re-validation
+- **Order-First Secure Checkout:** Server-calculated totals in integer paise, duplicate item aggregation, atomic stock reservation, and automatic 30-minute expiry for abandoned unpaid orders
+- **Payments & Webhooks:** Explicit `PAYMENT_MODE=disabled|mock|live` (`disabled` default, `mock` blocked in production, `rzp_live_*` blocked unless `ALLOW_LIVE_PAYMENTS=true`), timing-safe HMAC verification, replay protection, idempotency, and raw-body Razorpay webhook processing (`payment.captured`, `order.paid`, `payment.failed`)
+- **Admin Operations:** Metrics summary, order search/filtering, order detail inspection, status transitions, and full catalog CRUD
+- **AI Shopping Assistant:** Catalog-aware recommendations grounded only in public product data, with timeouts, rate limits, and demo fallback when `OPENAI_API_KEY` is unset
+
+## Tech Stack
+
+- **Frontend:** React 19, Vite 8, React Router 7, CSS custom properties
+- **Backend:** Node.js 22/24, Express 5, Mongoose 9, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`
+- **Integrations:** Razorpay SDK, OpenAI SDK
+- **DevOps & QA:** MongoDB 8, Docker (multi-stage non-root), Docker Compose, Render, GitHub Actions, `node:test`, Playwright, Lighthouse
+
+## Quality & Performance (Measured)
+
+- **Lighthouse (production build, `127.0.0.1`):** Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100**
+- **Automated Tests:** **27 / 27 passed** (19 backend/security/payment/reservation/webhook tests, 3 DB outage HTTP 503 tests, 5 client regression tests) + reproducible Playwright E2E suite (`e2e/shopwise.e2e.mjs`)
+- **Dependency Audits:** **0 vulnerabilities** across root, `client/`, and `server/`
+
+## Local Quick Start
+
+```powershell
+npm ci
+npm ci --prefix client
+npm ci --prefix server
+```
+
+Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`. Set `MONGO_URI`, a strong `JWT_SECRET` (32+ chars), and `PAYMENT_MODE=mock` for local checkout testing (with `VITE_ENABLE_PAYMENTS=true` in `client/.env`). Vite proxies `/api` to `http://localhost:5000` automatically in development.
+
+```powershell
+# Optional if you prefer Docker instead of a local MongoDB service
+docker compose up -d mongo
+
+# Idempotent product seeding (safe to re-run)
+npm --prefix server run seed:products
+
+# Run frontend (http://localhost:5173) and API (http://localhost:5000)
 npm run dev
 ```
 
-The client runs on `http://localhost:5173` and the API on `http://localhost:5000`.
+## Testing & Verification
 
-Copy `server/.env.example` to `server/.env` before enabling MongoDB or AI features.
-Copy `client/.env.example` to `client/.env` if the API is running on a different host or port.
-
-Run `npm run check` from the project root to build the frontend and validate the backend entry point together.
-
-For a single-service deployment, build the client first, then run the server with `NODE_ENV=production`; Express will serve `client/dist` alongside the API.
-
-Build and run the production container with:
-
-```bash
-docker build -t shopwise .
-docker run --env-file server/.env -p 5000:5000 shopwise
+```powershell
+npm run check          # Production Vite build + server syntax checks
+npm test               # DB outage (HTTP 503) + client security/build checks
+npm run test:server    # Full backend integration, payment, webhook & reservation tests
 ```
 
-GitHub Actions CI is configured in `.github/workflows/ci.yml` to run the same validation on pushes and pull requests.
+## Security Highlights
 
-`render.yaml` provides a single-service Render deployment blueprint. Add the secret environment variables in Render before deploying.
+- Order-first server-side amount calculation in integer paise (client-supplied amounts ignored)
+- Timing-safe HMAC verification, unique `razorpayPaymentId` index against replay, and idempotent duplicate handling
+- Abandoned unpaid order sweeper (`server/services/reservationService.js`) with atomic `findOneAndUpdate` claiming and late-webhook `refund_pending` flagging
+- `PAYMENT_MODE=mock` strictly rejected at startup and runtime when `NODE_ENV=production`
+- Helmet CSP tuned for Razorpay, strict CORS allowlist, Express 5-compatible NoSQL/prototype sanitizer, route-specific rate limiters, and fail-closed HTTP `503` DB outage responses
 
-With MongoDB configured, seed the starter catalog using `npm run seed:products` from `server/`.
+## API Overview
 
-Without an OpenAI key, the chatbot runs in a helpful demo mode; add `OPENAI_API_KEY` to enable full AI responses.
+| Group | Endpoints |
+|---|---|
+| Health | `GET /api/health` |
+| Products | `GET /api/products`, `GET /api/products/:id`, `POST/PUT/DELETE /api/products` (admin) |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
+| Cart | `GET /api/cart`, `POST /api/cart/items`, `PUT/DELETE /api/cart/items/:productId`, `DELETE /api/cart` |
+| Orders | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `PATCH /api/orders/:id/cancel` |
+| Admin Orders | `GET /api/orders/admin`, `GET /api/orders/admin/:id`, `PATCH /api/orders/admin/:id/status` |
+| Payments | `POST /api/payments/create-order`, `POST /api/payments/verify`, `POST /api/payments/webhook` |
+| AI | `POST /api/ai` |
 
-Razorpay payment preparation is available at `POST /api/payments/create-order` and `POST /api/payments/verify`. Add Razorpay credentials to `server/.env` before connecting the checkout UI.
+## Deployment (Render)
 
-The client payment service and Razorpay checkout-loader are prepared in `client/src/services/`; they stay inactive until the payment flow is explicitly enabled with test credentials.
+1. Push the repository to GitHub and verify GitHub Actions CI passes.
+2. Create a Web Service / Blueprint on Render from `render.yaml`.
+3. Add secrets in Render: `MONGO_URI` (MongoDB Atlas), `CLIENT_URL` (your Render URL), and optionally `OPENAI_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`.
+4. Run `npm --prefix server run seed:products` once against Atlas and promote your admin account via `npm --prefix server run make:admin -- <email>`.
+5. Keep `VITE_ENABLE_PAYMENTS=false` until Razorpay test-mode checkout and webhook verification succeed.
 
-For local payment-flow development without external transactions, set `PAYMENT_MODE=mock`.
-Set `VITE_ENABLE_PAYMENTS=true` in `client/.env` to run the checkout through that mock payment layer.
+See [SETUP.md](SETUP.md) for detailed configuration steps and [PORTFOLIO.md](PORTFOLIO.md) for resume bullets and architecture Q&A.
 
-## Optional local MongoDB
+## Future Enhancements
 
-If Docker is installed, start MongoDB from the project root with:
+- Razorpay live/test end-to-end verification with hosted webhook endpoint
+- Real product photography via CDN / object storage
+- Automated refund initiation API integration for `refund_pending` orders
+- Email notifications for order placement, shipping updates, and cancellation
 
-```bash
-docker compose up -d mongo
-```
+## License
 
-Then set `MONGO_URI=mongodb://127.0.0.1:27017/ai-ecommerce` in `server/.env` and run the product seed command.
-
-## API routes
-
-- `GET /api/health` — service health
-- `GET /api/products` — catalog, using MongoDB when configured or demo data otherwise
-- `GET /api/products/:id` — product details
-- `POST /api/products` — create a product (admin)
-- `PUT /api/products/:id` — update a product (admin)
-- `DELETE /api/products/:id` — delete a product (admin)
-- `POST /api/auth/register` — create an account
-- `POST /api/auth/login` — receive a JWT
-- `GET /api/auth/me` — current authenticated user
-- `GET /api/cart` — current user's cart
-- `POST /api/cart/items` — add `{ productId, quantity }`
-- `DELETE /api/cart/items/:productId` — remove an item
-- `DELETE /api/cart` — clear the cart
-- `POST /api/orders` — create an order from cart items
-- `GET /api/orders` — list the signed-in user’s orders
-- `GET /api/orders/:id` — view one order
-- `PATCH /api/orders/:id/cancel` — cancel a pending or paid order
-- `GET /api/orders/admin` — list all orders (admin)
-- `GET /api/orders/admin/:id` — inspect one order with customer and shipping details (admin)
-- `PATCH /api/orders/admin/:id/status` — update an order status (admin)
-- `POST /api/payments/create-order` — prepare a mock or Razorpay payment
-- `POST /api/payments/verify` — verify a mock or Razorpay payment signature
+Licensed under the [MIT License](LICENSE).
