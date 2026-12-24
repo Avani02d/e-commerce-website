@@ -80,6 +80,12 @@ export default function AdminOrders() {
         <Link className="text-button" to="/admin">
           Add product →
         </Link>
+        <Link className="text-button" to="/admin/coupons">
+          Coupons →
+        </Link>
+        <Link className="text-button" to="/admin/reviews">
+          Reviews →
+        </Link>
       </div>
       {message && <p className="form-error">{message}</p>}
       <div className="admin-summary">

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import { restockOrderItems } from "../controllers/orderController.js";
+import { releaseCouponForOrder } from "./couponService.js";
 
 export function getReservationWindowMs() {
   const minutes = Number(process.env.ORDER_RESERVATION_MINUTES || 30);
@@ -33,6 +34,7 @@ export async function releaseExpiredOrders({ now = new Date(), limit = 50 } = {}
     );
     if (!order) break;
     await restockOrderItems(order);
+    await releaseCouponForOrder(order._id);
     released += 1;
   }
 

@@ -115,6 +115,18 @@ export default function OrderDetailsPage() {
           </div>
         ))}
       </div>
+      {order.discountAmount > 0 && (
+        <>
+          <div className="cart-total order-breakdown">
+            <span>Subtotal</span>
+            <span>₹{(order.subtotal ?? (order.total + order.discountAmount / 100)).toLocaleString("en-IN")}</span>
+          </div>
+          <div className="cart-total order-breakdown">
+            <span>Discount {order.couponCode ? `(${order.couponCode})` : ""}</span>
+            <span className="discount-text">−₹{(order.discountAmount / 100).toLocaleString("en-IN")}</span>
+          </div>
+        </>
+      )}
       <div className="cart-total">
         <span>Total</span>
         <strong>₹{order.total.toLocaleString("en-IN")}</strong>

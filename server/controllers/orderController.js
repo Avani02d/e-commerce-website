@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 import { getPaymentMode } from "../config/env.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import {
+  evaluateCoupon,
+  releaseCouponForOrder,
+  reserveCouponForOrder
+} from "../services/couponService.js";
 import { getReservationWindowMs } from "../services/reservationService.js";
 
 const MAX_QUANTITY_PER_ITEM = Math.max(1, Number(process.env.MAX_ORDER_QTY_PER_ITEM) || 10);
@@ -37,7 +42,7 @@ function pickShippingAddress(raw) {
 }
 
 export async function createOrder(req, res) {
-  const { items, shippingAddress, paymentMethod: rawPaymentMethod } = req.body || {};
+  const { items, shippingAddress, paymentMethod: rawPaymentMethod, couponCode } = req.body || {};
   const requestedMethod = rawPaymentMethod === undefined ? "cod" : String(rawPaymentMethod).trim().toLowerCase();
   if (!["cod", "online"].includes(requestedMethod)) {
     return res.status(400).json({ message: 'paymentMethod must be "cod" or "online"' });
@@ -98,7 +103,8 @@ export async function createOrder(req, res) {
   const productById = new Map(products.map((product) => [product._id.toString(), product]));
 
   const normalizedItems = [];
-  let totalPaise = 0;
+  const couponItems = [];
+  let subtotalPaise = 0;
 
   for (const [productId, quantity] of aggregatedQuantities.entries()) {
     const product = productById.get(productId);
@@ -106,14 +112,37 @@ export async function createOrder(req, res) {
       return res.status(409).json({ message: "One or more products are unavailable or out of stock" });
     }
     const unitPaise = Math.round(product.price * 100);
-    totalPaise += unitPaise * quantity;
+    subtotalPaise += unitPaise * quantity;
     normalizedItems.push({
       product: product._id.toString(),
       name: product.name,
       quantity,
       price: unitPaise / 100
     });
+    couponItems.push({
+      product: product._id.toString(),
+      category: product.category,
+      pricePaise: unitPaise,
+      quantity
+    });
   }
+
+  let appliedCoupon = null;
+  let discountPaise = 0;
+  if (typeof couponCode === "string" && couponCode.trim()) {
+    const evalResult = await evaluateCoupon({
+      code: couponCode,
+      items: couponItems,
+      userId: req.user.id
+    });
+    if (!evalResult.valid) {
+      return res.status(evalResult.status || 400).json({ message: evalResult.message });
+    }
+    appliedCoupon = evalResult.coupon;
+    discountPaise = evalResult.discountPaise;
+  }
+
+  const totalPaise = Math.max(0, subtotalPaise - discountPaise);
 
   // Reserve stock atomically per product and roll back on any failure.
   const reserved = [];
@@ -138,11 +167,36 @@ export async function createOrder(req, res) {
     return res.status(409).json({ message: error.message });
   }
 
+  const orderId = new mongoose.Types.ObjectId();
+  let couponReserved = false;
+  if (appliedCoupon) {
+    const reservation = await reserveCouponForOrder({
+      coupon: appliedCoupon,
+      userId: req.user.id,
+      orderId,
+      discountPaise
+    });
+    if (!reservation.ok) {
+      await Product.bulkWrite(
+        normalizedItems.map((item) => ({
+          updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
+        }))
+      );
+      return res.status(409).json({ message: reservation.message });
+    }
+    couponReserved = true;
+  }
+
   try {
     const isOnlineOrder = requestedMethod === "online";
     const order = await Order.create({
+      _id: orderId,
       user: req.user.id,
       items: normalizedItems,
+      subtotal: subtotalPaise / 100,
+      discountAmount: discountPaise,
+      couponCode: appliedCoupon ? appliedCoupon.code : null,
+      couponId: appliedCoupon ? appliedCoupon._id : null,
       total: totalPaise / 100,
       paymentAmount: totalPaise,
       currency: "INR",
@@ -153,6 +207,7 @@ export async function createOrder(req, res) {
     });
     return res.status(201).json(order);
   } catch (error) {
+    if (couponReserved) await releaseCouponForOrder(orderId);
     await Product.bulkWrite(
       normalizedItems.map((item) => ({
         updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
@@ -198,6 +253,7 @@ export async function cancelOrder(req, res) {
   );
   if (!order) return res.status(409).json({ message: "Order cannot be cancelled" });
   await restockOrderItems(order);
+  await releaseCouponForOrder(order._id);
   res.json(order);
 }
 
@@ -250,6 +306,7 @@ export async function updateOrderStatus(req, res) {
     );
     if (!order) return res.status(409).json({ message: "Order is already cancelled" });
     await restockOrderItems(order);
+    await releaseCouponForOrder(order._id);
     await order.populate("user", "name email");
     return res.json(order);
   }

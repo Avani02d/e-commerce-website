@@ -94,6 +94,12 @@ export default function AdminCatalogPage() {
         <Link className="text-button" to="/admin/orders">
           Manage orders →
         </Link>
+        <Link className="text-button" to="/admin/coupons">
+          Coupons →
+        </Link>
+        <Link className="text-button" to="/admin/reviews">
+          Reviews →
+        </Link>
       </div>
       {message && (
         <p className={message.includes("successfully") ? "success-message" : "form-error"}>

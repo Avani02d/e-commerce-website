@@ -4,6 +4,7 @@ import Razorpay from "razorpay";
 import { getPaymentMode } from "../config/env.js";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
+import { markCouponRedeemed } from "../services/couponService.js";
 
 function getRazorpayClient() {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) return null;
@@ -290,6 +291,7 @@ export async function verifyPayment(req, res) {
     }
 
     await Cart.findOneAndDelete({ user: req.user.id });
+    await markCouponRedeemed(updated._id);
 
     return res.json({
       verified: true,
@@ -393,6 +395,7 @@ export async function handleRazorpayWebhook(req, res) {
       }
     );
     await Cart.findOneAndDelete({ user: order.user });
+    await markCouponRedeemed(order._id);
     return res.status(200).json({ received: true, processed: event });
   }
 
