@@ -40,11 +40,11 @@
 6. **Google OAuth / OIDC Sign-In** — Backend RS256 JWKS verifier, safe authenticated linking, UI fallback implemented & unit-tested with mocked verifier; live round-trip pending `GOOGLE_CLIENT_ID`.
 7. **Coupons & Discounts** — Implemented & verified (`Coupon.js`, `CouponRedemption.js`, `couponService.js`, `couponController.js`, `AdminCouponsPage.jsx`, Checkout integration).
 
-### Sprint 3 — Operations & Integrations (Planned Next)
-8. **Admin Analytics Dashboard** (real DB aggregations, clearly separating simulated COD value vs. captured revenue vs. cancelled vs. pending online).
-9. **Order Summary / Invoice PDF Generation** (server-authoritative data, ownership/admin checks, clearly marked demonstration document).
-10. **Email Notifications** (adapter interface + disabled by default until free-tier SMTP/provider credentials are supplied).
-11. **Product Image Management** (cloud storage adapter — no reliance on Render ephemeral disk — validation, compression, fallback images).
+### Sprint 3 — Operations & Integrations (Completed on `feature/shopwise-v2`)
+8. **Admin Analytics Dashboard** — Implemented & verified (`analyticsService.js`, `analyticsController.js`, `analyticsRoutes.js`, `AdminAnalyticsPage.jsx`, pure SVG/CSS charts, CSV export with formula-injection neutralization).
+9. **Order Summary / Invoice PDF Generation** — Implemented & verified (`invoiceService.js` via `pdfkit`, `invoiceController.js`, `invoiceRoutes.js`, owner/admin auth, `Demonstration Order Summary` disclaimer).
+10. **Email Notifications & Password Reset** — Outbox, templates, preview/retry UI, and SHA-256 single-use password reset implemented & verified (`disabled`/`preview`); live Resend delivery awaits external credentials (`EMAIL_MODE=live`, `EMAIL_API_KEY`, `EMAIL_FROM`).
+11. **Product Image Management** — Magic-byte validation, SVG/executable rejection, 2 MB cap, random filenames, path-traversal protection, multi-image gallery, primary toggle implemented & verified (`local` dev); Cloudinary adapter awaits external credentials (`IMAGE_STORAGE_MODE=cloudinary`).
 
 ### Sprint 4 — Payments, PWA & Final Release (Planned Next)
 12. **Razorpay Test-Mode Checkout** (requires `rzp_test_*` keys + webhook secret; `ALLOW_LIVE_PAYMENTS=false`).

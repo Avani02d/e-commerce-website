@@ -34,6 +34,7 @@
 
 ## Verification
 
-- `npm run check` — Vite production build + server syntax checks
-- `npm test` — Database outage tests (HTTP 503) + client security/build checks
-- `npm run test:server` — Full backend integration, auth, order, payment, webhook, AI, and rate-limit tests (against isolated MongoDB test database)
+- `npm run check` — Vite production build + server syntax checks (29 modules)
+- `npm test` — Database outage tests (HTTP 503) + client security/build checks (8/8 pass)
+- `npm run test:server` — Full backend integration tests across v1 + v2 Sprints 1–3 (41/41 pass)
+- `npm run test:e2e:isolated` — Reproducible Playwright E2E runner using isolated temp DB and programmatic rate-limit overrides (`shopwise` 18/18, `sprint1` 9/9, `sprint2` 12/12, `sprint3` 13/13)
