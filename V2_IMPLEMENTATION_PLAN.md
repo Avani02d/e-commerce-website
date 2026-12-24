@@ -35,10 +35,10 @@
    - Intent routing (search, budget recommendations, comparison, availability).
    - Prompt-injection safeguards, clickable product links, suggested question chips, conversation reset.
 
-### Sprint 2 — Trust, Identity & Promotions (Planned Next)
-5. **Product Reviews & Ratings** (1–5★, verified purchase from real orders, ownership edit/delete, admin moderation, XSS/rate-limit safeguards).
-6. **Google OAuth / OIDC Sign-In** (backend ID token verification, safe account linking, never auto-grants admin; requires Google Cloud Client ID).
-7. **Coupons & Discounts** (percentage/fixed, min purchase, expiry, usage limits, category scope, atomic integer-paise server calculation).
+### Sprint 2 — Trust, Identity & Promotions (Completed on `feature/shopwise-v2`)
+5. **Product Reviews & Ratings** — Implemented & verified (`Review.js`, `reviewService.js`, `reviewController.js`, `ReviewSection.jsx`, `AdminReviewsPage.jsx`).
+6. **Google OAuth / OIDC Sign-In** — Backend RS256 JWKS verifier, safe authenticated linking, UI fallback implemented & unit-tested with mocked verifier; live round-trip pending `GOOGLE_CLIENT_ID`.
+7. **Coupons & Discounts** — Implemented & verified (`Coupon.js`, `CouponRedemption.js`, `couponService.js`, `couponController.js`, `AdminCouponsPage.jsx`, Checkout integration).
 
 ### Sprint 3 — Operations & Integrations (Planned Next)
 8. **Admin Analytics Dashboard** (real DB aggregations, clearly separating simulated COD value vs. captured revenue vs. cancelled vs. pending online).
