@@ -38,4 +38,4 @@
 - `npm test` — Database outage tests (HTTP 503) + client security/build checks (8/8 pass)
 - `npm run test:server` — Full backend integration tests across v1 + v2 Sprints 1–4 (48/48 pass)
 - `npm run test:e2e:all` — Reproducible Playwright E2E suites using root `playwright-core` devDependency & isolated temp DB (`shopwise` 18/18, `sprint1` 9/9, `sprint2` 12/12, `sprint3` 13/13, `sprint4` 13/13)
-- `npm run audit:lighthouse` — Reproducible Lighthouse runner against local v2.0 production build (`Home mobile 99/100/100/100`, `Home desktop 100/100/100/100`, `Products mobile 95/98/100/100`, `Product detail mobile 84/100/100/100`)
+- `npm run audit:lighthouse` — Reproducible Lighthouse runner against local v2.0 production build (`Home mobile 100/100/100/100`, `Home desktop 100/100/100/100`, `Products mobile 100/100/100/100`, `Product detail mobile 86/100/100/100`)

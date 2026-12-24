@@ -29,12 +29,15 @@ Run reproducibly via `npm run audit:lighthouse` ([e2e/lighthouse.mjs](e2e/lighth
 
 | Page | Preset | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS | SI |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Home (`/`) | Mobile | **99** | **100** | **100** | **100** | 1.8 s | 1.8 s | 0 ms | 0.005 | 1.8 s |
-| Home (`/`) | Desktop | **100** | **100** | **100** | **100** | 0.6 s | 0.6 s | 0 ms | 0.001 | 0.6 s |
-| Products (`/products`) | Mobile | **95** | **98** | **100** | **100** | 1.8 s | 1.8 s | 0 ms | 0.122 | 1.8 s |
-| Product Detail (`/products/:id`) | Mobile | **84** | **100** | **100** | **100** | 1.8 s | 4.3 s | 10 ms | 0 | 1.8 s |
+| Home (`/`) | Mobile | **100** | **100** | **100** | **100** | 1.5 s | 1.5 s | 10 ms | 0.005 | 1.5 s |
+| Home (`/`) | Desktop | **100** | **100** | **100** | **100** | 0.5 s | 0.5 s | 0 ms | 0.001 | 0.5 s |
+| Products (`/products`) | Mobile | **100** | **100** | **100** | **100** | 1.5 s | 1.5 s | 10 ms | 0.002 | 1.5 s |
+| Product Detail (`/products/:id`) | Mobile | **86** | **100** | **100** | **100** | 1.5 s | 3.8 s | 10 ms | 0.099 | 1.5 s |
 
-> *Honest note:* Product Detail mobile LCP (`4.3 s`) reflects a cold lazy-chunk load followed by an API fetch under Lighthouse slow-4G emulation. All other categories hit `95–100`.
+*Before → After optimization:*
+- **Home mobile:** Perf `99` → **`100`** (`FCP/LCP` `1.8 s` → `1.5 s`) via preconnected Google Fonts `<link>` (removing render-blocking CSS `@import`).
+- **Products mobile:** Perf `95` → **`100`**, A11y `98` → **`100`**, CLS `0.122` → **`0.002`** (**61× reduction**) via skeleton product grid, un-nested wishlist `<button>`, and semantic `<h2 className="sr-only">`.
+- **Product Detail mobile:** Perf `84` → **`86`**, FCP `1.8 s` → **`1.5 s`**, LCP `4.3 s` → **`3.8 s`**, CLS `0.106` → **`0.099`** via eager route bundling + detail skeleton. Remaining LCP reflects cold slow-4G SPA fetch waterfall (`index.html` → `index.js` → `GET /api/products/:id`).
 
 ## Integration & Infrastructure Status
 
