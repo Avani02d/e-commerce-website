@@ -16,8 +16,8 @@ function decodeBase64Url(segment) {
   return Buffer.from(segment, "base64url");
 }
 
-async function fetchGoogleJwks() {
-  if (cachedKeys && Date.now() < cacheExpiresAt) return cachedKeys;
+async function fetchGoogleJwks({ forceRefresh = false } = {}) {
+  if (!forceRefresh && cachedKeys && Date.now() < cacheExpiresAt) return cachedKeys;
   const response = await fetch(GOOGLE_CERTS_URL, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) {
     throw new Error("Unable to fetch Google public keys");
@@ -75,8 +75,13 @@ export async function verifyGoogleIdToken(idToken) {
     throw error;
   }
 
-  const keys = await fetchGoogleJwks();
-  const jwk = keys.find((k) => k.kid === header.kid);
+  let keys = await fetchGoogleJwks();
+  let jwk = keys.find((k) => k.kid === header.kid);
+  // Single forced JWKS refresh to handle Google signing key rotation smoothly.
+  if (!jwk) {
+    keys = await fetchGoogleJwks({ forceRefresh: true });
+    jwk = keys.find((k) => k.kid === header.kid);
+  }
   if (!jwk) {
     const error = new Error("Google signing key not found");
     error.statusCode = 401;
@@ -102,6 +107,11 @@ export async function verifyGoogleIdToken(idToken) {
   }
   if (payload.aud !== clientId) {
     const error = new Error("Invalid Google token audience");
+    error.statusCode = 401;
+    throw error;
+  }
+  if (payload.azp !== undefined && payload.azp !== clientId) {
+    const error = new Error("Invalid Google token authorized party");
     error.statusCode = 401;
     throw error;
   }

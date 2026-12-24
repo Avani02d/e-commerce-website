@@ -45,7 +45,7 @@ const orderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ["cod", "online", "mock", "razorpay"],
+      enum: ["cod", "online", "mock", "razorpay", "razorpay_test"],
       default: "cod"
     },
     paymentAmount: { type: Number, min: 0 },

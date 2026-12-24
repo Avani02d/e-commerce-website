@@ -105,12 +105,21 @@ export async function getOverviewAnalytics(start, end) {
               ]
             }
           },
+          razorpayTestValuePaise: {
+            $sum: {
+              $cond: [
+                { $and: [{ $eq: ["$paymentMethod", "razorpay_test"] }, { $ne: ["$status", "cancelled"] }] },
+                orderPaise(),
+                0
+              ]
+            }
+          },
           pendingOnlineValuePaise: {
             $sum: {
               $cond: [
                 {
                   $and: [
-                    { $in: ["$paymentMethod", ["online", "razorpay", "mock"]] },
+                    { $in: ["$paymentMethod", ["online", "razorpay", "razorpay_test", "mock"]] },
                     { $eq: ["$status", "pending"] },
                     { $in: ["$paymentStatus", ["unpaid", "pending"]] }
                   ]
@@ -153,8 +162,8 @@ export async function getOverviewAnalytics(start, end) {
   const o = orderBuckets[0] || {
     totalOrders: 0, completedOrders: 0, pendingOrders: 0, cancelledOrders: 0,
     totalDiscountPaise: 0, capturedOnlineRevenuePaise: 0, simulatedCodValuePaise: 0,
-    mockPaymentValuePaise: 0, pendingOnlineValuePaise: 0, cancelledOrderValuePaise: 0,
-    refundPendingValuePaise: 0
+    mockPaymentValuePaise: 0, razorpayTestValuePaise: 0, pendingOnlineValuePaise: 0,
+    cancelledOrderValuePaise: 0, refundPendingValuePaise: 0
   };
   const p = productStats[0] || { totalProducts: 0, inStockProducts: 0, lowStockProducts: 0, outOfStockProducts: 0 };
   const r = reviewStats[0] || { avg: 0, count: 0 };
@@ -183,11 +192,12 @@ export async function getOverviewAnalytics(start, end) {
       capturedOnlineRevenuePaise: o.capturedOnlineRevenuePaise,
       simulatedCodValuePaise: o.simulatedCodValuePaise,
       mockPaymentValuePaise: o.mockPaymentValuePaise,
+      razorpayTestValuePaise: o.razorpayTestValuePaise,
       pendingOnlineValuePaise: o.pendingOnlineValuePaise,
       cancelledOrderValuePaise: o.cancelledOrderValuePaise,
       refundPendingValuePaise: o.refundPendingValuePaise,
       totalDiscountPaise: o.totalDiscountPaise,
-      note: "Simulated COD and mock payment totals are strictly separated from real captured Razorpay revenue."
+      note: "Simulated COD, mock, and Razorpay test-mode totals are strictly separated from real captured Razorpay revenue."
     }
   };
 }

@@ -19,7 +19,7 @@ const notificationSchema = new mongoose.Schema(
     subject: { type: String, required: true, trim: true, maxlength: 200 },
     status: {
       type: String,
-      enum: ["pending", "preview", "sent", "failed", "disabled"],
+      enum: ["pending", "processing", "preview", "sent", "failed", "disabled"],
       default: "pending"
     },
     mode: {

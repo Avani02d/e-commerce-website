@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import User from "../models/User.js";
 
-export function protect(req, res, next) {
+export async function protect(req, res, next) {
   const header = req.headers.authorization;
   const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
 
@@ -13,6 +14,12 @@ export function protect(req, res, next) {
     const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
     if (!decoded || typeof decoded.id !== "string" || !mongoose.isValidObjectId(decoded.id)) {
       return res.status(401).json({ message: "Invalid or expired token" });
+    }
+    if (mongoose.connection.readyState === 1 && typeof decoded.iat === "number") {
+      const user = await User.findById(decoded.id).select("passwordChangedAt").lean();
+      if (user?.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime() - 1000) {
+        return res.status(401).json({ message: "Session expired after password reset. Please sign in again." });
+      }
     }
     req.user = {
       id: decoded.id,

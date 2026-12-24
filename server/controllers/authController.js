@@ -240,6 +240,7 @@ export async function resetPassword(req, res) {
 
   user.password = await bcrypt.hash(password, 12);
   user.authProvider = user.googleSub ? "both" : "local";
+  user.passwordChangedAt = new Date();
   await user.save();
 
   // Invalidate any remaining tokens for this user.

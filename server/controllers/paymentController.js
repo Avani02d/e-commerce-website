@@ -142,19 +142,21 @@ export async function createPaymentOrder(req, res) {
     });
   }
 
-  // Live Razorpay mode.
+  // Razorpay sandbox (test) or live mode.
   const client = getRazorpayClient();
   if (!client) {
     return res.status(503).json({ message: "Razorpay is not configured" });
   }
+  const targetMethod = mode === "test" ? "razorpay_test" : "razorpay";
 
-  if (order.paymentMethod === "razorpay" && order.razorpayOrderId && order.paymentStatus === "pending") {
+  if (order.paymentMethod === targetMethod && order.razorpayOrderId && order.paymentStatus === "pending") {
     return res.status(200).json({
       orderId: order._id.toString(),
       paymentOrderId: order.razorpayOrderId,
       amount: amountPaise,
       currency,
-      keyId: process.env.RAZORPAY_KEY_ID
+      keyId: process.env.RAZORPAY_KEY_ID,
+      testMode: mode === "test"
     });
   }
 
@@ -164,7 +166,7 @@ export async function createPaymentOrder(req, res) {
     receipt: `shopwise-${order._id.toString()}`
   });
 
-  order.paymentMethod = "razorpay";
+  order.paymentMethod = targetMethod;
   order.paymentStatus = "pending";
   order.paymentAmount = rzpOrder.amount;
   order.currency = rzpOrder.currency;
@@ -176,7 +178,8 @@ export async function createPaymentOrder(req, res) {
     paymentOrderId: rzpOrder.id,
     amount: rzpOrder.amount,
     currency: rzpOrder.currency,
-    keyId: process.env.RAZORPAY_KEY_ID
+    keyId: process.env.RAZORPAY_KEY_ID,
+    testMode: mode === "test"
   });
 }
 
@@ -242,7 +245,8 @@ export async function verifyPayment(req, res) {
       return res.status(400).json({ message: "Invalid payment signature" });
     }
   } else {
-    if (order.paymentMethod !== "razorpay") {
+    const expectedMethod = mode === "test" ? "razorpay_test" : "razorpay";
+    if (order.paymentMethod !== expectedMethod) {
       return res.status(400).json({ message: "Payment mode mismatch for this order" });
     }
     if (!process.env.RAZORPAY_KEY_SECRET) {

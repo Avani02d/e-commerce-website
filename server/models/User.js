@@ -15,7 +15,8 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["user", "admin"], default: "user" },
     authProvider: { type: String, enum: ["local", "google", "both"], default: "local" },
     googleSub: { type: String, sparse: true, unique: true },
-    emailVerified: { type: Boolean, default: false }
+    emailVerified: { type: Boolean, default: false },
+    passwordChangedAt: { type: Date, default: null }
   },
   { timestamps: true }
 );

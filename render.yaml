@@ -33,3 +33,23 @@ services:
         sync: false
       - key: VITE_ENABLE_PAYMENTS
         value: "false"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: EMAIL_MODE
+        value: disabled
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: Shopwise+
+      - key: IMAGE_STORAGE_MODE
+        value: disabled
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

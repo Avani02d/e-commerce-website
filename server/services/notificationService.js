@@ -17,9 +17,21 @@ function sanitizePayload(payload = {}) {
 
 export async function deliverNotification(notificationId, { transientData = null } = {}) {
   if (!mongoose.isValidObjectId(notificationId)) return null;
-  const record = await Notification.findById(notificationId).select("+previewText +previewHtml");
-  if (!record) return null;
-  if (record.status === "sent" || record.status === "preview") return record;
+
+  // Atomically claim the notification so overlapping workers cannot double-send.
+  const record = await Notification.findOneAndUpdate(
+    {
+      _id: notificationId,
+      status: { $in: ["pending", "failed"] },
+      $expr: { $lt: ["$attempts", "$maxAttempts"] }
+    },
+    {
+      $set: { status: "processing", lastAttemptAt: new Date() },
+      $inc: { attempts: 1 }
+    },
+    { returnDocument: "after" }
+  ).select("+previewText +previewHtml");
+  if (!record) return Notification.findById(notificationId);
 
   let mode = "disabled";
   try {
@@ -27,8 +39,6 @@ export async function deliverNotification(notificationId, { transientData = null
   } catch {
     record.status = "failed";
     record.lastErrorCategory = "invalid_email_mode";
-    record.lastAttemptAt = new Date();
-    record.attempts += 1;
     await record.save();
     return record;
   }
@@ -43,9 +53,7 @@ export async function deliverNotification(notificationId, { transientData = null
   const templateData = transientData ? { ...record.payload, ...transientData } : record.payload;
   const rendered = renderEmailTemplate(record.type, templateData);
 
-  record.attempts += 1;
   record.mode = mode;
-  record.lastAttemptAt = new Date();
 
   const result = await sendEmail({
     to: record.recipient,
@@ -116,6 +124,13 @@ export async function processPendingNotifications({ limit = 25 } = {}) {
     return { processed: 0 };
   }
   if (mode === "disabled") return { processed: 0 };
+
+  // Recover stale "processing" entries abandoned by a crash/sleep > 5 minutes ago.
+  const staleCutoff = new Date(Date.now() - 5 * 60 * 1000);
+  await Notification.updateMany(
+    { status: "processing", lastAttemptAt: { $lt: staleCutoff } },
+    { $set: { status: "pending", lastErrorCategory: "stale_worker_recovered" } }
+  );
 
   const pending = await Notification.find({
     status: "pending",
