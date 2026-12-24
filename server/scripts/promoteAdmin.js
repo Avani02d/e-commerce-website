@@ -9,7 +9,7 @@ if (!email) {
   process.exitCode = 1;
 } else {
   await connectDB();
-  const user = await User.findOneAndUpdate({ email }, { role: "admin" }, { new: true });
+  const user = await User.findOneAndUpdate({ email }, { role: "admin" }, { returnDocument: "after" });
   if (!user) {
     console.error(`No user found for ${email}`);
     process.exitCode = 1;
