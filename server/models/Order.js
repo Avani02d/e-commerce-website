@@ -1,17 +1,62 @@
 import mongoose from "mongoose";
 
+const orderItemSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 160 },
+    product: { type: String, required: true },
+    quantity: { type: Number, required: true, min: 1 },
+    price: { type: Number, required: true, min: 0 }
+  },
+  { _id: false }
+);
+
+const shippingAddressSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    line1: { type: String, required: true, trim: true, maxlength: 200 },
+    line2: { type: String, trim: true, maxlength: 200, default: "" },
+    city: { type: String, required: true, trim: true, maxlength: 100 },
+    state: { type: String, trim: true, maxlength: 100, default: "" },
+    postalCode: { type: String, required: true, trim: true, maxlength: 20 },
+    country: { type: String, trim: true, maxlength: 80, default: "India" }
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    items: [{ name: String, product: String, quantity: Number, price: Number }],
+    items: { type: [orderItemSchema], required: true },
     total: { type: Number, required: true, min: 0 },
-    status: { type: String, enum: ["pending", "paid", "shipped", "delivered", "cancelled"], default: "pending" },
-    shippingAddress: { name: String, line1: String, city: String, state: String, postalCode: String, country: { type: String, default: "India" } }
+    status: {
+      type: String,
+      enum: ["pending", "paid", "shipped", "delivered", "cancelled"],
+      default: "pending"
+    },
+    shippingAddress: { type: shippingAddressSchema, required: true },
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "pending", "paid", "failed", "refund_pending"],
+      default: "unpaid"
+    },
+    paymentMethod: {
+      type: String,
+      enum: ["cod", "mock", "razorpay"],
+      default: "cod"
+    },
+    paymentAmount: { type: Number, min: 0 },
+    currency: { type: String, default: "INR", uppercase: true, trim: true },
+    razorpayOrderId: { type: String, sparse: true, index: true },
+    razorpayPaymentId: { type: String, sparse: true, unique: true },
+    paidAt: { type: Date },
+    reservationExpiresAt: { type: Date, index: true },
+    processedWebhookEvents: { type: [String], default: [], select: false }
   },
   { timestamps: true }
 );
 
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ user: 1, paymentStatus: 1 });
 
 export default mongoose.model("Order", orderSchema);
