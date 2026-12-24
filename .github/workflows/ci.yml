@@ -39,10 +39,18 @@ jobs:
         run: npm run test:server
       - name: Install Playwright Chromium for isolated E2E suites
         run: npx playwright-core install --with-deps chromium
+      - name: Build client with mock payments enabled for isolated E2E suites
+        env:
+          VITE_ENABLE_PAYMENTS: "true"
+        run: npm run build
       - name: Isolated Playwright E2E regression suites
         env:
           E2E_SAVE_SCREENSHOTS: "false"
         run: npm run test:e2e:all
+      - name: Rebuild client with production-safe defaults (payments disabled)
+        env:
+          VITE_ENABLE_PAYMENTS: "false"
+        run: npm run build
       - name: Secret scan (tracked files)
         run: |
           if git grep -n -E "(rzp_live_[A-Za-z0-9]{12,}|sk-[A-Za-z0-9]{20,}|re_[A-Za-z0-9]{20,}|mongodb\+srv://[^<\s]+:[^@\s]+@|BEGIN (RSA |EC )?PRIVATE KEY)" -- . ":(exclude)*.lock" ":(exclude)package-lock.json"; then
