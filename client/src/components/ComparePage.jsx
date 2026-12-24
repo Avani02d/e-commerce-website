@@ -110,6 +110,16 @@ export default function ComparePage() {
                   ))}
                 </tr>
                 <tr>
+                  <td>Customer Rating</td>
+                  {comparison.items.map((item) => (
+                    <td key={item.id}>
+                      {item.ratingCount > 0
+                        ? `★ ${Number(item.ratingAverage).toFixed(1)} (${item.ratingCount})`
+                        : "No reviews yet"}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
                   <td>Description</td>
                   {comparison.items.map((item) => (
                     <td key={item.id}>{item.description || "—"}</td>

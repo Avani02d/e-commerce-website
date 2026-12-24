@@ -67,6 +67,8 @@ export function buildComparisonMatrix(products) {
       price: product.price,
       stock: product.stock ?? 0,
       availability: (product.stock ?? 0) > 0 ? "In stock" : "Out of stock",
+      ratingAverage: product.ratingCount > 0 ? product.ratingAverage : null,
+      ratingCount: product.ratingCount || 0,
       description: product.description || "",
       features: Array.isArray(product.features) ? product.features : [],
       specs,

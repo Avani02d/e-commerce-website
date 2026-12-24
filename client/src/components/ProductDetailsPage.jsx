@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useCompare } from "../context/CompareContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
+import ReviewSection from "./ReviewSection.jsx";
 import { productsApi, recommendationsApi } from "../services/api";
 
 function getTone(product) {
@@ -96,6 +97,9 @@ export default function ProductDetailsPage() {
             {product.description || "A considered everyday essential, selected for quality, comfort, and a little extra joy."}
           </p>
           <strong className="detail-price">₹{product.price.toLocaleString("en-IN")}</strong>
+          {product.ratingCount > 0 && (
+            <p className="rec-reason">★ {Number(product.ratingAverage).toFixed(1)} · {product.ratingCount} review(s)</p>
+          )}
           <p className="lede">
             {outOfStock ? "Currently out of stock" : `${product.stock} available`}
           </p>
@@ -129,6 +133,15 @@ export default function ProductDetailsPage() {
           </div>
         </div>
       </section>
+
+      <ReviewSection
+        productId={String(product._id || product.id)}
+        onSummaryChange={(summary) =>
+          setProduct((current) =>
+            current ? { ...current, ratingAverage: summary.average, ratingCount: summary.count } : current
+          )
+        }
+      />
 
       {similar.length > 0 && (
         <section className="rec-section">

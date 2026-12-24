@@ -39,7 +39,7 @@ async function getCatalogSnapshot() {
   try {
     if (mongoose.connection.readyState === 1) {
       const products = await Product.find()
-        .select("name category price stock description tags features specs")
+        .select("name category price stock description tags features specs ratingAverage ratingCount")
         .sort({ createdAt: -1 })
         .limit(40)
         .lean();

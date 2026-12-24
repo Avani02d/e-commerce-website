@@ -12,7 +12,9 @@ const productSchema = new mongoose.Schema(
     features: { type: [String], default: [] },
     specs: { type: Map, of: String, default: {} },
     viewCount: { type: Number, default: 0, min: 0 },
-    soldCount: { type: Number, default: 0, min: 0 }
+    soldCount: { type: Number, default: 0, min: 0 },
+    ratingAverage: { type: Number, default: 0, min: 0, max: 5 },
+    ratingCount: { type: Number, default: 0, min: 0 }
   },
   { timestamps: true }
 );
