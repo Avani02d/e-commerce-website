@@ -4,6 +4,29 @@ import Razorpay from "razorpay";
 import { getPaymentMode } from "../config/env.js";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
+import User from "../models/User.js";
+import { markCouponRedeemed } from "../services/couponService.js";
+import { enqueueNotification } from "../services/notificationService.js";
+
+function notifyPaymentConfirmed(order) {
+  User.findById(order.user)
+    .select("email")
+    .lean()
+    .then((u) => {
+      if (!u?.email) return null;
+      return enqueueNotification({
+        type: "payment_confirmed",
+        recipient: u.email,
+        idempotencyKey: `payment_confirmed:${order._id}`,
+        templateData: {
+          orderRef: String(order._id).slice(-8).toUpperCase(),
+          total: order.total,
+          isDemo: order.paymentMethod !== "razorpay"
+        }
+      });
+    })
+    .catch((error) => console.error("[notification] payment_confirmed failed:", error.message));
+}
 
 function getRazorpayClient() {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) return null;
@@ -119,19 +142,21 @@ export async function createPaymentOrder(req, res) {
     });
   }
 
-  // Live Razorpay mode.
+  // Razorpay sandbox (test) or live mode.
   const client = getRazorpayClient();
   if (!client) {
     return res.status(503).json({ message: "Razorpay is not configured" });
   }
+  const targetMethod = mode === "test" ? "razorpay_test" : "razorpay";
 
-  if (order.paymentMethod === "razorpay" && order.razorpayOrderId && order.paymentStatus === "pending") {
+  if (order.paymentMethod === targetMethod && order.razorpayOrderId && order.paymentStatus === "pending") {
     return res.status(200).json({
       orderId: order._id.toString(),
       paymentOrderId: order.razorpayOrderId,
       amount: amountPaise,
       currency,
-      keyId: process.env.RAZORPAY_KEY_ID
+      keyId: process.env.RAZORPAY_KEY_ID,
+      testMode: mode === "test"
     });
   }
 
@@ -141,7 +166,7 @@ export async function createPaymentOrder(req, res) {
     receipt: `shopwise-${order._id.toString()}`
   });
 
-  order.paymentMethod = "razorpay";
+  order.paymentMethod = targetMethod;
   order.paymentStatus = "pending";
   order.paymentAmount = rzpOrder.amount;
   order.currency = rzpOrder.currency;
@@ -153,7 +178,8 @@ export async function createPaymentOrder(req, res) {
     paymentOrderId: rzpOrder.id,
     amount: rzpOrder.amount,
     currency: rzpOrder.currency,
-    keyId: process.env.RAZORPAY_KEY_ID
+    keyId: process.env.RAZORPAY_KEY_ID,
+    testMode: mode === "test"
   });
 }
 
@@ -219,7 +245,8 @@ export async function verifyPayment(req, res) {
       return res.status(400).json({ message: "Invalid payment signature" });
     }
   } else {
-    if (order.paymentMethod !== "razorpay") {
+    const expectedMethod = mode === "test" ? "razorpay_test" : "razorpay";
+    if (order.paymentMethod !== expectedMethod) {
       return res.status(400).json({ message: "Payment mode mismatch for this order" });
     }
     if (!process.env.RAZORPAY_KEY_SECRET) {
@@ -290,6 +317,8 @@ export async function verifyPayment(req, res) {
     }
 
     await Cart.findOneAndDelete({ user: req.user.id });
+    await markCouponRedeemed(updated._id);
+    notifyPaymentConfirmed(updated);
 
     return res.json({
       verified: true,
@@ -393,6 +422,8 @@ export async function handleRazorpayWebhook(req, res) {
       }
     );
     await Cart.findOneAndDelete({ user: order.user });
+    await markCouponRedeemed(order._id);
+    notifyPaymentConfirmed(order);
     return res.status(200).json({ received: true, processed: event });
   }
 

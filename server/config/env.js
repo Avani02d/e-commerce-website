@@ -1,12 +1,18 @@
-const ALLOWED_PAYMENT_MODES = new Set(["disabled", "mock", "live"]);
+import { getEmailMode } from "../services/emailService.js";
+import { getImageStorageMode } from "../services/imageStorageService.js";
+
+const ALLOWED_PAYMENT_MODES = new Set(["disabled", "mock", "test", "live"]);
 
 export function getPaymentMode() {
   const raw = (process.env.PAYMENT_MODE || "disabled").trim().toLowerCase();
   if (!ALLOWED_PAYMENT_MODES.has(raw)) {
-    throw new Error(`Unsupported PAYMENT_MODE "${raw}". Use "disabled", "mock", or "live".`);
+    throw new Error(`Unsupported PAYMENT_MODE "${raw}". Use "disabled", "mock", "test", or "live".`);
   }
   if (raw === "mock" && process.env.NODE_ENV === "production") {
     throw new Error('PAYMENT_MODE="mock" is not permitted when NODE_ENV="production".');
+  }
+  if (raw === "test" && process.env.RAZORPAY_KEY_ID?.startsWith("rzp_live_")) {
+    throw new Error('PAYMENT_MODE="test" rejects live Razorpay keys (rzp_live_*). Use rzp_test_* credentials only.');
   }
   if (
     raw === "live" &&
@@ -69,16 +75,41 @@ export function validateEnv() {
     warnings.push("PAYMENT_MODE=disabled; online payment endpoints will return HTTP 503.");
   }
 
-  if (paymentMode === "live" && (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET)) {
-    warnings.push("Razorpay credentials are not set; live payment endpoints will return HTTP 503.");
+  if ((paymentMode === "live" || paymentMode === "test") && (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET)) {
+    warnings.push(`Razorpay credentials are not set for PAYMENT_MODE=${paymentMode}; online payment endpoints will return HTTP 503.`);
   }
 
-  if (paymentMode === "live" && process.env.RAZORPAY_KEY_ID && !process.env.RAZORPAY_WEBHOOK_SECRET) {
+  if ((paymentMode === "live" || paymentMode === "test") && process.env.RAZORPAY_KEY_ID && !process.env.RAZORPAY_WEBHOOK_SECRET) {
     warnings.push("RAZORPAY_WEBHOOK_SECRET is not set; webhook endpoint will return HTTP 503.");
   }
 
   if (!process.env.OPENAI_API_KEY) {
     warnings.push("OPENAI_API_KEY is not set; AI assistant will run in catalog-aware demo mode.");
+  }
+
+  try {
+    const emailMode = getEmailMode();
+    if (emailMode === "disabled") {
+      warnings.push("EMAIL_MODE=disabled; email notifications and password reset emails are disabled.");
+    } else if (emailMode === "live" && (!process.env.EMAIL_API_KEY || !process.env.EMAIL_FROM)) {
+      warnings.push("EMAIL_MODE=live but EMAIL_API_KEY or EMAIL_FROM is missing; deliveries will fail safely into the outbox.");
+    }
+  } catch (error) {
+    errors.push(error.message);
+  }
+
+  try {
+    const imageMode = getImageStorageMode();
+    if (imageMode === "disabled") {
+      warnings.push("IMAGE_STORAGE_MODE=disabled; admin image uploads will return HTTP 503.");
+    } else if (
+      imageMode === "cloudinary" &&
+      (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET)
+    ) {
+      warnings.push("IMAGE_STORAGE_MODE=cloudinary but Cloudinary credentials are incomplete.");
+    }
+  } catch (error) {
+    errors.push(error.message);
   }
 
   if (process.env.ORDER_RESERVATION_MINUTES !== undefined && process.env.ORDER_RESERVATION_MINUTES !== "") {

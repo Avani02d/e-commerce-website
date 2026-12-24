@@ -2,7 +2,29 @@ import mongoose from "mongoose";
 import { getPaymentMode } from "../config/env.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import User from "../models/User.js";
+import {
+  evaluateCoupon,
+  releaseCouponForOrder,
+  reserveCouponForOrder
+} from "../services/couponService.js";
+import { enqueueNotification } from "../services/notificationService.js";
 import { getReservationWindowMs } from "../services/reservationService.js";
+
+function notifyOrderUser(userId, payload) {
+  User.findById(userId)
+    .select("email")
+    .lean()
+    .then((u) => {
+      if (!u?.email) return null;
+      return enqueueNotification({ ...payload, recipient: u.email });
+    })
+    .catch((error) => console.error(`[notification] ${payload.type} failed:`, error.message));
+}
+
+function orderShortRef(orderId) {
+  return String(orderId).slice(-8).toUpperCase();
+}
 
 const MAX_QUANTITY_PER_ITEM = Math.max(1, Number(process.env.MAX_ORDER_QTY_PER_ITEM) || 10);
 const MAX_LINE_ITEMS = 50;
@@ -37,7 +59,7 @@ function pickShippingAddress(raw) {
 }
 
 export async function createOrder(req, res) {
-  const { items, shippingAddress, paymentMethod: rawPaymentMethod } = req.body || {};
+  const { items, shippingAddress, paymentMethod: rawPaymentMethod, couponCode } = req.body || {};
   const requestedMethod = rawPaymentMethod === undefined ? "cod" : String(rawPaymentMethod).trim().toLowerCase();
   if (!["cod", "online"].includes(requestedMethod)) {
     return res.status(400).json({ message: 'paymentMethod must be "cod" or "online"' });
@@ -98,7 +120,8 @@ export async function createOrder(req, res) {
   const productById = new Map(products.map((product) => [product._id.toString(), product]));
 
   const normalizedItems = [];
-  let totalPaise = 0;
+  const couponItems = [];
+  let subtotalPaise = 0;
 
   for (const [productId, quantity] of aggregatedQuantities.entries()) {
     const product = productById.get(productId);
@@ -106,14 +129,37 @@ export async function createOrder(req, res) {
       return res.status(409).json({ message: "One or more products are unavailable or out of stock" });
     }
     const unitPaise = Math.round(product.price * 100);
-    totalPaise += unitPaise * quantity;
+    subtotalPaise += unitPaise * quantity;
     normalizedItems.push({
       product: product._id.toString(),
       name: product.name,
       quantity,
       price: unitPaise / 100
     });
+    couponItems.push({
+      product: product._id.toString(),
+      category: product.category,
+      pricePaise: unitPaise,
+      quantity
+    });
   }
+
+  let appliedCoupon = null;
+  let discountPaise = 0;
+  if (typeof couponCode === "string" && couponCode.trim()) {
+    const evalResult = await evaluateCoupon({
+      code: couponCode,
+      items: couponItems,
+      userId: req.user.id
+    });
+    if (!evalResult.valid) {
+      return res.status(evalResult.status || 400).json({ message: evalResult.message });
+    }
+    appliedCoupon = evalResult.coupon;
+    discountPaise = evalResult.discountPaise;
+  }
+
+  const totalPaise = Math.max(0, subtotalPaise - discountPaise);
 
   // Reserve stock atomically per product and roll back on any failure.
   const reserved = [];
@@ -121,7 +167,7 @@ export async function createOrder(req, res) {
     for (const item of normalizedItems) {
       const updated = await Product.findOneAndUpdate(
         { _id: item.product, stock: { $gte: item.quantity } },
-        { $inc: { stock: -item.quantity } },
+        { $inc: { stock: -item.quantity, soldCount: item.quantity } },
         { returnDocument: "after" }
       );
       if (!updated) throw new Error("Stock changed while placing the order");
@@ -131,18 +177,43 @@ export async function createOrder(req, res) {
     if (reserved.length) {
       await Product.bulkWrite(
         reserved.map((item) => ({
-          updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity } } }
+          updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
         }))
       );
     }
     return res.status(409).json({ message: error.message });
   }
 
+  const orderId = new mongoose.Types.ObjectId();
+  let couponReserved = false;
+  if (appliedCoupon) {
+    const reservation = await reserveCouponForOrder({
+      coupon: appliedCoupon,
+      userId: req.user.id,
+      orderId,
+      discountPaise
+    });
+    if (!reservation.ok) {
+      await Product.bulkWrite(
+        normalizedItems.map((item) => ({
+          updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
+        }))
+      );
+      return res.status(409).json({ message: reservation.message });
+    }
+    couponReserved = true;
+  }
+
   try {
     const isOnlineOrder = requestedMethod === "online";
     const order = await Order.create({
+      _id: orderId,
       user: req.user.id,
       items: normalizedItems,
+      subtotal: subtotalPaise / 100,
+      discountAmount: discountPaise,
+      couponCode: appliedCoupon ? appliedCoupon.code : null,
+      couponId: appliedCoupon ? appliedCoupon._id : null,
       total: totalPaise / 100,
       paymentAmount: totalPaise,
       currency: "INR",
@@ -151,11 +222,24 @@ export async function createOrder(req, res) {
       shippingAddress: safeAddress,
       ...(isOnlineOrder ? { reservationExpiresAt: new Date(Date.now() + getReservationWindowMs()) } : {})
     });
+    notifyOrderUser(req.user.id, {
+      type: "order_confirmation",
+      idempotencyKey: `order_confirmation:${order._id}`,
+      templateData: {
+        orderRef: orderShortRef(order._id),
+        isDemo: order.paymentMethod !== "razorpay",
+        paymentMethod: order.paymentMethod,
+        items: order.items,
+        discountAmount: order.discountAmount,
+        total: order.total
+      }
+    });
     return res.status(201).json(order);
   } catch (error) {
+    if (couponReserved) await releaseCouponForOrder(orderId);
     await Product.bulkWrite(
       normalizedItems.map((item) => ({
-        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity } } }
+        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
       }))
     );
     throw error;
@@ -198,6 +282,15 @@ export async function cancelOrder(req, res) {
   );
   if (!order) return res.status(409).json({ message: "Order cannot be cancelled" });
   await restockOrderItems(order);
+  await releaseCouponForOrder(order._id);
+  notifyOrderUser(order.user, {
+    type: "order_cancelled",
+    idempotencyKey: `order_cancelled:${order._id}`,
+    templateData: {
+      orderRef: orderShortRef(order._id),
+      paymentStatus: order.paymentStatus
+    }
+  });
   res.json(order);
 }
 
@@ -207,7 +300,7 @@ export async function restockOrderItems(order) {
   if (restockable.length) {
     await Product.bulkWrite(
       restockable.map((item) => ({
-        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity } } }
+        updateOne: { filter: { _id: item.product }, update: { $inc: { stock: item.quantity, soldCount: -item.quantity } } }
       }))
     );
   }
@@ -250,7 +343,19 @@ export async function updateOrderStatus(req, res) {
     );
     if (!order) return res.status(409).json({ message: "Order is already cancelled" });
     await restockOrderItems(order);
+    await releaseCouponForOrder(order._id);
     await order.populate("user", "name email");
+    if (order.user?.email) {
+      enqueueNotification({
+        type: "order_cancelled",
+        recipient: order.user.email,
+        idempotencyKey: `order_cancelled:${order._id}`,
+        templateData: {
+          orderRef: orderShortRef(order._id),
+          paymentStatus: order.paymentStatus
+        }
+      }).catch((error) => console.error("[notification] order_cancelled failed:", error.message));
+    }
     return res.json(order);
   }
   const order = await Order.findById(req.params.id);
@@ -258,7 +363,8 @@ export async function updateOrderStatus(req, res) {
   if (order.status === "cancelled") {
     return res.status(409).json({ message: "Cancelled orders cannot be reopened" });
   }
-  if (order.status !== req.body.status) {
+  const statusChanged = order.status !== req.body.status;
+  if (statusChanged) {
     order.status = req.body.status;
     if (req.body.status !== "pending") {
       order.reservationExpiresAt = undefined;
@@ -266,5 +372,17 @@ export async function updateOrderStatus(req, res) {
     await order.save();
   }
   await order.populate("user", "name email");
+  if (statusChanged && order.user?.email) {
+    enqueueNotification({
+      type: "order_status",
+      recipient: order.user.email,
+      idempotencyKey: `order_status:${order._id}:${order.status}`,
+      templateData: {
+        orderRef: orderShortRef(order._id),
+        status: order.status,
+        isDemo: order.paymentMethod !== "razorpay"
+      }
+    }).catch((error) => console.error("[notification] order_status failed:", error.message));
+  }
   res.json(order);
 }

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { connectDB } from "./config/db.js";
 import { validateEnv } from "./config/env.js";
+import { processPendingNotifications } from "./services/notificationService.js";
 import { releaseExpiredOrders } from "./services/reservationService.js";
 
 const { port } = validateEnv();
@@ -11,6 +12,7 @@ const SWEEP_INTERVAL_MS = 5 * 60 * 1000;
 
 connectDB().finally(() => {
   releaseExpiredOrders().catch((error) => console.error("[reservation] Initial sweep failed:", error.message));
+  processPendingNotifications().catch((error) => console.error("[notification] Initial sweep failed:", error.message));
   const sweeper = setInterval(() => {
     releaseExpiredOrders().catch((error) => console.error("[reservation] Sweep failed:", error.message));
   }, SWEEP_INTERVAL_MS);

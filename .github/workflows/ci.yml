@@ -37,6 +37,26 @@ jobs:
         env:
           TEST_MONGO_URI: mongodb://127.0.0.1:27017
         run: npm run test:server
+      - name: Install Playwright Chromium for isolated E2E suites
+        run: npx playwright-core install --with-deps chromium
+      - name: Build client with mock payments enabled for isolated E2E suites
+        env:
+          VITE_ENABLE_PAYMENTS: "true"
+        run: npm run build
+      - name: Isolated Playwright E2E regression suites
+        env:
+          E2E_SAVE_SCREENSHOTS: "false"
+        run: npm run test:e2e:all
+      - name: Rebuild client with production-safe defaults (payments disabled)
+        env:
+          VITE_ENABLE_PAYMENTS: "false"
+        run: npm run build
+      - name: Secret scan (tracked files)
+        run: |
+          if git grep -n -E "(rzp_live_[A-Za-z0-9]{12,}|sk-[A-Za-z0-9]{20,}|re_[A-Za-z0-9]{20,}|mongodb\+srv://[^<\s]+:[^@\s]+@|BEGIN (RSA |EC )?PRIVATE KEY)" -- . ":(exclude)*.lock" ":(exclude)package-lock.json"; then
+            echo "Potential secret detected!"
+            exit 1
+          fi
       - name: API smoke test
         run: |
           PORT=5000 NODE_ENV=production PAYMENT_MODE=disabled ALLOW_LIVE_PAYMENTS=false CLIENT_URL=http://localhost:5173 JWT_SECRET=ci-only-secret-value-at-least-32-chars node server/server.js > /tmp/ecommerce-api.log 2>&1 &

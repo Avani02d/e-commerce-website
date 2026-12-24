@@ -714,6 +714,7 @@ describe("Orders, stock consistency, and Payment Security", () => {
     const statuses = [r1.status, r2.status].sort();
     assert.deepEqual(statuses, [201, 409]);
     assert.equal((await Product.findById(scarce._id)).stock, 0);
+    await Order.deleteMany({ "items.product": scarce._id.toString() });
   });
 
   it("limits per-user open COD orders to prevent demo inventory exhaustion", async () => {
@@ -724,11 +725,19 @@ describe("Orders, stock consistency, and Payment Security", () => {
       stock: 50
     });
     const addr = { name: "Bob", line1: "10 Park St", city: "BLR", postalCode: "560001" };
+    // Ensure a clean starting count regardless of which user won the prior concurrency race.
+    const guardEmail = `cod-guard-${Date.now()}@example.com`;
+    const guardReg = await api("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ name: "COD Guard", email: guardEmail, password: "StrongPassword123!" })
+    });
+    assert.equal(guardReg.status, 201);
+    const guardToken = guardReg.data.token;
     const createdIds = [];
     for (let i = 0; i < 5; i += 1) {
       const res = await api("/api/orders", {
         method: "POST",
-        headers: { Authorization: `Bearer ${otherUserToken}` },
+        headers: { Authorization: `Bearer ${guardToken}` },
         body: JSON.stringify({ paymentMethod: "cod", items: [{ product: bulkProd._id.toString(), quantity: 1 }], shippingAddress: addr })
       });
       assert.equal(res.status, 201);
@@ -737,7 +746,7 @@ describe("Orders, stock consistency, and Payment Security", () => {
 
     const sixth = await api("/api/orders", {
       method: "POST",
-      headers: { Authorization: `Bearer ${otherUserToken}` },
+      headers: { Authorization: `Bearer ${guardToken}` },
       body: JSON.stringify({ paymentMethod: "cod", items: [{ product: bulkProd._id.toString(), quantity: 1 }], shippingAddress: addr })
     });
     assert.equal(sixth.status, 429);
@@ -746,12 +755,12 @@ describe("Orders, stock consistency, and Payment Security", () => {
     // Cancelling one frees a slot and restores stock
     const cancelled = await api(`/api/orders/${createdIds[0]}/cancel`, {
       method: "PATCH",
-      headers: { Authorization: `Bearer ${otherUserToken}` }
+      headers: { Authorization: `Bearer ${guardToken}` }
     });
     assert.equal(cancelled.status, 200);
     const replacement = await api("/api/orders", {
       method: "POST",
-      headers: { Authorization: `Bearer ${otherUserToken}` },
+      headers: { Authorization: `Bearer ${guardToken}` },
       body: JSON.stringify({ paymentMethod: "cod", items: [{ product: bulkProd._id.toString(), quantity: 1 }], shippingAddress: addr })
     });
     assert.equal(replacement.status, 201);

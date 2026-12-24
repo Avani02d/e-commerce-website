@@ -1,22 +1,65 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
+import { useCompare } from "./context/CompareContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Chatbot from "./components/Chatbot.jsx";
-import AdminOrders from "./components/AdminOrders.jsx";
-import AdminCatalogPage from "./components/AdminCatalogPage.jsx";
-import OrderDetailsPage from "./components/OrderDetailsPage.jsx";
 import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
-import { orderApi, paymentApi, productsApi } from "./services/api";
+import PwaManager from "./components/PwaManager.jsx";
+import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
+
+// Route-based code splitting keeps secondary and admin chunks off the initial storefront payload.
+// ProductDetailsPage stays eagerly loaded to avoid a lazy-chunk waterfall on mobile LCP.
+const ComparePage = lazy(() => import("./components/ComparePage.jsx"));
+const AdminOrders = lazy(() => import("./components/AdminOrders.jsx"));
+const AdminAnalyticsPage = lazy(() => import("./components/AdminAnalyticsPage.jsx"));
+const AdminCatalogPage = lazy(() => import("./components/AdminCatalogPage.jsx"));
+const AdminCouponsPage = lazy(() => import("./components/AdminCouponsPage.jsx"));
+const AdminNotificationsPage = lazy(() => import("./components/AdminNotificationsPage.jsx"));
+const AdminReviewsPage = lazy(() => import("./components/AdminReviewsPage.jsx"));
+const OrderDetailsPage = lazy(() => import("./components/OrderDetailsPage.jsx"));
+const ForgotPasswordPage = lazy(() =>
+  import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ResetPasswordPage }))
+);
 
 const demoFallbackProducts = [
   { id: "demo-1", name: "Cloud Knit Sneakers", category: "Footwear", price: 2499, stock: 12, tone: "violet" },
   { id: "demo-2", name: "Everyday Canvas Tote", category: "Accessories", price: 1299, stock: 24, tone: "sunset" },
   { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8, tone: "ocean" }
 ];
+
+function CompareTray() {
+  const { items, notice, remove, clear } = useCompare();
+  if (!items.length && !notice) return null;
+  return (
+    <aside className="compare-tray" aria-label="Product comparison tray">
+      <div className="compare-tray-items">
+        <strong>Compare ({items.length}/4):</strong>
+        {items.map((item) => (
+          <span className="match-chip" key={item.id}>
+            {item.name}
+            <button onClick={() => remove(item.id)} aria-label={`Remove ${item.name}`}>×</button>
+          </span>
+        ))}
+        {notice && <span className="form-error-inline">{notice}</span>}
+      </div>
+      <div className="compare-tray-actions">
+        {items.length >= 2 && (
+          <Link className="button compare-go" to="/compare">
+            Compare now <span>→</span>
+          </Link>
+        )}
+        <button className="text-button" onClick={clear}>Clear</button>
+      </div>
+    </aside>
+  );
+}
 
 function Layout({ children }) {
   const { count } = useCart();
@@ -31,11 +74,12 @@ function Layout({ children }) {
         <nav>
           <Link to="/">Discover</Link>
           <Link to="/products">Products</Link>
+          <Link to="/compare">Compare</Link>
           <Link to="/wishlist">Wishlist</Link>
           <Link to="/cart">
             Cart <b className="cart-badge">{count}</b>
           </Link>
-          {session?.user?.role === "admin" && <Link to="/admin/catalog">Admin</Link>}
+          {session?.user?.role === "admin" && <Link to="/admin/analytics">Admin</Link>}
         </nav>
         <button className="theme-toggle" onClick={toggle} aria-label="Toggle theme">
           {dark ? "☼" : "☾"}
@@ -45,6 +89,8 @@ function Layout({ children }) {
         </Link>
       </header>
       {children}
+      <PwaManager />
+      <CompareTray />
       <Chatbot />
       <footer>Thoughtful products, smarter shopping.</footer>
     </>
@@ -54,37 +100,51 @@ function Layout({ children }) {
 function getProductTone(product) {
   if (product?.tone) return product.tone;
   const cat = (product?.category || "").toLowerCase();
-  if (cat.includes("foot") || cat.includes("shoe")) return "violet";
-  if (cat.includes("access") || cat.includes("bag") || cat.includes("tote")) return "sunset";
+  if (cat.includes("foot") || cat.includes("shoe") || cat.includes("elec") || cat.includes("audio")) return "violet";
+  if (cat.includes("access") || cat.includes("bag") || cat.includes("tote") || cat.includes("sleeve")) return "sunset";
   return "ocean";
 }
 
-function ProductCard({ product }) {
+function ProductCard({ product, reason }) {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
+  const { toggle: toggleCompare, has: isComparing } = useCompare();
   const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
+  const displayReason = reason || product.reason || product.matchReasons?.[0] || "";
   return (
     <article className="product-tile">
-      <Link to={`/products/${product.id}`} className={`product-image ${getProductTone(product)}`}>
-        <span>{product.category}</span>
+      <div className="product-media">
+        <Link to={`/products/${product.id}`} className={`product-image ${getProductTone(product)}`}>
+          <span>{product.category}</span>
+          <div>{product.name.split(" ").slice(0, 2).join(" ")}</div>
+        </Link>
         <button
+          type="button"
           className="heart"
-          onClick={(event) => {
-            event.preventDefault();
-            toggle(product);
-          }}
-          aria-label="Toggle wishlist"
+          onClick={() => toggle(product)}
+          aria-label={has(product.id) ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          aria-pressed={has(product.id)}
         >
           {has(product.id) ? "♥" : "♡"}
         </button>
-        <div>{product.name.split(" ").slice(0, 2).join(" ")}</div>
-      </Link>
+      </div>
       <div className="product-meta">
         <div>
           <Link to={`/products/${product.id}`}>
             <h3>{product.name}</h3>
           </Link>
           <p>{outOfStock ? "Out of stock" : product.category}</p>
+          {product.ratingCount > 0 && (
+            <p className="rec-reason">★ {Number(product.ratingAverage).toFixed(1)} ({product.ratingCount})</p>
+          )}
+          {displayReason && <p className="rec-reason">{displayReason}</p>}
+          <button
+            type="button"
+            className={`compare-toggle ${isComparing(product.id) ? "active" : ""}`}
+            onClick={() => toggleCompare(product)}
+          >
+            {isComparing(product.id) ? "✓ Comparing" : "+ Compare"}
+          </button>
         </div>
         <div className="product-price">
           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
@@ -117,8 +177,56 @@ function useProducts() {
   return { items, loading, error };
 }
 
+function readLocalRecentIds() {
+  try {
+    const raw = localStorage.getItem("shopwise-recent");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function ProductSkeletonGrid({ count = 6 }) {
+  return (
+    <section className="product-grid" aria-busy="true" aria-label="Loading products">
+      {Array.from({ length: count }, (_, idx) => (
+        <article className="product-tile skeleton-tile" key={idx} aria-hidden="true">
+          <div className="product-image skeleton-block" />
+          <div className="product-meta">
+            <div className="skeleton-lines">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line short" />
+            </div>
+            <div className="skeleton-line price" />
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 function Home() {
-  const { items, error } = useProducts();
+  const { items, loading, error } = useProducts();
+  const { session } = useAuth();
+  const [recs, setRecs] = useState(null);
+
+  useEffect(() => {
+    const recentIds = readLocalRecentIds();
+    recommendationsApi
+      .get(session?.token, recentIds)
+      .then(setRecs)
+      .catch(() => {});
+  }, [session?.token]);
+
+  async function clearHistory() {
+    localStorage.removeItem("shopwise-recent");
+    if (session?.token) {
+      await recommendationsApi.clearRecent(session.token).catch(() => {});
+    }
+    setRecs((current) => (current ? { ...current, recentlyViewed: [] } : current));
+  }
+
   return (
     <main>
       <section className="hero">
@@ -128,11 +236,16 @@ function Home() {
             Find things you’ll <em>love</em> to live with.
           </h1>
           <p className="hero-copy">
-            Curated essentials, helpful recommendations, and an AI shopping companion that understands what you mean.
+            Curated essentials, natural-language search, side-by-side comparisons, and an AI shopping companion grounded in our live catalog.
           </p>
-          <Link className="button" to="/products">
-            Explore collection <span>→</span>
-          </Link>
+          <div className="admin-links">
+            <Link className="button" to="/products">
+              Explore collection <span>→</span>
+            </Link>
+            <Link className="text-button" to="/compare">
+              Compare items →
+            </Link>
+          </div>
         </div>
         <div className="hero-art">
           <div className="orb orb-one" />
@@ -156,11 +269,55 @@ function Home() {
         <Link to="/products">See all →</Link>
       </section>
       {error && <p className="lede">{error}</p>}
-      <section className="product-grid">
-        {items.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </section>
+      {loading ? (
+        <ProductSkeletonGrid count={6} />
+      ) : (
+        <section className="product-grid">
+          {items.slice(0, 6).map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </section>
+      )}
+
+      {recs?.recommendedForYou?.length > 0 && recs.strategy !== "empty" && (
+        <section className="rec-section">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">
+                {recs.strategy === "cold-start" ? "Popular picks" : "Tailored for you"}
+              </p>
+              <h2>
+                {recs.strategy === "cold-start" ? "Popular products." : "Recommended for you."}
+              </h2>
+            </div>
+            <Link to="/products">Explore all →</Link>
+          </div>
+          <div className="product-grid">
+            {recs.recommendedForYou.slice(0, 3).map((product) => (
+              <ProductCard key={`rec-${product.id}`} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recs?.recentlyViewed?.length > 0 && (
+        <section className="rec-section">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Pick up where you left off</p>
+              <h2>Recently viewed.</h2>
+            </div>
+            <button className="text-button" onClick={clearHistory}>
+              Clear history
+            </button>
+          </div>
+          <div className="product-grid">
+            {recs.recentlyViewed.slice(0, 3).map((product) => (
+              <ProductCard key={`recent-${product.id}`} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
@@ -170,32 +327,52 @@ function Products() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
+  const [smartResult, setSmartResult] = useState(null);
+  const [searching, setSearching] = useState(false);
 
   const categories = ["All", ...new Set(items.map((item) => item.category))];
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setSmartResult(null);
+      setSearching(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setSearching(true);
+      productsApi
+        .search({ q: trimmed, category })
+        .then(setSmartResult)
+        .catch(() => setSmartResult(null))
+        .finally(() => setSearching(false));
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [query, category]);
+
   const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    const matched = items.filter(
-      (item) =>
-        item.name.toLowerCase().includes(normalizedQuery) &&
-        (category === "All" || item.category === category)
-    );
-    if (sortBy === "price-asc") return [...matched].sort((a, b) => a.price - b.price);
-    if (sortBy === "price-desc") return [...matched].sort((a, b) => b.price - a.price);
-    if (sortBy === "name") return [...matched].sort((a, b) => a.name.localeCompare(b.name));
-    return matched;
-  }, [items, query, category, sortBy]);
+    const base = smartResult
+      ? smartResult.results
+      : items.filter((item) => category === "All" || item.category === category);
+    if (sortBy === "price-asc") return [...base].sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") return [...base].sort((a, b) => b.price - a.price);
+    if (sortBy === "name") return [...base].sort((a, b) => a.name.localeCompare(b.name));
+    return base;
+  }, [items, smartResult, category, sortBy]);
 
   return (
     <main className="page">
       <p className="eyebrow">The collection</p>
       <h1>Products</h1>
-      <p className="lede">Simple, useful, and selected with intention.</p>
+      <p className="lede">
+        Try natural-language queries like “best headphones for studying under ₹2,000” or “affordable college gifts”.
+      </p>
       {error && <p className="form-error">{error}</p>}
       <div className="catalog-tools">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search products…"
+          placeholder="Search naturally (e.g. gifts under ₹1,500)…"
           aria-label="Search products"
         />
         <select
@@ -212,14 +389,45 @@ function Products() {
           onChange={(event) => setSortBy(event.target.value)}
           aria-label="Sort products"
         >
-          <option value="featured">Featured</option>
+          <option value="featured">Relevance / Featured</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="name">Name: A to Z</option>
         </select>
       </div>
-      {loading ? (
-        <p className="lede">Loading the collection…</p>
+
+      {smartResult && (
+        <div className="search-meta">
+          <span className="match-chip">Mode: {smartResult.mode}</span>
+          {smartResult.interpreted?.category && (
+            <span className="match-chip">Category: {smartResult.interpreted.category}</span>
+          )}
+          {smartResult.interpreted?.maxPrice !== null && (
+            <span className="match-chip">Max ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
+          )}
+          {smartResult.interpreted?.minPrice !== null && (
+            <span className="match-chip">Min ₹{smartResult.interpreted.minPrice.toLocaleString("en-IN")}</span>
+          )}
+          {smartResult.interpreted?.budgetIntent && (
+            <span className="match-chip">Intent: {smartResult.interpreted.budgetIntent}</span>
+          )}
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setQuery("");
+              setCategory("All");
+              setSortBy("featured");
+            }}
+          >
+            Reset
+          </button>
+        </div>
+      )}
+
+      <h2 className="sr-only">Product catalog</h2>
+      {loading || searching ? (
+        <ProductSkeletonGrid count={6} />
       ) : filtered.length ? (
         <section className="product-grid">
           {filtered.map((product) => (
@@ -227,7 +435,21 @@ function Products() {
           ))}
         </section>
       ) : (
-        <p className="lede">No products match your search.</p>
+        <div className="empty">
+          <p className="lede">No exact matches found for “{query}”.</p>
+          {smartResult?.suggestions?.length > 0 && (
+            <>
+              <p className="eyebrow">You might consider</p>
+              <div className="admin-links">
+                {smartResult.suggestions.map((s) => (
+                  <Link className="text-button" to={`/products/${s.id}`} key={s.id}>
+                    {s.name} (₹{s.price.toLocaleString("en-IN")}) →
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       )}
     </main>
   );
@@ -344,6 +566,34 @@ function Checkout() {
   const [orderId, setOrderId] = useState("");
   const [pendingOrderId, setPendingOrderId] = useState("");
   const [saving, setSaving] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const discount = appliedCoupon ? appliedCoupon.discount : 0;
+  const finalTotal = Math.max(0, subtotal - discount);
+
+  async function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code || !session || applyingCoupon) return;
+    setApplyingCoupon(true);
+    setCouponError("");
+    try {
+      const result = await couponsApi.validate(
+        session.token,
+        code,
+        items.map((item) => ({ product: String(item.id), quantity: item.quantity }))
+      );
+      setAppliedCoupon(result);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err.message);
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
 
   if (!session) {
     return (
@@ -382,7 +632,8 @@ function Checkout() {
         const order = await orderApi.create(session.token, {
           items: items.map((item) => ({ product: String(item.id), quantity: item.quantity })),
           shippingAddress: form,
-          paymentMethod: paymentsEnabled ? "online" : "cod"
+          paymentMethod: paymentsEnabled ? "online" : "cod",
+          ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {})
         });
         activeOrderId = order._id;
         setPendingOrderId(activeOrderId);
@@ -508,6 +759,42 @@ function Checkout() {
               required
             />
           </label>
+          <div className="coupon-box">
+            <label>
+              Coupon code (optional)
+              <div className="coupon-row">
+                <input
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Enter code (e.g. SAVE10)"
+                  disabled={Boolean(pendingOrderId) || applyingCoupon}
+                />
+                <button
+                  type="button"
+                  className="coupon-apply-btn"
+                  onClick={applyCoupon}
+                  disabled={Boolean(pendingOrderId) || applyingCoupon || !couponInput.trim()}
+                >
+                  {applyingCoupon ? "Checking…" : "Apply"}
+                </button>
+              </div>
+            </label>
+            {couponError && <p className="form-error">{couponError}</p>}
+            {appliedCoupon && (
+              <div className="coupon-applied">
+                <span>Applied <strong>{appliedCoupon.code}</strong> (−₹{discount.toLocaleString("en-IN")})</span>
+                <button type="button" className="text-button" onClick={() => { setAppliedCoupon(null); setCouponInput(""); }}>
+                  Remove
+                </button>
+              </div>
+            )}
+            <div className="checkout-summary">
+              <div><span>Subtotal</span><span>₹{subtotal.toLocaleString("en-IN")}</span></div>
+              {appliedCoupon && <div><span>Discount ({appliedCoupon.code})</span><span className="discount-text">−₹{discount.toLocaleString("en-IN")}</span></div>}
+              <div className="checkout-total"><strong>Payable total</strong><strong>₹{finalTotal.toLocaleString("en-IN")}</strong></div>
+            </div>
+          </div>
+
           {import.meta.env.VITE_ENABLE_PAYMENTS !== "true" && (
             <p className="order-reference">
               Demo storefront: online payments are currently disabled. Orders are recorded as Cash on Delivery (no real money is charged and no physical products are shipped).
@@ -637,11 +924,23 @@ function Admin() {
       <p className="eyebrow">Catalog management</p>
       <h1>Add a product.</h1>
       <div className="admin-links">
+        <Link className="text-button" to="/admin/analytics">
+          Analytics →
+        </Link>
         <Link className="text-button" to="/admin/catalog">
           Manage existing products →
         </Link>
         <Link className="text-button" to="/admin/orders">
           Manage orders →
+        </Link>
+        <Link className="text-button" to="/admin/coupons">
+          Coupons →
+        </Link>
+        <Link className="text-button" to="/admin/reviews">
+          Reviews →
+        </Link>
+        <Link className="text-button" to="/admin/notifications">
+          Notifications →
         </Link>
       </div>
       <form
@@ -729,22 +1028,48 @@ function Account() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [providers, setProviders] = useState({ local: true, googleEnabled: false });
+  const [myReviews, setMyReviews] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    authApi.providers().then(setProviders).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (session?.token) {
+      reviewsApi.mine(session.token).then(setMyReviews).catch(() => setMyReviews([]));
+    } else {
+      setMyReviews([]);
+    }
+  }, [session?.token]);
 
   if (session) {
     return (
-      <main className="page empty">
-        <p className="eyebrow">Account</p>
+      <main className="page">
+        <p className="eyebrow">Account profile</p>
         <h1>Hello, {session.user.name}.</h1>
-        <p>Your account is ready for saved carts and orders.</p>
+        <p className="lede">
+          {session.user.email} · Sign-in: {session.user.authProvider || "local"} · Role: {session.user.role}
+        </p>
         <div className="admin-links">
           <Link className="button" to="/orders">
             View orders <span>→</span>
           </Link>
+          <Link className="text-button" to="/wishlist">
+            Wishlist →
+          </Link>
+          <Link className="text-button" to="/compare">
+            Compare →
+          </Link>
           {session.user.role === "admin" && (
-            <Link className="text-button" to="/admin/orders">
-              Admin dashboard →
-            </Link>
+            <>
+              <Link className="text-button" to="/admin/analytics">Analytics →</Link>
+              <Link className="text-button" to="/admin/orders">Admin orders →</Link>
+              <Link className="text-button" to="/admin/coupons">Coupons →</Link>
+              <Link className="text-button" to="/admin/reviews">Moderate reviews →</Link>
+              <Link className="text-button" to="/admin/notifications">Notifications →</Link>
+            </>
           )}
         </div>
         <button
@@ -756,6 +1081,34 @@ function Account() {
         >
           Sign out
         </button>
+
+        <section className="rec-section">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Your feedback</p>
+              <h2>My reviews ({myReviews.length}).</h2>
+            </div>
+          </div>
+          {!myReviews.length ? (
+            <p className="lede">Reviews you submit on products will appear here.</p>
+          ) : (
+            <div className="cart-list">
+              {myReviews.map((r) => (
+                <div className="cart-row" key={r.id}>
+                  <span>
+                    {r.product ? (
+                      <Link to={`/products/${r.product.id}`}><strong>{r.product.name}</strong></Link>
+                    ) : (
+                      <strong>Product</strong>
+                    )}{" "}
+                    · {r.rating}★ · {r.title}
+                  </span>
+                  <span className="match-chip">{r.status}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     );
   }
@@ -814,6 +1167,16 @@ function Account() {
           {saving ? "Please wait…" : registering ? "Create account" : "Sign in"} <span>→</span>
         </button>
       </form>
+      <div className="oauth-box">
+        <button type="button" className="oauth-btn" disabled={!providers.googleEnabled}>
+          Continue with Google {!providers.googleEnabled && "(not configured)"}
+        </button>
+        {!providers.googleEnabled && (
+          <p className="order-reference oauth-note">
+            Google Sign-In activates automatically once `GOOGLE_CLIENT_ID` is configured on the server.
+          </p>
+        )}
+      </div>
       <button
         className="text-button"
         onClick={() => {
@@ -823,6 +1186,11 @@ function Account() {
       >
         {registering ? "Already have an account? Sign in" : "New here? Create an account"}
       </button>
+      {!registering && (
+        <Link className="text-button" to="/forgot-password">
+          Forgot password?
+        </Link>
+      )}
     </main>
   );
 }
@@ -830,21 +1198,30 @@ function Account() {
 export default function App() {
   return (
     <Layout>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/products/:id" element={<ProductDetailsPage />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/wishlist" element={<Wishlist />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/orders" element={<OrderHistory />} />
-        <Route path="/orders/:id" element={<OrderDetailsPage />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/admin/catalog" element={<AdminCatalogPage />} />
-        <Route path="/admin/orders" element={<AdminOrders />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={<main className="page empty"><p className="lede">Loading page…</p></main>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/orders" element={<OrderHistory />} />
+          <Route path="/orders/:id" element={<OrderDetailsPage />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+          <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+          <Route path="/admin/orders" element={<AdminOrders />} />
+          <Route path="/admin/coupons" element={<AdminCouponsPage />} />
+          <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+          <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </Layout>
   );
 }
