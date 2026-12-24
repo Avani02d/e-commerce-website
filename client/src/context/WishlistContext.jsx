@@ -2,16 +2,36 @@ import { createContext, useContext, useMemo, useState } from "react";
 
 const WishlistContext = createContext(null);
 
-export function WishlistProvider({ children }) {
-  const [items, setItems] = useState(() => JSON.parse(localStorage.getItem("shopwise-wishlist") || "[]"));
-  function toggle(product) {
-    const exists = items.some((item) => item.id === product.id);
-    const next = exists ? items.filter((item) => item.id !== product.id) : [...items, product];
-    setItems(next);
-    localStorage.setItem("shopwise-wishlist", JSON.stringify(next));
+function readStoredWishlist() {
+  try {
+    const raw = localStorage.getItem("shopwise-wishlist");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    localStorage.removeItem("shopwise-wishlist");
+    return [];
   }
-  const value = useMemo(() => ({ items, toggle, has: (id) => items.some((item) => item.id === id) }), [items]);
+}
+
+export function WishlistProvider({ children }) {
+  const [items, setItems] = useState(readStoredWishlist);
+
+  function toggle(product) {
+    setItems((current) => {
+      const exists = current.some((item) => item.id === product.id);
+      const next = exists ? current.filter((item) => item.id !== product.id) : [...current, product];
+      localStorage.setItem("shopwise-wishlist", JSON.stringify(next));
+      return next;
+    });
+  }
+
+  const value = useMemo(
+    () => ({ items, toggle, has: (id) => items.some((item) => item.id === id) }),
+    [items]
+  );
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }
 
-export function useWishlist() { return useContext(WishlistContext); }
+export function useWishlist() {
+  return useContext(WishlistContext);
+}
