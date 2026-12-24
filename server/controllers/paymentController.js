@@ -69,6 +69,9 @@ export async function createPaymentOrder(req, res) {
   if (order.paymentStatus === "paid" || order.status === "paid") {
     return res.status(409).json({ message: "Order is already paid" });
   }
+  if (order.paymentMethod === "cod") {
+    return res.status(400).json({ message: "Cash-on-delivery orders do not require online payment" });
+  }
   if (order.reservationExpiresAt && order.reservationExpiresAt.getTime() <= Date.now()) {
     return res.status(409).json({ message: "Order reservation has expired. Please place a new order." });
   }

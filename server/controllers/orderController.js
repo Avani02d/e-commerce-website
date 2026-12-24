@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { getPaymentMode } from "../config/env.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import { getReservationWindowMs } from "../services/reservationService.js";
@@ -35,7 +36,22 @@ function pickShippingAddress(raw) {
 }
 
 export async function createOrder(req, res) {
-  const { items, shippingAddress } = req.body || {};
+  const { items, shippingAddress, paymentMethod: rawPaymentMethod } = req.body || {};
+  const requestedMethod = rawPaymentMethod === undefined ? "cod" : String(rawPaymentMethod).trim().toLowerCase();
+  if (!["cod", "online"].includes(requestedMethod)) {
+    return res.status(400).json({ message: 'paymentMethod must be "cod" or "online"' });
+  }
+  if (requestedMethod === "online") {
+    let mode;
+    try {
+      mode = getPaymentMode();
+    } catch (error) {
+      return res.status(503).json({ message: error.message });
+    }
+    if (mode === "disabled") {
+      return res.status(503).json({ message: "Online payments are currently disabled" });
+    }
+  }
   if (!Array.isArray(items) || !items.length) {
     return res.status(400).json({ message: "At least one item is required" });
   }
@@ -110,16 +126,17 @@ export async function createOrder(req, res) {
   }
 
   try {
+    const isOnlineOrder = requestedMethod === "online";
     const order = await Order.create({
       user: req.user.id,
       items: normalizedItems,
       total: totalPaise / 100,
       paymentAmount: totalPaise,
       currency: "INR",
-      paymentStatus: "unpaid",
-      paymentMethod: "cod",
+      paymentStatus: isOnlineOrder ? "pending" : "unpaid",
+      paymentMethod: isOnlineOrder ? "online" : "cod",
       shippingAddress: safeAddress,
-      reservationExpiresAt: new Date(Date.now() + getReservationWindowMs())
+      ...(isOnlineOrder ? { reservationExpiresAt: new Date(Date.now() + getReservationWindowMs()) } : {})
     });
     return res.status(201).json(order);
   } catch (error) {

@@ -74,9 +74,14 @@ export default function OrderDetailsPage() {
         {order.paymentStatus ? ` · Payment: ${order.paymentStatus}` : ""}
         {order.paymentMethod ? ` (${order.paymentMethod})` : ""}
       </p>
-      {order.status === "pending" && order.reservationExpiresAt && (
+      {order.status === "pending" && order.paymentMethod === "cod" && (
         <p className="order-reference">
-          Inventory reserved until {new Date(order.reservationExpiresAt).toLocaleTimeString()}.
+          Cash on Delivery order confirmed — payment is due on delivery (demo storefront; no real goods shipped).
+        </p>
+      )}
+      {order.status === "pending" && order.paymentMethod !== "cod" && order.reservationExpiresAt && (
+        <p className="order-reference">
+          Inventory reserved until {new Date(order.reservationExpiresAt).toLocaleTimeString()} awaiting online payment.
         </p>
       )}
       {order.status === "cancelled" ? (

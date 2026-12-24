@@ -343,6 +343,7 @@ describe("Orders, stock consistency, and Payment Security", () => {
       method: "POST",
       headers: { Authorization: `Bearer ${userToken}` },
       body: JSON.stringify({
+        paymentMethod: "online",
         items: [
           { product: sampleProduct._id, quantity: 1, price: 1 },
           { product: sampleProduct._id, quantity: 1, price: 1 }
@@ -359,7 +360,9 @@ describe("Orders, stock consistency, and Payment Security", () => {
     assert.equal(res.status, 201);
     assert.equal(res.data.total, 5000);
     assert.equal(res.data.paymentAmount, 500000);
-    assert.equal(res.data.paymentStatus, "unpaid");
+    assert.equal(res.data.paymentMethod, "online");
+    assert.equal(res.data.paymentStatus, "pending");
+    assert.ok(res.data.reservationExpiresAt);
     orderId = res.data._id;
 
     const refreshedProduct = await Product.findById(sampleProduct._id);
@@ -475,6 +478,7 @@ describe("Orders, stock consistency, and Payment Security", () => {
       method: "POST",
       headers: { Authorization: `Bearer ${userToken}` },
       body: JSON.stringify({
+        paymentMethod: "online",
         items: [{ product: sampleProduct._id, quantity: 1 }],
         shippingAddress: { name: "Alice", line1: "123 Main", city: "BLR", postalCode: "560001" }
       })
@@ -577,6 +581,7 @@ describe("Orders, stock consistency, and Payment Security", () => {
       method: "POST",
       headers: { Authorization: `Bearer ${userToken}` },
       body: JSON.stringify({
+        paymentMethod: "online",
         items: [{ product: sampleProduct._id, quantity: 1 }],
         shippingAddress: { name: "Alice", line1: "123 Main", city: "BLR", postalCode: "560001" }
       })
@@ -631,6 +636,84 @@ describe("Orders, stock consistency, and Payment Security", () => {
     assert.equal(afterLateWh.status, "cancelled");
     assert.equal(afterLateWh.paymentStatus, "refund_pending");
     delete process.env.RAZORPAY_WEBHOOK_SECRET;
+  });
+
+  it("keeps COD orders exempt from reservation expiry, blocks online orders when disabled, and prevents double restock", async () => {
+    const prevMode = process.env.PAYMENT_MODE;
+    process.env.PAYMENT_MODE = "disabled";
+
+    const onlineBlocked = await api("/api/orders", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({
+        paymentMethod: "online",
+        items: [{ product: sampleProduct._id, quantity: 1 }],
+        shippingAddress: { name: "Alice", line1: "123 Main", city: "BLR", postalCode: "560001" }
+      })
+    });
+    assert.equal(onlineBlocked.status, 503);
+
+    const beforeStock = (await Product.findById(sampleProduct._id)).stock;
+    const codRes = await api("/api/orders", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({
+        paymentMethod: "cod",
+        items: [{ product: sampleProduct._id, quantity: 1 }],
+        shippingAddress: { name: "Alice", line1: "123 Main", city: "BLR", postalCode: "560001" }
+      })
+    });
+    assert.equal(codRes.status, 201);
+    assert.equal(codRes.data.paymentMethod, "cod");
+    assert.equal(codRes.data.paymentStatus, "unpaid");
+    assert.equal(codRes.data.reservationExpiresAt, undefined);
+    assert.equal((await Product.findById(sampleProduct._id)).stock, beforeStock - 1);
+
+    // Even if a COD order somehow had an old expiry date, the online sweeper must ignore it
+    await Order.findByIdAndUpdate(codRes.data._id, { reservationExpiresAt: new Date(Date.now() - 60_000) });
+    const sweep = await releaseExpiredOrders();
+    assert.equal(sweep.released, 0);
+    assert.equal((await Order.findById(codRes.data._id)).status, "pending");
+
+    // Re-enable mock to confirm online payment creation rejects COD orders
+    process.env.PAYMENT_MODE = prevMode;
+    const payCod = await api("/api/payments/create-order", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${userToken}` },
+      body: JSON.stringify({ orderId: codRes.data._id })
+    });
+    assert.equal(payCod.status, 400);
+
+    // Concurrent double-cancel must restore stock exactly once
+    const [c1, c2] = await Promise.all([
+      api(`/api/orders/${codRes.data._id}/cancel`, { method: "PATCH", headers: { Authorization: `Bearer ${userToken}` } }),
+      api(`/api/orders/${codRes.data._id}/cancel`, { method: "PATCH", headers: { Authorization: `Bearer ${userToken}` } })
+    ]);
+    const statuses = [c1.status, c2.status].sort();
+    assert.deepEqual(statuses, [200, 409]);
+    assert.equal((await Product.findById(sampleProduct._id)).stock, beforeStock);
+  });
+
+  it("prevents overselling under concurrent checkout attempts for the last unit", async () => {
+    const scarce = await Product.create({
+      name: `Scarce Item ${Date.now()}`,
+      category: "Accessories",
+      price: 500,
+      stock: 1
+    });
+
+    const payload = JSON.stringify({
+      paymentMethod: "cod",
+      items: [{ product: scarce._id.toString(), quantity: 1 }],
+      shippingAddress: { name: "Alice", line1: "123 Main", city: "BLR", postalCode: "560001" }
+    });
+    const [r1, r2] = await Promise.all([
+      api("/api/orders", { method: "POST", headers: { Authorization: `Bearer ${userToken}` }, body: payload }),
+      api("/api/orders", { method: "POST", headers: { Authorization: `Bearer ${otherUserToken}` }, body: payload })
+    ]);
+    const statuses = [r1.status, r2.status].sort();
+    assert.deepEqual(statuses, [201, 409]);
+    assert.equal((await Product.findById(scarce._id)).stock, 0);
   });
 });
 

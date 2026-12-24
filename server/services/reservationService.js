@@ -20,6 +20,7 @@ export async function releaseExpiredOrders({ now = new Date(), limit = 50 } = {}
   for (let i = 0; i < limit; i += 1) {
     const order = await Order.findOneAndUpdate(
       {
+        paymentMethod: { $in: ["online", "mock", "razorpay"] },
         status: "pending",
         paymentStatus: { $in: ["unpaid", "pending", "failed"] },
         reservationExpiresAt: { $lte: now }

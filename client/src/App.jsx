@@ -376,17 +376,19 @@ function Checkout() {
 
     try {
       // Order-first flow: server computes authoritative total & reserves stock atomically.
+      const paymentsEnabled = import.meta.env.VITE_ENABLE_PAYMENTS === "true";
       let activeOrderId = pendingOrderId;
       if (!activeOrderId) {
         const order = await orderApi.create(session.token, {
           items: items.map((item) => ({ product: String(item.id), quantity: item.quantity })),
-          shippingAddress: form
+          shippingAddress: form,
+          paymentMethod: paymentsEnabled ? "online" : "cod"
         });
         activeOrderId = order._id;
         setPendingOrderId(activeOrderId);
       }
 
-      if (import.meta.env.VITE_ENABLE_PAYMENTS === "true") {
+      if (paymentsEnabled) {
         // Server derives payable amount from the persisted order ID (never from client).
         const payment = await paymentApi.createOrder(session.token, activeOrderId);
         if (payment.keyId === "mock") {
@@ -508,7 +510,7 @@ function Checkout() {
           </label>
           {import.meta.env.VITE_ENABLE_PAYMENTS !== "true" && (
             <p className="order-reference">
-              Online payments are currently disabled on this deployment. Orders are placed as pending (Cash on Delivery), and unpaid inventory reservations expire automatically after 30 minutes.
+              Demo storefront: online payments are currently disabled. Orders are recorded as Cash on Delivery (no real money is charged and no physical products are shipped).
             </p>
           )}
           {message && <p className="form-error">{message}</p>}
