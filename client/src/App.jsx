@@ -9,9 +9,11 @@ import Chatbot from "./components/Chatbot.jsx";
 import ComparePage from "./components/ComparePage.jsx";
 import AdminOrders from "./components/AdminOrders.jsx";
 import AdminCatalogPage from "./components/AdminCatalogPage.jsx";
+import AdminCouponsPage from "./components/AdminCouponsPage.jsx";
+import AdminReviewsPage from "./components/AdminReviewsPage.jsx";
 import OrderDetailsPage from "./components/OrderDetailsPage.jsx";
 import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
-import { orderApi, paymentApi, productsApi, recommendationsApi } from "./services/api";
+import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
 
 const demoFallbackProducts = [
@@ -118,6 +120,9 @@ function ProductCard({ product, reason }) {
             <h3>{product.name}</h3>
           </Link>
           <p>{outOfStock ? "Out of stock" : product.category}</p>
+          {product.ratingCount > 0 && (
+            <p className="rec-reason">★ {Number(product.ratingAverage).toFixed(1)} ({product.ratingCount})</p>
+          )}
           {displayReason && <p className="rec-reason">{displayReason}</p>}
           <button
             type="button"
@@ -523,6 +528,34 @@ function Checkout() {
   const [orderId, setOrderId] = useState("");
   const [pendingOrderId, setPendingOrderId] = useState("");
   const [saving, setSaving] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const discount = appliedCoupon ? appliedCoupon.discount : 0;
+  const finalTotal = Math.max(0, subtotal - discount);
+
+  async function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code || !session || applyingCoupon) return;
+    setApplyingCoupon(true);
+    setCouponError("");
+    try {
+      const result = await couponsApi.validate(
+        session.token,
+        code,
+        items.map((item) => ({ product: String(item.id), quantity: item.quantity }))
+      );
+      setAppliedCoupon(result);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err.message);
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
 
   if (!session) {
     return (
@@ -561,7 +594,8 @@ function Checkout() {
         const order = await orderApi.create(session.token, {
           items: items.map((item) => ({ product: String(item.id), quantity: item.quantity })),
           shippingAddress: form,
-          paymentMethod: paymentsEnabled ? "online" : "cod"
+          paymentMethod: paymentsEnabled ? "online" : "cod",
+          ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {})
         });
         activeOrderId = order._id;
         setPendingOrderId(activeOrderId);
@@ -687,6 +721,42 @@ function Checkout() {
               required
             />
           </label>
+          <div className="coupon-box">
+            <label>
+              Coupon code (optional)
+              <div className="coupon-row">
+                <input
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Enter code (e.g. SAVE10)"
+                  disabled={Boolean(pendingOrderId) || applyingCoupon}
+                />
+                <button
+                  type="button"
+                  className="coupon-apply-btn"
+                  onClick={applyCoupon}
+                  disabled={Boolean(pendingOrderId) || applyingCoupon || !couponInput.trim()}
+                >
+                  {applyingCoupon ? "Checking…" : "Apply"}
+                </button>
+              </div>
+            </label>
+            {couponError && <p className="form-error">{couponError}</p>}
+            {appliedCoupon && (
+              <div className="coupon-applied">
+                <span>Applied <strong>{appliedCoupon.code}</strong> (−₹{discount.toLocaleString("en-IN")})</span>
+                <button type="button" className="text-button" onClick={() => { setAppliedCoupon(null); setCouponInput(""); }}>
+                  Remove
+                </button>
+              </div>
+            )}
+            <div className="checkout-summary">
+              <div><span>Subtotal</span><span>₹{subtotal.toLocaleString("en-IN")}</span></div>
+              {appliedCoupon && <div><span>Discount ({appliedCoupon.code})</span><span className="discount-text">−₹{discount.toLocaleString("en-IN")}</span></div>}
+              <div className="checkout-total"><strong>Payable total</strong><strong>₹{finalTotal.toLocaleString("en-IN")}</strong></div>
+            </div>
+          </div>
+
           {import.meta.env.VITE_ENABLE_PAYMENTS !== "true" && (
             <p className="order-reference">
               Demo storefront: online payments are currently disabled. Orders are recorded as Cash on Delivery (no real money is charged and no physical products are shipped).
@@ -908,22 +978,46 @@ function Account() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [providers, setProviders] = useState({ local: true, googleEnabled: false });
+  const [myReviews, setMyReviews] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    authApi.providers().then(setProviders).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (session?.token) {
+      reviewsApi.mine(session.token).then(setMyReviews).catch(() => setMyReviews([]));
+    } else {
+      setMyReviews([]);
+    }
+  }, [session?.token]);
 
   if (session) {
     return (
-      <main className="page empty">
-        <p className="eyebrow">Account</p>
+      <main className="page">
+        <p className="eyebrow">Account profile</p>
         <h1>Hello, {session.user.name}.</h1>
-        <p>Your account is ready for saved carts and orders.</p>
+        <p className="lede">
+          {session.user.email} · Sign-in: {session.user.authProvider || "local"} · Role: {session.user.role}
+        </p>
         <div className="admin-links">
           <Link className="button" to="/orders">
             View orders <span>→</span>
           </Link>
+          <Link className="text-button" to="/wishlist">
+            Wishlist →
+          </Link>
+          <Link className="text-button" to="/compare">
+            Compare →
+          </Link>
           {session.user.role === "admin" && (
-            <Link className="text-button" to="/admin/orders">
-              Admin dashboard →
-            </Link>
+            <>
+              <Link className="text-button" to="/admin/orders">Admin orders →</Link>
+              <Link className="text-button" to="/admin/coupons">Coupons →</Link>
+              <Link className="text-button" to="/admin/reviews">Moderate reviews →</Link>
+            </>
           )}
         </div>
         <button
@@ -935,6 +1029,34 @@ function Account() {
         >
           Sign out
         </button>
+
+        <section className="rec-section">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Your feedback</p>
+              <h2>My reviews ({myReviews.length}).</h2>
+            </div>
+          </div>
+          {!myReviews.length ? (
+            <p className="lede">Reviews you submit on products will appear here.</p>
+          ) : (
+            <div className="cart-list">
+              {myReviews.map((r) => (
+                <div className="cart-row" key={r.id}>
+                  <span>
+                    {r.product ? (
+                      <Link to={`/products/${r.product.id}`}><strong>{r.product.name}</strong></Link>
+                    ) : (
+                      <strong>Product</strong>
+                    )}{" "}
+                    · {r.rating}★ · {r.title}
+                  </span>
+                  <span className="match-chip">{r.status}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     );
   }
@@ -993,6 +1115,16 @@ function Account() {
           {saving ? "Please wait…" : registering ? "Create account" : "Sign in"} <span>→</span>
         </button>
       </form>
+      <div className="oauth-box">
+        <button type="button" className="oauth-btn" disabled={!providers.googleEnabled}>
+          Continue with Google {!providers.googleEnabled && "(not configured)"}
+        </button>
+        {!providers.googleEnabled && (
+          <p className="order-reference oauth-note">
+            Google Sign-In activates automatically once `GOOGLE_CLIENT_ID` is configured on the server.
+          </p>
+        )}
+      </div>
       <button
         className="text-button"
         onClick={() => {
@@ -1022,6 +1154,8 @@ export default function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/catalog" element={<AdminCatalogPage />} />
         <Route path="/admin/orders" element={<AdminOrders />} />
+        <Route path="/admin/coupons" element={<AdminCouponsPage />} />
+        <Route path="/admin/reviews" element={<AdminReviewsPage />} />
         <Route path="/account" element={<Account />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

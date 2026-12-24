@@ -26,8 +26,16 @@ async function request(path, options = {}) {
 }
 
 export const authApi = {
+  providers: () => request("/auth/providers"),
   register: (payload) => request("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
   login: (payload) => request("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  googleSignIn: (idToken) => request("/auth/google", { method: "POST", body: JSON.stringify({ idToken }) }),
+  linkGoogle: (token, idToken) =>
+    request("/auth/link/google", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ idToken })
+    }),
   me: (token) => request("/auth/me", { headers: { Authorization: `Bearer ${token}` } })
 };
 
@@ -117,6 +125,67 @@ export const recommendationsApi = {
     request("/recommendations/recent", {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
+    })
+};
+
+export const reviewsApi = {
+  list: (productId, { sort = "newest", rating = "all", page = 1 } = {}) => {
+    const params = new URLSearchParams({ sort, page: String(page) });
+    if (rating && rating !== "all") params.set("rating", String(rating));
+    return request(`/products/${productId}/reviews?${params.toString()}`);
+  },
+  create: (token, productId, payload) =>
+    request(`/products/${productId}/reviews`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    }),
+  update: (token, id, payload) =>
+    request(`/reviews/${id}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    }),
+  remove: (token, id) =>
+    request(`/reviews/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    }),
+  mine: (token) => request("/reviews/mine", { headers: { Authorization: `Bearer ${token}` } }),
+  adminList: (token) => request("/reviews/admin", { headers: { Authorization: `Bearer ${token}` } }),
+  moderate: (token, id, status) =>
+    request(`/reviews/admin/${id}/status`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status })
+    })
+};
+
+export const couponsApi = {
+  validate: (token, code, items) =>
+    request("/coupons/validate", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ code, items })
+    }),
+  adminList: (token) => request("/coupons/admin", { headers: { Authorization: `Bearer ${token}` } }),
+  create: (token, payload) =>
+    request("/coupons/admin", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    }),
+  update: (token, id, payload) =>
+    request(`/coupons/admin/${id}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    }),
+  toggle: (token, id, isActive) =>
+    request(`/coupons/admin/${id}/toggle`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(typeof isActive === "boolean" ? { isActive } : {})
     })
 };
 

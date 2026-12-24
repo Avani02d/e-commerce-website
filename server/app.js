@@ -14,6 +14,8 @@ import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import recommendationRoutes from "./routes/recommendationRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
+import couponRoutes from "./routes/couponRoutes.js";
 import { databaseRequired } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { sanitizeRequest } from "./middleware/sanitizeMiddleware.js";
@@ -32,9 +34,9 @@ export function createApp({ rateLimitOverrides = {} } = {}) {
       contentSecurityPolicy: {
         directives: {
           "default-src": ["'self'"],
-          "script-src": ["'self'", "https://checkout.razorpay.com"],
-          "frame-src": ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
-          "connect-src": ["'self'", "https://api.razorpay.com", "https://lumberjack.razorpay.com"],
+          "script-src": ["'self'", "https://checkout.razorpay.com", "https://accounts.google.com"],
+          "frame-src": ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com", "https://accounts.google.com"],
+          "connect-src": ["'self'", "https://api.razorpay.com", "https://lumberjack.razorpay.com", "https://accounts.google.com"],
           "img-src": ["'self'", "data:", "https:"],
           "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           "font-src": ["'self'", "https://fonts.gstatic.com"],
@@ -99,6 +101,20 @@ export function createApp({ rateLimitOverrides = {} } = {}) {
     legacyHeaders: false,
     message: { message: "Too many order attempts. Please try again later." }
   });
+  const reviewLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: rateLimitOverrides.reviews ?? 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many review requests. Please try again later." }
+  });
+  const couponLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: rateLimitOverrides.coupons ?? 40,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many coupon attempts. Please try again later." }
+  });
 
   app.use("/api", apiLimiter);
 
@@ -116,12 +132,16 @@ export function createApp({ rateLimitOverrides = {} } = {}) {
 
   app.use("/api/auth/login", authLimiter);
   app.use("/api/auth/register", authLimiter);
+  app.use("/api/auth/google", authLimiter);
   app.use("/api/auth", authRoutes);
   app.use("/api/cart", cartRoutes);
   app.use("/api/ai", aiLimiter, aiRoutes);
   app.post("/api/orders", orderLimiter);
   app.use("/api/orders", orderRoutes);
+  app.post("/api/products/:productId/reviews", reviewLimiter);
   app.use("/api/products", productRoutes);
+  app.use("/api/reviews", reviewRoutes);
+  app.use("/api/coupons", couponLimiter, couponRoutes);
   app.use("/api/recommendations", recommendationRoutes);
   app.use("/api/payments", paymentLimiter, paymentRoutes);
 

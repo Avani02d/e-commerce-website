@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { verifyGoogleIdToken } from "../services/googleAuthService.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,7 +19,25 @@ function createToken(user) {
 }
 
 function publicUser(user) {
-  return { id: user._id, name: user.name, email: user.email, role: user.role };
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    authProvider: user.authProvider || "local",
+    googleLinked: Boolean(user.googleSub),
+    emailVerified: Boolean(user.emailVerified),
+    createdAt: user.createdAt
+  };
+}
+
+export function getAuthProviders(_req, res) {
+  const googleClientId = process.env.GOOGLE_CLIENT_ID || "";
+  res.json({
+    local: true,
+    googleEnabled: Boolean(googleClientId),
+    googleClientId: googleClientId || null
+  });
 }
 
 export async function register(req, res) {
@@ -49,7 +68,8 @@ export async function register(req, res) {
     name: trimmedName,
     email: normalizedEmail,
     password: passwordHash,
-    role: "user"
+    role: "user",
+    authProvider: "local"
   });
   res.status(201).json({ user: publicUser(user), token: createToken(user) });
 }
@@ -62,9 +82,70 @@ export async function login(req, res) {
 
   const normalizedEmail = email.toLowerCase().trim();
   const user = await User.findOne({ email: normalizedEmail }).select("+password");
-  if (!user || !(await bcrypt.compare(password, user.password))) {
+  if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ message: "Invalid email or password" });
   }
+  res.json({ user: publicUser(user), token: createToken(user) });
+}
+
+export async function googleSignIn(req, res) {
+  let identity;
+  try {
+    identity = await verifyGoogleIdToken(req.body?.idToken);
+  } catch (error) {
+    return res.status(error.statusCode || 401).json({ message: error.message });
+  }
+
+  // Primary lookup strictly by immutable Google subject identifier.
+  let user = await User.findOne({ googleSub: identity.sub });
+  if (user) {
+    return res.json({ user: publicUser(user), token: createToken(user) });
+  }
+
+  // NEVER auto-link an existing password-based account merely because email matches.
+  const existingByEmail = await User.findOne({ email: identity.email });
+  if (existingByEmail) {
+    return res.status(409).json({
+      message: "An account with this email already exists. Please sign in with your password to link Google securely."
+    });
+  }
+
+  // Always create new OAuth accounts as normal "user" — never admin.
+  user = await User.create({
+    name: identity.name,
+    email: identity.email,
+    role: "user",
+    authProvider: "google",
+    googleSub: identity.sub,
+    emailVerified: true
+  });
+  res.status(201).json({ user: publicUser(user), token: createToken(user) });
+}
+
+export async function linkGoogleAccount(req, res) {
+  let identity;
+  try {
+    identity = await verifyGoogleIdToken(req.body?.idToken);
+  } catch (error) {
+    return res.status(error.statusCode || 401).json({ message: error.message });
+  }
+
+  const conflict = await User.findOne({ googleSub: identity.sub });
+  if (conflict && conflict._id.toString() !== req.user.id) {
+    return res.status(409).json({ message: "This Google account is already linked to another Shopwise+ user" });
+  }
+
+  const user = await User.findById(req.user.id).select("+password");
+  if (!user) return res.status(404).json({ message: "User not found" });
+  if (user.email !== identity.email) {
+    return res.status(400).json({ message: "Google account email must match your signed-in account email to link" });
+  }
+
+  user.googleSub = identity.sub;
+  user.emailVerified = true;
+  user.authProvider = user.password ? "both" : "google";
+  await user.save();
+
   res.json({ user: publicUser(user), token: createToken(user) });
 }
 

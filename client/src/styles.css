@@ -758,3 +758,64 @@ footer {
   .detail-grid { grid-template-columns: 1fr; gap: 2rem; }
   .compare-tray { left: 0.75rem; right: 4.5rem; max-width: none; }
 }
+
+/* Shopwise+ v2 Sprint 2 — Reviews, Coupons & OAuth UI */
+.stars { display: inline-flex; gap: 0.1rem; color: #cbc7be; font-size: 0.95rem; }
+.stars.large { font-size: 1.35rem; }
+.star.filled { color: #b85c39; }
+.rating-overview-inline { display: flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; }
+.reviews-section { margin-top: 4rem; border-top: 1px solid #dfddd6; padding-top: 1rem; }
+.reviews-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2.5rem; align-items: start; }
+.rating-summary-card { border: 1px solid #dfddd6; padding: 1.25rem; border-radius: 2px; background: #fbfaf7; }
+.rating-big { font-size: 2.75rem; font-weight: 700; letter-spacing: -0.05em; line-height: 1; margin-bottom: 0.35rem; }
+.rating-bars { display: grid; gap: 0.4rem; margin-top: 0.75rem; }
+.rating-bar-row { display: grid; grid-template-columns: 28px 1fr 24px; align-items: center; gap: 0.5rem; border: 0; background: transparent; padding: 0.2rem 0; cursor: pointer; font-size: 0.8rem; color: inherit; }
+.rating-track { height: 7px; background: #e6e2d8; border-radius: 999px; overflow: hidden; }
+.rating-fill { display: block; height: 100%; background: #b85c39; }
+.rating-count { text-align: right; color: #5c5c55; }
+.review-form { display: grid; gap: 0.85rem; padding: 1.25rem; border: 1px solid #dfddd6; background: #fbfaf7; border-radius: 2px; margin-bottom: 1.25rem; }
+.review-form h3 { margin: 0; }
+.review-form label { display: grid; gap: 0.35rem; font-size: 0.85rem; color: #5c5c55; }
+.review-form input, .review-form textarea { border: 1px solid #cbc7be; background: #fff; color: #20211f; padding: 0.7rem 0.85rem; border-radius: 2px; font: inherit; }
+.star-picker { display: flex; align-items: center; gap: 0.25rem; }
+.star-btn { border: 0; background: transparent; font-size: 1.5rem; color: #cbc7be; cursor: pointer; padding: 0 0.1rem; }
+.star-btn.active { color: #b85c39; }
+.star-label { font-size: 0.82rem; color: #5c5c55; margin-left: 0.4rem; }
+.review-list { display: grid; gap: 1rem; }
+.review-card { border-bottom: 1px solid #dfddd6; padding: 1rem 0; }
+.review-head { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.review-head > div { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.review-date { font-size: 0.78rem; color: #5c5c55; }
+.review-body { margin: 0.6rem 0; line-height: 1.55; }
+.review-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: #5c5c55; }
+.badge-verified { background: #eaf4ee; color: #26593f; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+.review-actions { margin-left: auto; display: inline-flex; gap: 0.75rem; }
+.coupon-box { display: grid; gap: 0.6rem; padding: 1rem; border: 1px solid #dfddd6; background: #fbfaf7; border-radius: 2px; }
+.coupon-row { display: flex; gap: 0.5rem; }
+.coupon-row input { flex: 1; }
+.coupon-apply-btn { border: 1px solid #20211f; background: transparent; color: #20211f; padding: 0 1rem; border-radius: 2px; cursor: pointer; font-weight: 500; }
+.coupon-applied { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+.checkout-summary { display: grid; gap: 0.35rem; border-top: 1px solid #dfddd6; padding-top: 0.65rem; font-size: 0.9rem; }
+.checkout-summary div { display: flex; justify-content: space-between; }
+.checkout-total { padding-top: 0.35rem; font-size: 1rem; }
+.order-breakdown { padding: 0.35rem 0; font-size: 0.92rem; }
+.discount-text { color: #26593f; font-weight: 600; }
+.oauth-box { max-width: 460px; margin: 0.5rem 0 1rem; display: grid; gap: 0.45rem; }
+.oauth-btn { border: 1px solid #cbc7be; background: #fbfaf7; color: #20211f; padding: 0.75rem 1rem; border-radius: 2px; font-size: 0.88rem; cursor: pointer; }
+.oauth-note { font-size: 0.78rem; margin: 0; }
+:root[data-theme="dark"] .rating-summary-card,
+:root[data-theme="dark"] .review-form,
+:root[data-theme="dark"] .coupon-box,
+:root[data-theme="dark"] .oauth-btn { background: #262723; border-color: #3a3b36; color: #f5f3ee; }
+:root[data-theme="dark"] .review-form input,
+:root[data-theme="dark"] .review-form textarea { background: #1e1f1c; color: #f5f3ee; border-color: #55554e; }
+:root[data-theme="dark"] .reviews-section,
+:root[data-theme="dark"] .review-card,
+:root[data-theme="dark"] .checkout-summary { border-color: #3a3b36; }
+:root[data-theme="dark"] .rating-track { background: #363731; }
+:root[data-theme="dark"] .coupon-apply-btn { border-color: #c7c4ba; color: #f5f3ee; }
+:root[data-theme="dark"] .badge-verified { background: #1e3529; color: #a7e0be; }
+:root[data-theme="dark"] .discount-text { color: #a7e0be; }
+@media (max-width: 820px) {
+  .reviews-layout { grid-template-columns: 1fr; }
+}
