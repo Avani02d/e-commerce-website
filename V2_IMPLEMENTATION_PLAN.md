@@ -46,10 +46,10 @@
 10. **Email Notifications & Password Reset** — Outbox, templates, preview/retry UI, and SHA-256 single-use password reset implemented & verified (`disabled`/`preview`); live Resend delivery awaits external credentials (`EMAIL_MODE=live`, `EMAIL_API_KEY`, `EMAIL_FROM`).
 11. **Product Image Management** — Magic-byte validation, SVG/executable rejection, 2 MB cap, random filenames, path-traversal protection, multi-image gallery, primary toggle implemented & verified (`local` dev); Cloudinary adapter awaits external credentials (`IMAGE_STORAGE_MODE=cloudinary`).
 
-### Sprint 4 — Payments, PWA & Final Release (Planned Next)
-12. **Razorpay Test-Mode Checkout** (requires `rzp_test_*` keys + webhook secret; `ALLOW_LIVE_PAYMENTS=false`).
-13. **Progressive Web App (PWA)** (manifest, icons, safe static-only service worker, offline fallback — never caches private API responses).
-14. **UI/UX Polish, Full Security/E2E/Lighthouse Verification, PR to `main`, & `v2.0.0` Release.**
+### Sprint 4 — Payments, PWA & Final Release (Release Candidate Ready on `feature/shopwise-v2`)
+12. **Razorpay Test-Mode Checkout** — Explicit `PAYMENT_MODE=test` added (blocks `rzp_live_*` unconditionally, separates `razorpay_test` from live revenue in analytics); awaits `rzp_test_*` keys for live sandbox round-trip.
+13. **Progressive Web App (PWA)** — Implemented & verified (`manifest.webmanifest`, PNG/maskable icons, CSP-clean `offline.html`, strict private-API cache exclusions in `sw.js`, `PwaManager.jsx` install/offline/update banners).
+14. **UI/UX, Bundle Optimization, Lighthouse & Release Prep** — Route-based code splitting (−14.9% initial JS payload), reproducible `playwright-core` & `lighthouse` root `devDependencies`, isolated E2E suites in CI, **56/56** automated tests + **65/65** E2E checks passing, fresh local Lighthouse (`99/100/100/100` mobile home, `100/100/100/100` desktop home), `0` vulnerabilities, `0` leaked secrets. Awaiting user approval to merge PR into `main` and deploy `v2.0.0`.
 
 ---
 

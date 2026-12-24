@@ -91,3 +91,60 @@ GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://
     Hardcoding `localhost:5000` in `.env` baked it into production bundles and violated Helmet's `connect-src 'self'` CSP. Proxying locally and using same-origin `/api` in production keeps CSP tight and deployment portable.
 20. **How does the AI assistant protect customer privacy and prevent hallucinations?**  
     Only public product fields (`name`, `category`, `price`, `stock`) are sent to OpenAI with a strict system instruction never to invent details or perform mutations. Requests have a 15-second timeout, 1000-character limit, and dedicated rate limit (`30/15m`), with automatic demo fallback when `OPENAI_API_KEY` is unset.
+
+---
+
+## Version 2.0 Candidate Update (Branch `feature/shopwise-v2` — Not Yet Deployed)
+
+> Live production remains **`v1.0.0`** at https://shopwise-q9d2.onrender.com. Version 2.0 features below are implemented and verified locally (56/56 automated tests, 65/65 isolated Playwright E2E checks, 0 dependency vulnerabilities) pending final merge approval.
+
+### 5-Minute Technical Walkthrough
+
+1. **Architecture & Bundle Strategy (0:00–1:00):** React 19 + Vite code-splitting (`304.97 kB` initial JS / `93.44 kB` gzip, 10 lazy route chunks), Express 5 hardened API, MongoDB 8 additive schemas.
+2. **AI & Discovery (1:00–2:00):** Hybrid local search (`searchService.js`: budget/category parsing, synonyms, Levenshtein typo tolerance), content-based recommendations (`ProductView.js` + real purchase signals), 2–4 item grounded comparison, multi-turn assistant with forged-role rejection.
+3. **Trust, Promotions & Identity (2:00–3:00):** Reviews with strict `Demo order` vs. `Verified purchase` badges; integer-paise coupons with atomic guarded `$inc` and single-use rollback; Google OIDC RS256 JWKS verification with key-rotation retry and no email auto-linking.
+4. **Admin Intelligence & Reliability (3:00–4:00):** Aggregation-based analytics strictly separating live Razorpay revenue from COD/mock/Razorpay-test/pending/cancelled/refund-pending; formula-safe CSV export; in-memory `pdfkit` PDF summaries; durable email outbox with atomic worker claiming; SHA-256 single-use password reset with `passwordChangedAt` JWT invalidation; magic-byte + pixel-dimension validated image uploads.
+5. **PWA, Security & CI (4:00–5:00):** Installable PWA with CSP-clean `offline.html` and strict private-API cache exclusions; reproducible root `playwright-core` + `lighthouse` devDependencies; isolated temp-DB E2E runner; GitHub Actions running unit, integration, E2E, audit, and secret scans.
+
+### Additional Technical Interview Questions & Answers (21–40)
+
+21. **How does hybrid local natural-language search work without paid embedding APIs?**  
+    `searchService.js` parses budget bounds (`under ₹2,000`), categories, stock intent, and concept synonyms, combines token overlap with Levenshtein/bigram typo tolerance, ranks matches deterministically, and honestly labels `mode: "hybrid-local"`.
+22. **How do you handle cold-start users in the recommendation engine?**  
+    When a visitor has no browsing/cart/order history, `recommendationService.js` serves real catalog items ranked by availability and recorded view/sale counts without inventing popularity numbers.
+23. **How do you avoid leaking another user's browsing history in recommendations?**  
+    `ProductView` queries are strictly filtered by `req.user.id` derived from the verified JWT; guests rely only on local browser IDs.
+24. **How do you prevent forged `system` messages in multi-turn AI chat?**  
+    `aiController.js` validates conversation history entries strictly against an allowlist of `user` and `assistant` roles and truncates length before prompting.
+25. **Why show a separate `Demo order` badge instead of `Verified purchase` on COD reviews?**  
+    Truthfulness: only genuinely paid online Razorpay orders qualify as `verifiedPurchase`; demonstration COD/mock orders receive an explicitly labeled demo indicator.
+26. **How do you prevent concurrent coupon over-redemption?**  
+    `reserveCouponForOrder` uses an atomic `findOneAndUpdate` checking `usedCount < totalUsageLimit` alongside `CouponRedemption` uniqueness and compensates with a single-use release on cancellation or expiry.
+27. **How does Google OAuth prevent account takeover via email matching?**  
+    `googleSignIn` looks up users strictly by immutable `googleSub`. If an email matches an existing password account without a linked `googleSub`, it returns HTTP `409` and requires authenticated password login + `/api/auth/link/google`.
+28. **How does your JWKS verifier handle Google signing key rotation?**  
+    It caches Google's public keys honoring `Cache-Control` (capped at 6h) and performs a single forced refresh when an incoming token presents an unknown `kid`.
+29. **Why separate `PAYMENT_MODE=test` from `PAYMENT_MODE=live`?**  
+    `test` unconditionally rejects `rzp_live_*` even if `ALLOW_LIVE_PAYMENTS=true` and writes `paymentMethod: "razorpay_test"`, guaranteeing sandbox transactions never pollute live captured revenue analytics.
+30. **Why generate PDF order summaries in memory with `pdfkit` instead of writing to disk?**  
+    Render Free uses ephemeral container storage. Streaming/buffering PDFs in memory avoids leaked temp files, disk exhaustion, and broken links after restarts.
+31. **Why use `INR` instead of the `₹` symbol inside `pdfkit`?**  
+    `pdfkit`'s built-in Helvetica font lacks the Unicode Rupee glyph and renders a broken box; `INR 1,299.00` renders cleanly and unambiguously across all PDF viewers.
+32. **How do you prevent CSV formula injection in admin exports?**  
+    `escapeCsvCell` prefixes any cell starting with `=`, `+`, `-`, `@`, tab, or CR with a single quote `'` before standard RFC 4180 quoting.
+33. **How does the email outbox avoid double-sending across overlapping workers?**  
+    `deliverNotification` atomically claims rows via `findOneAndUpdate({ status: { $in: ["pending", "failed"] }, $expr: { $lt: ["$attempts", "$maxAttempts"] } }, { $set: { status: "processing" }, $inc: { attempts: 1 } })`, and `processPendingNotifications` recovers stale `processing` rows older than 5 minutes.
+34. **How are password reset tokens protected against database leaks and replay?**  
+    Only SHA-256 hashes are stored with a TTL index (`expiresAt`). Claims are atomic (`usedAt: null`), single-use, and never stored inside notification previews (`[redacted reset link]`).
+35. **How do existing JWTs get invalidated after a password reset?**  
+    `resetPassword` sets `user.passwordChangedAt = new Date()`, and `authMiddleware.protect` rejects any JWT whose `iat` predates `passwordChangedAt`.
+36. **Why validate both magic bytes and decoded image dimensions on upload?**  
+    Extensions and `Content-Type` headers are trivially spoofed (e.g., SVG as PNG). Magic-byte inspection enforces real JPEG/PNG/WebP headers, while pure-JS dimension parsing blocks decompression bombs (`>6000px` or `>25M` pixels).
+37. **How do you prevent arbitrary Cloudinary asset deletion?**  
+    `deleteStoredImage` validates the `publicId` strictly against `/^shopwise-products\/prod_[a-f0-9-]+$/i` before calling the destroy API.
+38. **Why exclude `/api/`, `/admin`, `/orders`, and `token=` URLs from the service worker?**  
+    Caching authenticated responses or reset links risks exposing private data on shared devices and showing stale prices/inventory. Only versioned static assets and `offline.html` are cached.
+39. **How did you fix the inline event handler CSP violation on `offline.html`?**  
+    Sprint 4 E2E caught `<button onclick="window.location.reload()">` violating Helmet's `script-src-attr 'none'`. Replacing it with a plain `<a href="/">Try again</a>` eliminated the error without weakening CSP.
+40. **How did you eliminate temporary scratch directories for E2E & Lighthouse testing?**  
+    `playwright-core` and `lighthouse` were added as root `devDependencies` (keeping `client/` and `server/` production installs minimal), and `e2e/run-isolated.mjs` runs every suite cleanly against an ephemeral temp MongoDB database with programmatic rate-limit overrides.
