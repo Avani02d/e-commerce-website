@@ -4,8 +4,9 @@ import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import { getReservationWindowMs } from "../services/reservationService.js";
 
-const MAX_QUANTITY_PER_ITEM = 99;
+const MAX_QUANTITY_PER_ITEM = Math.max(1, Number(process.env.MAX_ORDER_QTY_PER_ITEM) || 10);
 const MAX_LINE_ITEMS = 50;
+const MAX_OPEN_COD_ORDERS_PER_USER = Math.max(1, Number(process.env.MAX_OPEN_COD_ORDERS_PER_USER) || 5);
 
 function pickShippingAddress(raw) {
   if (!raw || typeof raw !== "object") return { error: "Complete shipping details are required" };
@@ -50,6 +51,18 @@ export async function createOrder(req, res) {
     }
     if (mode === "disabled") {
       return res.status(503).json({ message: "Online payments are currently disabled" });
+    }
+  }
+  if (requestedMethod === "cod") {
+    const openCodCount = await Order.countDocuments({
+      user: req.user.id,
+      paymentMethod: "cod",
+      status: "pending"
+    });
+    if (openCodCount >= MAX_OPEN_COD_ORDERS_PER_USER) {
+      return res.status(429).json({
+        message: `You already have ${MAX_OPEN_COD_ORDERS_PER_USER} open Cash-on-Delivery orders. Please cancel one or wait for fulfillment before placing another.`
+      });
     }
   }
   if (!Array.isArray(items) || !items.length) {

@@ -60,7 +60,7 @@ before(async () => {
   await mongoose.connection.syncIndexes();
 
   const app = createApp({
-    rateLimitOverrides: { api: 1000, auth: 100, payments: 100, webhook: 100, ai: 100 }
+    rateLimitOverrides: { api: 1000, auth: 100, payments: 100, webhook: 100, ai: 100, orders: 100 }
   });
   await new Promise((resolve) => {
     server = app.listen(0, "127.0.0.1", resolve);
@@ -714,6 +714,71 @@ describe("Orders, stock consistency, and Payment Security", () => {
     const statuses = [r1.status, r2.status].sort();
     assert.deepEqual(statuses, [201, 409]);
     assert.equal((await Product.findById(scarce._id)).stock, 0);
+  });
+
+  it("limits per-user open COD orders to prevent demo inventory exhaustion", async () => {
+    const bulkProd = await Product.create({
+      name: `Demo Guard Item ${Date.now()}`,
+      category: "Home",
+      price: 200,
+      stock: 50
+    });
+    const addr = { name: "Bob", line1: "10 Park St", city: "BLR", postalCode: "560001" };
+    const createdIds = [];
+    for (let i = 0; i < 5; i += 1) {
+      const res = await api("/api/orders", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${otherUserToken}` },
+        body: JSON.stringify({ paymentMethod: "cod", items: [{ product: bulkProd._id.toString(), quantity: 1 }], shippingAddress: addr })
+      });
+      assert.equal(res.status, 201);
+      createdIds.push(res.data._id);
+    }
+
+    const sixth = await api("/api/orders", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${otherUserToken}` },
+      body: JSON.stringify({ paymentMethod: "cod", items: [{ product: bulkProd._id.toString(), quantity: 1 }], shippingAddress: addr })
+    });
+    assert.equal(sixth.status, 429);
+    assert.match(sixth.data.message, /open Cash-on-Delivery/i);
+
+    // Cancelling one frees a slot and restores stock
+    const cancelled = await api(`/api/orders/${createdIds[0]}/cancel`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${otherUserToken}` }
+    });
+    assert.equal(cancelled.status, 200);
+    const replacement = await api("/api/orders", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${otherUserToken}` },
+      body: JSON.stringify({ paymentMethod: "cod", items: [{ product: bulkProd._id.toString(), quantity: 1 }], shippingAddress: addr })
+    });
+    assert.equal(replacement.status, 201);
+  });
+
+  it("enforces rate limiting on POST /api/orders", async () => {
+    const limitedApp = createApp({ rateLimitOverrides: { orders: 2, api: 100 } });
+    const limitedServer = await new Promise((resolve) => {
+      const s = limitedApp.listen(0, "127.0.0.1", () => resolve(s));
+    });
+    try {
+      const { port } = limitedServer.address();
+      const hit = () =>
+        fetch(`http://127.0.0.1:${port}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${userToken}` },
+          body: JSON.stringify({})
+        });
+      const r1 = await hit();
+      const r2 = await hit();
+      const r3 = await hit();
+      assert.equal(r1.status, 400);
+      assert.equal(r2.status, 400);
+      assert.equal(r3.status, 429);
+    } finally {
+      await new Promise((resolve) => limitedServer.close(resolve));
+    }
   });
 });
 

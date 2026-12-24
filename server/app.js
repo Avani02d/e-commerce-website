@@ -91,6 +91,13 @@ export function createApp({ rateLimitOverrides = {} } = {}) {
     legacyHeaders: false,
     message: { message: "Too many assistant requests. Please wait a moment and try again." }
   });
+  const orderLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: rateLimitOverrides.orders ?? 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many order attempts. Please try again later." }
+  });
 
   app.use("/api", apiLimiter);
 
@@ -111,6 +118,7 @@ export function createApp({ rateLimitOverrides = {} } = {}) {
   app.use("/api/auth", authRoutes);
   app.use("/api/cart", cartRoutes);
   app.use("/api/ai", aiLimiter, aiRoutes);
+  app.post("/api/orders", orderLimiter);
   app.use("/api/orders", orderRoutes);
   app.use("/api/products", productRoutes);
   app.use("/api/payments", paymentLimiter, paymentRoutes);
