@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { orderApi } from "../services/api";
+import { invoiceApi, orderApi } from "../services/api";
 
 const statuses = ["pending", "paid", "shipped", "delivered", "cancelled"];
 
@@ -74,6 +74,9 @@ export default function AdminOrders() {
       <p className="eyebrow">Admin operations</p>
       <h1>Orders.</h1>
       <div className="admin-links">
+        <Link className="text-button" to="/admin/analytics">
+          Analytics →
+        </Link>
         <Link className="text-button" to="/admin/catalog">
           Manage products →
         </Link>
@@ -85,6 +88,9 @@ export default function AdminOrders() {
         </Link>
         <Link className="text-button" to="/admin/reviews">
           Reviews →
+        </Link>
+        <Link className="text-button" to="/admin/notifications">
+          Notifications →
         </Link>
       </div>
       {message && <p className="form-error">{message}</p>}
@@ -193,6 +199,29 @@ export default function AdminOrders() {
           <div className="cart-total">
             <span>Total</span>
             <strong>₹{selectedOrder.total.toLocaleString("en-IN")}</strong>
+          </div>
+          <div className="admin-links">
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={async () => {
+                try {
+                  const blob = await invoiceApi.download(session.token, selectedOrder._id);
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `shopwise-order-${selectedOrder._id.slice(-8).toLowerCase()}.pdf`;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  URL.revokeObjectURL(url);
+                } catch (err) {
+                  setMessage(err.message);
+                }
+              }}
+            >
+              Download PDF summary
+            </button>
           </div>
         </section>
       )}

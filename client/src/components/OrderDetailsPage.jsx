@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { orderApi } from "../services/api";
+import { invoiceApi, orderApi } from "../services/api";
 
 const statusSteps = ["pending", "paid", "shipped", "delivered"];
 
@@ -12,6 +12,7 @@ export default function OrderDetailsPage() {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   useEffect(() => {
     if (session) {
@@ -61,6 +62,26 @@ export default function OrderDetailsPage() {
       setActionError(err.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function downloadPdf() {
+    setDownloadingPdf(true);
+    setActionError("");
+    try {
+      const blob = await invoiceApi.download(session.token, order._id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `shopwise-order-${order._id.slice(-8).toLowerCase()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setDownloadingPdf(false);
     }
   }
 
@@ -133,6 +154,9 @@ export default function OrderDetailsPage() {
       </div>
       {actionError && <p className="form-error">{actionError}</p>}
       <div className="admin-links">
+        <button type="button" className="preset-btn" onClick={downloadPdf} disabled={downloadingPdf}>
+          {downloadingPdf ? "Preparing PDF…" : "Download PDF summary"}
+        </button>
         {["pending", "paid"].includes(order.status) && (
           <button className="text-button" onClick={cancel} disabled={saving}>
             {saving ? "Cancelling…" : "Cancel order"}
