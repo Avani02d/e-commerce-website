@@ -1,0 +1,117 @@
+# Shopwise+ v2.0.0 — Technical Interview Preparation (80 Q&As)
+
+Every answer below is grounded strictly in the **actual `Shopwise+ v2.0.0` codebase**. No fabricated architecture or metrics.
+
+---
+
+## Project Overview (1–4)
+1. **What problem does Shopwise+ solve?** It demonstrates a production-hardened full-stack e-commerce platform combining natural-language discovery, grounded AI assistance, concurrency-safe checkout/coupons, admin analytics, PDF order summaries, and installable PWA support on a `$0/month` free-tier stack.
+2. **Why choose React 19 + Express 5 + MongoDB 8?** Fast iteration with shared JavaScript across frontend/backend, flexible additive product specs via Mongoose, native `node:test` runner, and clean static+API hosting from one Render service.
+3. **What is the biggest difference between v1.0.0 and v2.0.0?** v1.0.0 shipped core storefront + hardened order-first payments; v2.0.0 added hybrid search, recommendations, comparison, reviews, coupons, Google OAuth backend, analytics, PDFs, email outbox, image uploads, PWA, and code splitting.
+4. **How do you keep a public portfolio demo safe from financial or abuse risk?** `PAYMENT_MODE=disabled`, `ALLOW_LIVE_PAYMENTS=false`, `EMAIL_MODE=disabled`, `IMAGE_STORAGE_MODE=disabled`, per-user COD cap (`5`), order rate limits (`20/15m`), and clear demonstration disclaimers.
+
+## React & Frontend Architecture (5–9)
+5. **How is global state organized?** Context providers in `client/src/main.jsx`: `ThemeProvider`, `AuthProvider`, `CartProvider`, `WishlistProvider`, and `CompareProvider`, wrapped in an `ErrorBoundary`.
+6. **Why use route-based code splitting with `React.lazy`?** Moving admin consoles, comparison, order details, and password reset into 10 lazy chunks reduced initial storefront JS payload by **~14.9%** (`358.41 kB` → `304.97 kB` before moving `ProductDetailsPage` back eagerly).
+7. **Why keep `ProductDetailsPage` eagerly bundled?** Lazy-loading it created a cold slow-4G waterfall (`index.js` → lazy chunk → `/api/products/:id`). Eager bundling cut mobile LCP from `4.3s` to `3.8s` locally (`2.8s` warm live).
+8. **How did you fix the `0.122` CLS on the Products page?** Replacing the single `<p>Loading…</p>` text with a 6-card fixed-height `ProductSkeletonGrid` matching `.product-image` + `.product-meta` heights cut CLS from `0.122` to **`0.002`**.
+9. **How did you fix the Lighthouse `heading-order` accessibility issue?** Adding `<h2 className="sr-only">Product catalog</h2>` between `<h1>Products</h1>` and card `<h3>` titles (and moving the wishlist `<button>` outside `<Link>`) raised Products mobile A11y to **`100`**.
+
+## JavaScript & API Client (10–13)
+10. **What subtle bug did you catch in `client/src/services/api.js`?** Spreading `...options` after `headers` dropped `Content-Type: application/json` on authenticated POST/PUT requests. Destructuring `const { headers, ...rest } = options` fixed it permanently.
+11. **Why use functional state updaters in Cart & Wishlist?** Rapid consecutive clicks suffered from stale closure reads; `setItems((current) => ...)` guarantees updates compose accurately.
+12. **How do you prevent double form submissions?** Submit handlers guard on `if (saving) return; setSaving(true)` and disable buttons until the promise settles in `finally`.
+13. **Why avoid hardcoded `http://localhost:5000/api` in Vite `.env`?** Vite bakes `VITE_*` variables into production bundles, which broke Helmet's `connect-src 'self'` CSP. Using Vite's `/api` dev proxy and same-origin `/api` in production keeps CSP strict and portable.
+
+## Node.js & Express 5 (14–17)
+14. **How does Express 5 differ for query sanitization?** `req.query` is getter-only in Express 5, so `sanitizeMiddleware.js` mutates keys in place rather than reassigning `req.query`.
+15. **Why separate `createApp()` in `server/app.js` from `server/server.js`?** Decoupling lets integration tests and `e2e/run-isolated.mjs` spin up isolated ephemeral-port Express servers with programmatic `rateLimitOverrides`.
+16. **How is `trust proxy` configured safely?** `app.set("trust proxy", 1)` trusts only Render's single reverse proxy hop so `express-rate-limit` reads the real client IP without trusting spoofed `X-Forwarded-For` chains.
+17. **Why mount `express.raw()` before `express.json()` for webhooks and uploads?** Razorpay HMAC verification requires exact raw bytes, and image uploads validate raw binary magic bytes; mounting before JSON parsing avoids mutating payloads.
+
+## REST APIs (18–20)
+18. **How are HTTP status codes used consistently?** `400` invalid input, `401` missing/expired JWT, `403` insufficient role, `404` missing or cross-user resource (prevents ID enumeration), `409` state/concurrency conflict, `413` oversized upload, `429` rate/COD cap limit, `503` DB outage or disabled integration.
+19. **How is MongoDB outage protection implemented?** `databaseRequired` returns `503` on auth/cart/order/payment/write endpoints when `readyState !== 1`; `GET /api/products` serves demo fallback; `AuthContext` preserves sessions on `503` and logs out only on `401`/`403`.
+20. **How do you prevent mass assignment?** Controllers explicitly whitelist allowed fields (`pickProductPayload`, `pickShippingAddress`) instead of passing `req.body` directly into Mongoose `create`/`update`.
+
+## MongoDB & Mongoose (21–24)
+21. **Why use Mongoose 9's `{ returnDocument: "after" }`?** `{ new: true }` is deprecated in Mongoose 9; `{ returnDocument: "after" }` keeps updates warning-free and explicit.
+22. **What indexes are critical in Shopwise+?** Unique email, unique sparse `googleSub`, unique sparse `razorpayPaymentId`, unique `{ product, user }` on `Review`, unique uppercase `Coupon.code`, unique sparse `Notification.idempotencyKey`, TTL index on `PasswordResetToken.expiresAt`, and text/category/price/popularity indexes on `Product`.
+23. **How do you ensure backward compatibility during `v1.0 → v2.0` migration?** All v2 fields (`tags`, `features`, `specs`, `images`, `viewCount`, `soldCount`, `ratingAverage`, `ratingCount`, `passwordChangedAt`, `discountAmount`) are strictly additive with safe defaults.
+24. **Why is `seedProducts.js` safe to run repeatedly against production?** It checks `Product.findOne({ name })`, never overwrites price/stock/reviews/edits, only inserts missing products, and only populates empty `tags`/`features`/`specs`.
+
+## Authentication, Authorization & JWT (25–30)
+25. **Why hash passwords with `bcryptjs` cost factor 12?** Cost 12 provides strong brute-force resistance while staying responsive on Render Free's single vCPU.
+26. **Why explicitly pass `{ algorithms: ["HS256"] }` to `jwt.verify`?** It blocks algorithm-confusion attacks (such as `none` or RS256-as-HS256 substitution).
+27. **Why re-query MongoDB inside `adminOnly` middleware?** JWTs are stateless; checking `User.findById(req.user.id).select("role")` revokes access immediately when an admin is demoted or deleted.
+28. **How are existing JWTs invalidated after a password reset?** `resetPassword` sets `user.passwordChangedAt = new Date()`, and `authMiddleware.protect` rejects any JWT with `decoded.iat * 1000 < passwordChangedAt - 1000`.
+29. **How do you prevent cross-user IDOR on orders and PDFs?** Customer endpoints query `{ _id, user: req.user.id }` and return `404` when absent or owned by another user.
+30. **Why is `password` marked `select: false` in `User.js`?** It guarantees password hashes are never accidentally serialized in API responses; only `login`/`resetPassword`/`linkGoogleAccount` opt in via `.select("+password")`.
+
+## Google OAuth / OIDC (31–34)
+31. **How does `googleAuthService.js` verify Google ID tokens?** Using Node's native `node:crypto` RS256 verification against Google's official JWKS certs (`https://www.googleapis.com/oauth2/v3/certs`) with zero extra dependencies.
+32. **Which JWT claims are verified?** `alg === "RS256"`, `kid` lookup, signature, `iss`, `aud`, `azp` (if present), `exp`, `nbf`, non-empty `sub`, and `email_verified === true`.
+33. **How does it handle Google signing key rotation?** It caches JWKS honoring `Cache-Control` (capped at 6h) and triggers one forced refresh when an incoming token presents an unknown `kid`.
+34. **Why refuse automatic linking by email match?** Matching email alone risks account takeover on unverified/pre-registered accounts; `googleSignIn` returns `409` and requires authenticated password login + `POST /api/auth/link/google`.
+
+## Hybrid Natural-Language Search (35–38)
+35. **Why call it `hybrid-local` instead of semantic embeddings?** Honesty and zero-cost reliability: `searchService.js` combines intent parsing (budget, category, stock), synonym expansion, and Levenshtein/bigram fuzzy scoring deterministically without a paid vector DB.
+36. **How does budget extraction handle queries like `"headphones under ₹2,000"`?** Regex parses currency bounds (`under X`, `below X`, `between X and Y`, `affordable`), sets `maxPrice: 2000`, and applies it as a hard filter alongside relevance scoring.
+37. **How does typo tolerance work?** Short Levenshtein edit distance / character bigram similarity lets `"sneekers"` still rank `Cloud Knit Sneakers` first.
+38. **What happens when a query has zero exact matches?** It returns empty `results` alongside helpful `suggestions` (closest alternatives within catalog) so users never hit a dead end.
+
+## Recommendations & Comparison (39–42)
+39. **What signals feed `recommendationService.js`?** User's own `ProductView` history, cart items, past orders, category/tag overlap, and price proximity — strictly scoped to `req.user.id`.
+40. **How do you handle cold-start users?** Guests or new accounts receive real catalog items ranked by availability, `viewCount`, and `soldCount` with transparent reason text (no fabricated stats).
+41. **How can users clear browsing history?** `DELETE /api/recommendations/recent` deletes the authenticated user's `ProductView` rows and clears `localStorage`.
+42. **How does product comparison avoid hallucinated specs?** `comparisonService.js` loads 2–4 real MongoDB `Product` documents and computes deterministic pros/cons and value-for-money comparisons exclusively from stored attributes.
+
+## AI Shopping Assistant (43–46)
+43. **How do you prevent forged `system` messages in multi-turn chat?** `aiController.js` filters conversation `history` strictly to `role: "user" | "assistant"` and caps message count and length.
+44. **What data is shared with OpenAI when enabled?** Only public catalog fields (`name`, `category`, `price`, `stock`) — never emails, passwords, orders, or admin metrics.
+45. **How does prompt-injection resistance work?** System instructions forbid ignoring guidelines, disclosing hidden instructions, or performing mutations; the assistant only returns advisory text and product IDs/links.
+46. **What happens when `OPENAI_API_KEY` is unset or times out?** A 15-second timeout and graceful fallback route seamlessly to the catalog-aware deterministic demo responder.
+
+## Payment Security & Webhooks (47–53)
+47. **Why use an order-first payment flow?** Creating the order first persists authoritative prices and reserves stock before any money moves, preventing paid-but-unrecorded orders.
+48. **Why store amounts in integer paise?** Eliminates IEEE 754 floating-point rounding bugs and matches Razorpay's integer minor-unit API.
+49. **Why distinguish `PAYMENT_MODE=test` from `PAYMENT_MODE=live`?** `test` unconditionally rejects `rzp_live_*` keys even if `ALLOW_LIVE_PAYMENTS=true` and writes `paymentMethod: "razorpay_test"` so sandbox money never pollutes live revenue.
+50. **Why use `crypto.timingSafeEqual`?** Prevents timing side-channel leaks during HMAC hex signature comparison.
+51. **How are duplicate and out-of-order webhooks handled?** Processed event IDs are recorded via `$addToSet` in `processedWebhookEvents`; `payment.failed` only updates `{ paymentStatus: { $in: ["unpaid", "pending"] }, status: "pending" }` so it never downgrades paid/cancelled orders.
+52. **What happens if a payment capture arrives after cancellation or expiry?** The cancelled order is never reopened (stock may be resold); `paymentStatus` is set to `"refund_pending"` for manual reconciliation.
+53. **How is payment replay blocked across two orders?** `Order.razorpayPaymentId` carries a unique sparse MongoDB index, and `verifyPayment` enforces user ownership and exact `razorpayOrderId` binding.
+
+## Inventory & Coupon Concurrency (54–58)
+54. **How do you prevent overselling the last unit?** Atomic `Product.findOneAndUpdate({ _id, stock: { $gte: qty } }, { $inc: { stock: -qty, soldCount: qty } })` with compensating `bulkWrite` rollback if any subsequent item fails.
+55. **How do you stop duplicate line items from bypassing stock checks?** `createOrder` aggregates duplicate `product` IDs inside a `Map` before validation and atomic decrement.
+56. **How do COD and online reservations differ?** COD orders have no `reservationExpiresAt` (exempt from sweeper, capped at `5` open per user). Online unpaid orders expire after 30 min via startup + 5-min `releaseExpiredOrders`.
+57. **How is double restocking prevented?** Conditional atomic transitions (`status: { $in: ["pending", "paid"] }` or `reservationExpiresAt: { $lte: now }`) ensure only one winning caller invokes `restockOrderItems`.
+58. **How is coupon over-redemption prevented under concurrency?** `reserveCouponForOrder` checks `usedCount < totalUsageLimit` atomically alongside per-user redemption records, releasing once on order failure, cancellation, or expiry.
+
+## Analytics, PDF, Email & Password Reset (59–66)
+59. **Why separate financial buckets in Admin Analytics?** Counting simulated COD, mock, or `razorpay_test` totals as real revenue would be dishonest; `analyticsService.js` aggregates each into distinct integer-paise fields.
+60. **How does CSV export block formula injection?** `escapeCsvCell` prefixes cells starting with `=`, `+`, `-`, `@`, tab, or CR with `'`.
+61. **Why generate PDFs in memory with `pdfkit`?** Render Free uses ephemeral storage; buffering PDFs in memory avoids leaked temp files and broken downloads across restarts.
+62. **Why render `INR` instead of `₹` inside `pdfkit`?** Built-in Helvetica lacks the Unicode Rupee glyph; `INR 1,299.00` renders cleanly everywhere.
+63. **How do demonstration PDFs avoid legal misrepresentation?** COD/mock PDFs carry title `Demonstration Order Summary` and state clearly that no payment was collected, no goods ship, and it is not a tax invoice.
+64. **How does the email outbox avoid double-sending?** `deliverNotification` atomically claims rows via `findOneAndUpdate` setting `status: "processing"` and `$inc: { attempts: 1 }`; `processPendingNotifications` recovers stale `processing` rows > 5 min old.
+65. **How are password reset tokens protected?** `crypto.randomBytes(32)` token → SHA-256 hash stored with MongoDB TTL index → atomic single-use claim (`usedAt: null`) → generic anti-enumeration response → `[redacted reset link]` inside admin previews.
+66. **Why build reset links from `CLIENT_URL` instead of `req.headers.host`?** Prevents Host-header poisoning attacks that redirect victims' reset tokens to attacker domains.
+
+## Image Uploads & PWA (67–71)
+67. **Why check magic bytes instead of `Content-Type` or file extension?** Client headers/extensions are trivially spoofed (e.g., SVG containing XSS disguised as `.png`).
+68. **How do you guard against decompression bombs?** Pure-JS dimension parsers for PNG IHDR, JPEG SOF, and WebP VP8/VP8L/VP8X reject images above `6000×6000` or `25M` pixels.
+69. **How do you prevent path traversal and arbitrary cloud deletions?** Local deletion validates `path.basename` + UUID regex + `UPLOAD_DIR + path.sep` prefix; Cloudinary deletion restricts `public_id` to `/^shopwise-products\/prod_[a-f0-9-]+$/i`.
+70. **What must a service worker NEVER cache in an e-commerce app?** Non-GET mutations, `/api/`, `/admin`, `/orders`, `/checkout`, `/reset-password`, `/uploads/`, `token=`/`code=` URLs, cross-origin traffic, PDFs, CSVs, and JSON responses.
+71. **What real CSP bug did E2E catch in `offline.html`?** `<button onclick="window.location.reload()">` triggered Helmet's `script-src-attr 'none'`; replacing it with `<a href="/">Try again</a>` achieved zero console errors.
+
+## Testing, CI/CD, Deployment & Lessons Learned (72–80)
+72. **Why add `playwright-core` and `lighthouse` to root `devDependencies` instead of `client/` or `server/`?** Eliminates scratch-dir fragility while keeping Render's `client/` and `server/` production installs minimal.
+73. **How did you fix E2E HTTP `429` failures without weakening production rate limits?** `e2e/run-isolated.mjs` creates a temporary `shopwise_e2e_*` DB and passes programmatic `rateLimitOverrides` (never exposed via env var).
+74. **Why did CI fail with `bad auth` / `test` DB collisions / `429` before going green?** Three real lessons: (1) Sprint 3/4 tests needed unique DB names appended to base `TEST_MONGO_URI`; (2) CI needed `playwright-core install --with-deps chromium` and `VITE_ENABLE_PAYMENTS=true` strictly for the mock E2E build; (3) `api.test.js` COD cap test needed a fresh user so the prior concurrency race winner couldn't leave an open COD order behind.
+75. **How does `render.yaml` keep production safe by default?** Ships `NODE_ENV=production`, `PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`, `ALLOW_LIVE_PAYMENTS=false`, `EMAIL_MODE=disabled`, `IMAGE_STORAGE_MODE=disabled`.
+76. **Why did Render return `502` on wakeup during deployment?** Rotating the Atlas `shopwise_app` password without matching Render's `MONGO_URI` caused `bad auth`, making `/api/health` return `503`. Updating both cleanly restored `HTTP 200 OK`.
+77. **What are the main limitations of Render Free + Atlas M0?** Cold starts (~30–60s after 15m idle), ephemeral disk, 512 MB RAM, 512 MB Atlas storage, and no automated Atlas snapshots.
+78. **How would you evolve this architecture for high traffic?** Add Redis for distributed rate limiting/sessions, move notifications to a dedicated worker queue (SQS/BullMQ), replace `hybrid-local` with vector embeddings when justified, and use MongoDB multi-document transactions on a replica set.
+79. **How do you test without risking production data?** Local dev uses `127.0.0.1:27017/shopwise`; automated/E2E/Lighthouse scripts create and drop unique temp databases; live QA stays strictly read-only.
+80. **What was the single most valuable engineering practice on this project?** Testing against real CI (`ubuntu-latest`) and live production HTTPS caught subtle real-world bugs (`offline.html` CSP, shared CI DB names, skeleton selectors, flaky concurrency test order, and `api.js` header spread) that happy-path coding would miss.
