@@ -1,6 +1,6 @@
-# Shopwise+ v2.0 Release Notes (Candidate — Pending Approval)
+# Shopwise+ v2.0.0 Release Notes
 
-> **Note:** Not yet merged to `main` or deployed to production. Stable live release remains `v1.0.0` at https://shopwise-q9d2.onrender.com.
+> **Live Production Release:** https://shopwise-q9d2.onrender.com · Verified `HTTP 200 OK`, `database: "connected"`, `16/16` live QA checks, live Lighthouse `92–99` Performance / **`100`** Accessibility, Best Practices & SEO.
 
 ## Highlights
 

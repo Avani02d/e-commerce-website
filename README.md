@@ -4,29 +4,35 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20M0-47A248?logo=mongodb&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-Installable-b85c39)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![Release](https://img.shields.io/badge/Release-v2.0.0-20211f)](https://github.com/Avani02d/e-commerce-website/releases/tag/v2.0.0)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-shopwise--q9d2.onrender.com-b85c39)](https://shopwise-q9d2.onrender.com)
 
-A security-hardened, full-stack e-commerce web application built with **React 19, Vite, Express 5, and MongoDB Atlas**, featuring server-authoritative order-first payments, strict COD vs. online order lifecycles, atomic expiring inventory reservations, a role-protected admin console, and a catalog-aware OpenAI shopping assistant.
+A security-hardened, installable **PWA** and AI-assisted full-stack e-commerce platform built with **React 19, Vite 8, Express 5, and MongoDB Atlas**, featuring hybrid natural-language search, content-based recommendations, product comparison, reviews & ratings, integer-paise coupons, admin analytics, PDF order summaries, email outbox & password reset, server-authoritative order-first payments, and a catalog-aware AI shopping assistant.
 
 > **Live Demo:** https://shopwise-q9d2.onrender.com  
 > **GitHub:** https://github.com/Avani02d/e-commerce-website  
-> **Release:** `v1.0.0`  
-> **Demo Notice:** Online payments are disabled on the public deployment (`PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`). Simulated Cash-on-Delivery orders do not charge real money or ship physical products. *(Render Free instances sleep after idle; the first cold request may take ~30–50 seconds.)*
+> **Release:** **`v2.0.0`**  
+> **Demo Notice:** Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud uploads (`IMAGE_STORAGE_MODE=disabled`), and Google OAuth are safely disabled on the public deployment until optional credentials are added. Simulated COD orders do not charge real money or ship physical goods. *(Render Free instances sleep after idle; the first cold request may take ~30–60s.)*
 
-## Production Screenshots
+## Live `v2.0.0` Production Screenshots
 
 | Light Storefront | Dark Storefront |
 |---|---|
-| ![Shopwise+ Live Light Home](docs/screenshots/production/01-home-light.png) | ![Shopwise+ Live Dark Home](docs/screenshots/production/02-home-dark.png) |
+| ![Shopwise+ v2.0 Live Light Home](docs/screenshots/v2/production/01-home-light.png) | ![Shopwise+ v2.0 Live Dark Home](docs/screenshots/v2/production/02-home-dark.png) |
 
-| Product Catalog | Product Details |
+| Natural-Language Search (`hybrid-local`) | Product Comparison |
 |---|---|
-| ![Live Product Catalog](docs/screenshots/production/03-products.png) | ![Live Product Details](docs/screenshots/production/04-product-details.png) |
+| ![Live Natural-Language Search](docs/screenshots/v2/production/04-semantic-search.png) | ![Live Product Comparison](docs/screenshots/v2/production/05-compare.png) |
 
-| Cart & AI Assistant | Mobile Layout (375×812) |
+| Product Details & Reviews | AI Assistant |
 |---|---|
-| ![Live Cart & AI Assistant](docs/screenshots/production/07-ai-assistant.png) | ![Live Mobile Storefront](docs/screenshots/production/08-mobile-home.png) |
+| ![Live Product Details & Reviews](docs/screenshots/v2/production/06-product-details-reviews.png) | ![Live AI Assistant](docs/screenshots/v2/production/09-ai-assistant.png) |
+
+| Mobile Layout (`375×812`) | Wishlist |
+|---|---|
+| ![Live Mobile Storefront](docs/screenshots/v2/production/11-mobile-home.png) | ![Live Wishlist](docs/screenshots/v2/production/07-wishlist.png) |
 
 ## Architecture
 
@@ -49,12 +55,18 @@ flowchart LR
 - **Admin Console:** Order metrics, search/filtering, order detail inspection, status transitions, and full catalog CRUD
 - **AI Shopping Assistant:** Catalog-aware recommendations grounded only in public product data, with timeouts, rate limits, and automatic demo fallback when `OPENAI_API_KEY` is unset
 
-## Verified Quality & Performance
+## Verified Quality & Performance (`v2.0.0`)
 
-- **Live Production Lighthouse (`https://shopwise-q9d2.onrender.com`, warm instance):** Performance **97**, Accessibility **100**, Best Practices **100**, SEO **100** (`0` binary failures)
-- **Live Production QA (Playwright):** **13 / 13 passed**, **0 console errors**, **0 page errors**, **0 failed requests**, **0px** horizontal overflow across `375×812`, `768×1024`, `1366×768`, and `1920×1080`
-- **Automated Regression Tests:** **31 / 31 passed** (`23` backend/security/payment/COD/concurrency tests, `3` DB outage HTTP `503` tests, `5` client checks) + local **18 / 18** Playwright E2E suite (`e2e/shopwise.e2e.mjs`)
-- **Security & Audits:** **0** production dependency vulnerabilities (root, client, server); **0** leaked secrets; **HSTS**, tight **CSP**, `nosniff`, `SAMEORIGIN`
+| Live Page (`https://shopwise-q9d2.onrender.com`, warm) | Preset | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS |
+|---|---|---:|---:|---:|---:|---|---|---|---|
+| Home (`/`) | Mobile | **94** | **100** | **100** | **100** | 2.4 s | 2.4 s | 0 ms | 0.005 |
+| Home (`/`) | Desktop | **99** | **100** | **100** | **100** | 0.8 s | 0.8 s | 0 ms | 0.001 |
+| Products (`/products`) | Mobile | **98** | **100** | **100** | **100** | 1.9 s | 1.9 s | 10 ms | 0.001 |
+| Product Detail (`/products/:id`) | Mobile | **92** | **100** | **100** | **100** | 1.9 s | 2.8 s | 0 ms | 0.098 |
+
+- **Live Production QA (Playwright):** **16 / 16 passed**, **0 console errors**, **0 page errors**, **0 failed requests**, **0px** horizontal overflow across `375×812`, `768×1024`, `1366×768`, and `1920×1080`
+- **Automated & CI Suites (GitHub Actions green on `70ce82d`):** **56 / 56** automated tests (`8` outage/client + `48` MongoDB integration/security tests) + **65 / 65** isolated Playwright E2E checks across 5 suites (**121 / 121 total**)
+- **Security & Audits:** **0** vulnerabilities (`root`, `client`, `server`), **0** leaked secrets, **HSTS**, strict **CSP** (`script-src-attr 'none'`), `nosniff`, `SAMEORIGIN`, private-API-excluded PWA service worker
 
 ## Tech Stack
 

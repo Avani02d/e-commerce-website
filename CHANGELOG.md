@@ -1,6 +1,6 @@
 # Changelog
 
-## [v2.0.0-rc] — Unreleased (`feature/shopwise-v2`)
+## [v2.0.0] — Released & Live (2026-12-25)
 - **Added:** Hybrid natural-language product search (`hybrid-local`), personalized recommendations, recently viewed history, 2–4 product comparison, multi-turn AI shopping assistant.
 - **Added:** Product reviews & ratings with moderation and `Demo order` vs. `Verified purchase` badges.
 - **Added:** Server-authoritative integer-paise coupon & discount system with concurrency-safe redemption.

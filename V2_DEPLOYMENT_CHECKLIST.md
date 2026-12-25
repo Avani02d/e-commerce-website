@@ -31,5 +31,6 @@
 - [x] `npm audit --omit=dev` = **0 vulnerabilities** (root, client, server)
 - [x] Secret scan clean (**0 leaked secrets**)
 - [x] `render.yaml` updated with safe defaults
-- [ ] Push `feature/shopwise-v2` & confirm GitHub Actions CI passes
-- [ ] User approval before merging PR to `main` & deploying v2.0
+- [x] Push `feature/shopwise-v2` & confirm GitHub Actions CI passes (`70ce82d` — both `push` and `pull_request` green)
+- [x] Merge PR #1 to `main` (`daaaaae`) & deploy `v2.0.0` live on Render Free
+- [x] Verify Atlas `shopwise-prod` enriched catalog (6 products), live QA (`16/16`), live Lighthouse (`92–99 / 100 / 100 / 100`), & live screenshots

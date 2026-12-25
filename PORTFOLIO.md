@@ -94,9 +94,9 @@ GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://
 
 ---
 
-## Version 2.0 Candidate Update (Branch `feature/shopwise-v2` — Not Yet Deployed)
+## Version 2.0.0 — Live Production Release (https://shopwise-q9d2.onrender.com)
 
-> Live production remains **`v1.0.0`** at https://shopwise-q9d2.onrender.com. Version 2.0 features below are implemented and verified locally (56/56 automated tests, 65/65 isolated Playwright E2E checks, 0 dependency vulnerabilities) pending final merge approval.
+> **Official Release `v2.0.0`** merged via PR #1 (`daaaaae`), GitHub Actions CI green (`push` + `pull_request`), **121/121** automated & E2E checks, **16/16** live production QA checks, **0** vulnerabilities, and live warm Lighthouse scores: Home Mobile **`94/100/100/100`**, Home Desktop **`99/100/100/100`**, Products Mobile **`98/100/100/100`**, Product Detail Mobile **`92/100/100/100`**.
 
 ### 5-Minute Technical Walkthrough
 
