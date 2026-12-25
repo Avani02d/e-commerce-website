@@ -130,7 +130,7 @@ try {
 
   // 4. Product details
   await page.locator(".product-tile h3", { hasText: "Cloud Knit Sneakers" }).click();
-  await page.locator(".detail-copy").waitFor({ timeout: 8000 });
+  await page.locator(".detail-copy h1").waitFor({ timeout: 8000 });
   const detailText = await page.locator(".detail-copy").innerText();
   await shot(page, "04-product-details.png");
   record("4. Product details page", detailText.includes("Cloud Knit Sneakers") && detailText.includes("available"), "stock displayed");

@@ -122,7 +122,7 @@ try {
   await page.getByLabel("Send message").click();
   await page.locator(".chat-message.assistant", { hasText: /Everyday Canvas Tote/i }).waitFor({ timeout: 8000 });
   await page.locator(".chat-product-link").first().click();
-  await page.locator(".detail-copy").waitFor({ timeout: 8000 });
+  await page.locator(".detail-copy h1").waitFor({ timeout: 8000 });
   record("8. Multi-turn chatbot & product link navigation", page.url().includes("/products/"));
 
   // 8. Dark mode & mobile overflow check
