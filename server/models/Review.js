@@ -18,4 +18,4 @@ reviewSchema.index({ user: 1, product: 1 }, { unique: true });
 reviewSchema.index({ product: 1, status: 1, createdAt: -1 });
 reviewSchema.index({ product: 1, status: 1, rating: -1 });
 
-export default mongoose.model("Review", reviewSchema);
+export default mongoose.models.Review || mongoose.model("Review", reviewSchema);

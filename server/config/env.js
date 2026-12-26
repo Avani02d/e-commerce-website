@@ -119,6 +119,10 @@ export function validateEnv() {
     }
   }
 
+  if (process.env.VERCEL === "1" && !process.env.CRON_SECRET) {
+    warnings.push("CRON_SECRET is not set; /api/internal/maintenance/sweep will return HTTP 503.");
+  }
+
   if (errors.length) {
     throw new Error(`Environment validation failed:\n- ${errors.join("\n- ")}`);
   }

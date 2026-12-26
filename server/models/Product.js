@@ -35,4 +35,4 @@ productSchema.index({ price: 1, stock: -1 });
 productSchema.index({ soldCount: -1, viewCount: -1 });
 productSchema.index({ name: "text", description: "text", category: "text", tags: "text" });
 
-export default mongoose.model("Product", productSchema);
+export default mongoose.models.Product || mongoose.model("Product", productSchema);

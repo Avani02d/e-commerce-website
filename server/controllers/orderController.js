@@ -9,10 +9,12 @@ import {
   reserveCouponForOrder
 } from "../services/couponService.js";
 import { enqueueNotification } from "../services/notificationService.js";
-import { getReservationWindowMs } from "../services/reservationService.js";
+import { getReservationWindowMs, reconcileExpiredOrdersIfDue } from "../services/reservationService.js";
 
-function notifyOrderUser(userId, payload) {
-  User.findById(userId)
+const IS_SERVERLESS = () => process.env.VERCEL === "1" || process.env.SERVERLESS === "true";
+
+async function notifyOrderUser(userId, payload) {
+  const work = User.findById(userId)
     .select("email")
     .lean()
     .then((u) => {
@@ -20,6 +22,10 @@ function notifyOrderUser(userId, payload) {
       return enqueueNotification({ ...payload, recipient: u.email });
     })
     .catch((error) => console.error(`[notification] ${payload.type} failed:`, error.message));
+
+  if (IS_SERVERLESS()) {
+    await work;
+  }
 }
 
 function orderShortRef(orderId) {
@@ -59,6 +65,7 @@ function pickShippingAddress(raw) {
 }
 
 export async function createOrder(req, res) {
+  await reconcileExpiredOrdersIfDue();
   const { items, shippingAddress, paymentMethod: rawPaymentMethod, couponCode } = req.body || {};
   const requestedMethod = rawPaymentMethod === undefined ? "cod" : String(rawPaymentMethod).trim().toLowerCase();
   if (!["cod", "online"].includes(requestedMethod)) {
@@ -222,7 +229,7 @@ export async function createOrder(req, res) {
       shippingAddress: safeAddress,
       ...(isOnlineOrder ? { reservationExpiresAt: new Date(Date.now() + getReservationWindowMs()) } : {})
     });
-    notifyOrderUser(req.user.id, {
+    await notifyOrderUser(req.user.id, {
       type: "order_confirmation",
       idempotencyKey: `order_confirmation:${order._id}`,
       templateData: {
@@ -247,6 +254,7 @@ export async function createOrder(req, res) {
 }
 
 export async function listOrders(req, res) {
+  await reconcileExpiredOrdersIfDue();
   const orders = await Order.find({ user: req.user.id }).sort({ createdAt: -1 });
   res.json(orders);
 }
@@ -255,6 +263,7 @@ export async function getOrder(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ message: "Invalid order identifier" });
   }
+  await reconcileExpiredOrdersIfDue();
   const order = await Order.findOne({ _id: req.params.id, user: req.user.id });
   if (!order) return res.status(404).json({ message: "Order not found" });
   res.json(order);
@@ -283,7 +292,7 @@ export async function cancelOrder(req, res) {
   if (!order) return res.status(409).json({ message: "Order cannot be cancelled" });
   await restockOrderItems(order);
   await releaseCouponForOrder(order._id);
-  notifyOrderUser(order.user, {
+  await notifyOrderUser(order.user, {
     type: "order_cancelled",
     idempotencyKey: `order_cancelled:${order._id}`,
     templateData: {
@@ -346,7 +355,7 @@ export async function updateOrderStatus(req, res) {
     await releaseCouponForOrder(order._id);
     await order.populate("user", "name email");
     if (order.user?.email) {
-      enqueueNotification({
+      const work = enqueueNotification({
         type: "order_cancelled",
         recipient: order.user.email,
         idempotencyKey: `order_cancelled:${order._id}`,
@@ -355,6 +364,7 @@ export async function updateOrderStatus(req, res) {
           paymentStatus: order.paymentStatus
         }
       }).catch((error) => console.error("[notification] order_cancelled failed:", error.message));
+      if (IS_SERVERLESS()) await work;
     }
     return res.json(order);
   }
@@ -373,7 +383,7 @@ export async function updateOrderStatus(req, res) {
   }
   await order.populate("user", "name email");
   if (statusChanged && order.user?.email) {
-    enqueueNotification({
+    const work = enqueueNotification({
       type: "order_status",
       recipient: order.user.email,
       idempotencyKey: `order_status:${order._id}:${order.status}`,
@@ -383,6 +393,7 @@ export async function updateOrderStatus(req, res) {
         isDemo: order.paymentMethod !== "razorpay"
       }
     }).catch((error) => console.error("[notification] order_status failed:", error.message));
+    if (IS_SERVERLESS()) await work;
   }
   res.json(order);
 }

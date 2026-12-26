@@ -13,4 +13,4 @@ const couponRedemptionSchema = new mongoose.Schema(
 
 couponRedemptionSchema.index({ coupon: 1, user: 1, status: 1 });
 
-export default mongoose.model("CouponRedemption", couponRedemptionSchema);
+export default mongoose.models.CouponRedemption || mongoose.model("CouponRedemption", couponRedemptionSchema);

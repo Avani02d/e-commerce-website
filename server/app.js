@@ -12,6 +12,7 @@ import authRoutes from "./routes/authRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import invoiceRoutes from "./routes/invoiceRoutes.js";
+import maintenanceRoutes from "./routes/maintenanceRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -23,13 +24,15 @@ import uploadRoutes from "./routes/uploadRoutes.js";
 import { getImageStorageMode, LOCAL_UPLOAD_DIR } from "./services/imageStorageService.js";
 import { databaseRequired } from "./middleware/databaseMiddleware.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
+import { MongoRateLimitStore } from "./middleware/mongoRateLimitStore.js";
 import { sanitizeRequest } from "./middleware/sanitizeMiddleware.js";
 
-export function createApp({ rateLimitOverrides = {}, serveClientDist = false } = {}) {
+export function createApp({ rateLimitOverrides = {}, serveClientDist = false, rateLimitPrefix = "shopwise" } = {}) {
   const app = express();
   const allowedOrigins = getAllowedOrigins();
+  const isVercel = process.env.VERCEL === "1";
 
-  // Render and other reverse proxies forward the original client address.
+  // Vercel, Render, and other single-hop reverse proxies forward the client IP.
   // Trusting the first proxy keeps rate limiting accurate without trusting
   // arbitrary client-supplied forwarding chains.
   app.set("trust proxy", 1);
@@ -75,74 +78,30 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false } =
     })
   );
 
-  const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.api ?? 300,
-    standardHeaders: "draft-8",
-    legacyHeaders: false
-  });
-  const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.auth ?? 20,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many authentication attempts. Please try again later." }
-  });
-  const paymentLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.payments ?? 40,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many payment requests. Please try again later." }
-  });
-  const webhookLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.webhook ?? 120,
-    standardHeaders: "draft-8",
-    legacyHeaders: false
-  });
-  const aiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.ai ?? 30,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many assistant requests. Please wait a moment and try again." }
-  });
-  const orderLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.orders ?? 20,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many order attempts. Please try again later." }
-  });
-  const reviewLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.reviews ?? 20,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many review requests. Please try again later." }
-  });
-  const couponLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.coupons ?? 40,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many coupon attempts. Please try again later." }
-  });
-  const uploadLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.uploads ?? 30,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many upload attempts. Please try again later." }
-  });
-  const passwordResetLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: rateLimitOverrides.passwordReset ?? 10,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { message: "Too many password reset requests. Please try again later." }
-  });
+  const windowMs = 15 * 60 * 1000;
+  const makeLimiter = (scope, defaultLimit, message) =>
+    rateLimit({
+      windowMs,
+      limit: rateLimitOverrides[scope] ?? defaultLimit,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      store: new MongoRateLimitStore({ prefix: `${rateLimitPrefix}:${scope}`, windowMs }),
+      ...(message ? { message: { message } } : {})
+    });
+
+  const apiLimiter = makeLimiter("api", 300);
+  const authLimiter = makeLimiter("auth", 20, "Too many authentication attempts. Please try again later.");
+  const paymentLimiter = makeLimiter("payments", 40, "Too many payment requests. Please try again later.");
+  const webhookLimiter = makeLimiter("webhook", 120);
+  const aiLimiter = makeLimiter("ai", 30, "Too many assistant requests. Please wait a moment and try again.");
+  const orderLimiter = makeLimiter("orders", 20, "Too many order attempts. Please try again later.");
+  const reviewLimiter = makeLimiter("reviews", 20, "Too many review requests. Please try again later.");
+  const couponLimiter = makeLimiter("coupons", 40, "Too many coupon attempts. Please try again later.");
+  const uploadLimiter = makeLimiter("uploads", 30, "Too many upload attempts. Please try again later.");
+  const passwordResetLimiter = makeLimiter("passwordReset", 10, "Too many password reset requests. Please try again later.");
+
+  // Protected internal cron/maintenance endpoint (authenticated via timing-safe CRON_SECRET).
+  app.use("/api/internal/maintenance", maintenanceRoutes);
 
   app.use("/api", apiLimiter);
 
@@ -209,12 +168,14 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false } =
     res.status(healthy ? 200 : 503).json({
       ok: healthy,
       service: "ecommerce-api",
+      runtime: isVercel ? "vercel-serverless" : "node-server",
       uptime: Math.round(process.uptime()),
       database: databaseConnected ? "connected" : databaseConfigured ? "unavailable" : "not-configured"
     });
   });
 
-  if (process.env.NODE_ENV === "production" || serveClientDist) {
+  // On Vercel, static assets (client/dist) are served by the Edge CDN via vercel.json.
+  if (!isVercel && (process.env.NODE_ENV === "production" || serveClientDist)) {
     const rootDir = path.dirname(fileURLToPath(import.meta.url));
     const distDir = path.resolve(rootDir, "../client/dist");
     app.use(express.static(distDir));
