@@ -102,10 +102,7 @@ export default function ReviewSection({ productId, onSummaryChange }) {
   return (
     <section className="reviews-section" aria-labelledby="reviews-heading">
       <div className="section-head">
-        <div>
-          <p className="eyebrow">Customer feedback</p>
-          <h2 id="reviews-heading">Reviews & ratings.</h2>
-        </div>
+        <h2 id="reviews-heading">Reviews & ratings</h2>
         {summary.count > 0 && (
           <div className="rating-overview-inline">
             <strong>{summary.average.toFixed(1)}</strong>
@@ -217,27 +214,29 @@ export default function ReviewSection({ productId, onSummaryChange }) {
             </p>
           )}
 
-          <div className="catalog-tools">
-            <select
-              value={sort}
-              onChange={(e) => { setSort(e.target.value); setPage(1); }}
-              aria-label="Sort reviews"
-            >
-              <option value="newest">Most recent</option>
-              <option value="highest">Highest rated</option>
-              <option value="lowest">Lowest rated</option>
-            </select>
-            <select
-              value={ratingFilter}
-              onChange={(e) => { setRatingFilter(e.target.value); setPage(1); }}
-              aria-label="Filter reviews by rating"
-            >
-              <option value="all">All ratings</option>
-              {[5, 4, 3, 2, 1].map((s) => (
-                <option key={s} value={String(s)}>{s} stars</option>
-              ))}
-            </select>
-          </div>
+          {summary.count > 0 && (
+            <div className="catalog-tools">
+              <select
+                value={sort}
+                onChange={(e) => { setSort(e.target.value); setPage(1); }}
+                aria-label="Sort reviews"
+              >
+                <option value="newest">Most recent</option>
+                <option value="highest">Highest rated</option>
+                <option value="lowest">Lowest rated</option>
+              </select>
+              <select
+                value={ratingFilter}
+                onChange={(e) => { setRatingFilter(e.target.value); setPage(1); }}
+                aria-label="Filter reviews by rating"
+              >
+                <option value="all">All ratings</option>
+                {[5, 4, 3, 2, 1].map((s) => (
+                  <option key={s} value={String(s)}>{s} stars</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {loading ? (
             <p className="lede">Loading reviews…</p>
@@ -277,9 +276,9 @@ export default function ReviewSection({ productId, onSummaryChange }) {
                 </div>
               )}
             </div>
-          ) : (
+          ) : summary.count > 0 ? (
             <p className="lede">No reviews match this filter.</p>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

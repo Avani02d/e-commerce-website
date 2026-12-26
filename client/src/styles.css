@@ -56,7 +56,7 @@
   --surface-subtle: #1f1f1f;
   --surface-elevated: #242424;
   --ink: #f4f1eb;
-  --muted: #a3a09b;
+  --muted: #b3afa9;
   --accent: #d98a63;
   --accent-hover: #e6a07d;
   --accent-soft: #261d18;
@@ -1941,9 +1941,9 @@ main {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(24px, 4vw, 56px);
   align-items: center;
-  padding: clamp(28px, 4vw, 56px) 0 clamp(44px, 6vw, 72px);
+  padding: clamp(18px, 2.6vw, 34px) 0 clamp(28px, 3.4vw, 44px);
 }
 
 .hero-content h1 {
@@ -2001,7 +2001,8 @@ main {
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   overflow: hidden;
-  aspect-ratio: 4 / 3.4;
+  aspect-ratio: 4 / 3.2;
+  max-height: 440px;
 }
 
 /* Progressive WebGL Scene & Static Fallback */

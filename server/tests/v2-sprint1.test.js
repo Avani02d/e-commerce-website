@@ -4,6 +4,7 @@ import { after, before, describe, it } from "node:test";
 import mongoose from "mongoose";
 import { createApp } from "../app.js";
 import Product from "../models/Product.js";
+import { computeProductSimilarity, SIMILAR_THRESHOLD } from "../services/recommendationService.js";
 
 const TEST_SECRET = crypto.randomBytes(32).toString("hex");
 const BASE_MONGO_URI = process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017";
@@ -181,10 +182,38 @@ describe("Sprint 1 — Personalized Recommendation Engine", () => {
     const recsB = await api("/api/recommendations", { headers: { Authorization: `Bearer ${tokenB}` } });
     assert.equal(recsB.data.recentlyViewed.length, 0);
 
-    // Similar endpoint works
+    // Similar endpoint returns only relevant items (Accessories -> Laptop Sleeve)
     const sim = await api(`/api/products/${tote._id}/similar`);
     assert.equal(sim.status, 200);
     assert.equal(sim.data[0].name, "Compact Laptop Sleeve");
+    assert.ok(sim.data.every((item) => item.similarity >= SIMILAR_THRESHOLD));
+
+    // Unrelated products sharing identical price must NOT match on price alone
+    const headphones = seeded.find((p) => p.name === "Studio Wireless Headphones");
+    const unrelatedPair = {
+      id: "unrelated-1",
+      name: "Running Shoes",
+      category: "Footwear",
+      price: headphones.price,
+      description: "Athletic mesh runners for outdoor trails",
+      tags: ["running", "trail", "athletic"]
+    };
+    assert.equal(computeProductSimilarity(headphones, unrelatedPair), 0);
+
+    // Same-category electronics item exceeds relevance threshold cleanly
+    const earbuds = {
+      id: "earbuds-1",
+      name: "Studio Wireless Earbuds",
+      category: "Electronics",
+      price: 1799,
+      description: "Compact wireless earbuds for studying and calls",
+      tags: ["wireless", "earbuds", "study", "calls"]
+    };
+    assert.ok(computeProductSimilarity(headphones, earbuds) >= SIMILAR_THRESHOLD);
+
+    // Popular reasons use natural customer-facing labels (no "Viewed N time(s)")
+    const popRes = await api("/api/recommendations");
+    assert.ok(popRes.data.popular.every((p) => !/time\(s\)/i.test(p.reason || "")));
 
     // Clear history removes only User A's records
     const clr = await api("/api/recommendations/recent", {

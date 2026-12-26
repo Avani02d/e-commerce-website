@@ -263,7 +263,7 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
         score += 4;
       }
 
-      if (exactHits > 0) reasons.push("Keyword match");
+      if (exactHits > 0) reasons.push("Matches your search");
       if (synonymHits > 0) reasons.push("Semantic intent match");
       if (fuzzyHits > 0) reasons.push("Typo-tolerant match");
 
