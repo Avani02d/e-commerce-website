@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { reviewsApi } from "../services/api";
 
@@ -50,9 +51,11 @@ export default function AdminReviewsPage() {
   }
 
   return (
-    <main className="page">
-      <p className="eyebrow">Admin moderation</p>
-      <h1>Reviews.</h1>
+    <div className="admin-shell">
+      <AdminSidebar />
+      <main className="page">
+        <p className="eyebrow">Admin moderation</p>
+        <h1>Reviews.</h1>
       <div className="admin-links">
         <Link className="text-button" to="/admin/analytics">Analytics →</Link>
         <Link className="text-button" to="/admin/catalog">Products →</Link>
@@ -84,6 +87,7 @@ export default function AdminReviewsPage() {
           </div>
         ))}
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

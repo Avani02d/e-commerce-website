@@ -116,9 +116,9 @@ try {
 
   await page.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
   await page.getByLabel("Email").fill(CUST_EMAIL);
-  await page.getByLabel("Password").fill(CUST_PASS);
+  await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Sign in/i }).click();
-  await page.getByRole("link", { name: /View orders/i }).waitFor({ timeout: 8000 });
+  await page.getByRole("link", { name: /^Orders\s/i }).first().waitFor({ timeout: 8000 });
 
   await page.goto(`${BASE_URL}/admin/analytics`, { waitUntil: "networkidle" });
   const blockedAnalytics = await page.getByText("Admin access required.").isVisible();
@@ -150,10 +150,10 @@ try {
 
   await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
-  await adminPage.getByLabel("Password").fill(ADMIN_PASS);
+  await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
-  await adminPage.getByRole("link", { name: "Analytics →" }).waitFor({ timeout: 8000 });
-  await adminPage.getByRole("link", { name: "Analytics →" }).click();
+  await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
   await adminPage.getByText("Captured online revenue").waitFor({ timeout: 8000 });
   await adminPage.getByRole("button", { name: "7 days" }).click();
   await adminPage.waitForTimeout(300);
@@ -175,7 +175,7 @@ try {
   record("5. Admin analytics CSV export works", csvText.includes("RevenueType"), csvDl.suggestedFilename());
 
   // Admin Notifications page & preview modal
-  await adminPage.getByRole("link", { name: /Notifications →/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Notifications" }).click();
   await adminPage.getByRole("heading", { name: "Notifications." }).waitFor({ timeout: 8000 });
   await adminPage.locator(".notification-row").first().waitFor({ timeout: 8000 });
   await adminPage.locator(".notification-row").first().getByRole("button", { name: "Preview" }).click();
@@ -184,7 +184,7 @@ try {
   record("6. Admin notifications outbox & preview work", await adminPage.locator(".notification-preview-text").isVisible());
 
   // Admin Catalog image upload
-  await adminPage.getByRole("link", { name: /Products →/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Catalog" }).click();
   await adminPage.locator(".cart-row").first().getByRole("button", { name: "Edit" }).click();
   await adminPage.getByLabel("Upload product image").setInputFiles(tmpPng);
   await adminPage.getByText("Image uploaded successfully.").waitFor({ timeout: 8000 });

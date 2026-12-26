@@ -93,7 +93,7 @@ try {
   const heroTitle = await page.locator(".hero h1").innerText();
   const cardCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
   await shot(page, "01-home-light.png");
-  record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Find things"), `${cardCount} product tiles`);
+  record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Discover Smarter"), `${cardCount} product tiles`);
 
   // 2. Dark & light theme toggle
   await page.getByLabel("Toggle theme").click();
@@ -138,7 +138,7 @@ try {
   // 5. Wishlist persistence
   await page.getByRole("button", { name: /Save to wishlist/ }).click();
   await page.getByRole("button", { name: /Saved/ }).waitFor({ timeout: 5000 });
-  await page.getByRole("link", { name: "Wishlist" }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /Wishlist/ }).click();
   await page.getByRole("heading", { name: "Wishlist." }).waitFor({ timeout: 5000 });
   const wishCount = await page.locator(".product-tile").count();
   record("5. Wishlist persistence", wishCount === 1, `${wishCount} saved item`);
@@ -148,7 +148,7 @@ try {
   await page.getByRole("button", { name: /Create an account/i }).click();
   await page.getByLabel("Name").fill("QA Customer");
   await page.getByLabel("Email").fill(CUST_EMAIL);
-  await page.getByLabel("Password").fill(CUST_PASS);
+  await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Create account/i }).click();
   await page.getByRole("heading", { name: /Hello, QA Customer/i }).waitFor({ timeout: 8000 });
   await page.reload({ waitUntil: "networkidle" });
@@ -161,7 +161,7 @@ try {
   await page.waitForURL(`${BASE_URL}/`);
   await page.getByLabel("Account").click();
   await page.getByLabel("Email").fill(CUST_EMAIL);
-  await page.getByLabel("Password").fill(CUST_PASS);
+  await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Sign in/i }).click();
   await page.getByRole("heading", { name: /Hello, QA Customer/i }).waitFor({ timeout: 8000 });
   record("6. Register, refresh persistence, sign out, sign in", persistedHeading, CUST_EMAIL);
@@ -171,7 +171,7 @@ try {
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Cloud Knit Sneakers" }).getByRole("button", { name: "Add" }).click();
   await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Minimal Desk Lamp" }).getByRole("button", { name: "Add" }).click();
-  await page.getByRole("link", { name: /Cart/ }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /Cart/ }).click();
   await page.getByRole("heading", { name: "Your cart." }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Increase quantity for Cloud Knit Sneakers" }).click();
   const afterInc = await page.locator(".cart-total strong").innerText();
@@ -188,7 +188,7 @@ try {
   await page.getByLabel("State").fill("KA");
   await page.getByLabel("Postal code").fill("560001");
   await page.getByRole("button", { name: /Pay & place order/i }).click();
-  await page.getByText(/Payment verified and order placed successfully/i).waitFor({ timeout: 8000 });
+  await page.getByRole("main").getByText(/Payment verified and order placed successfully/i).waitFor({ timeout: 8000 });
   const orderRefText = await page.locator(".order-reference").innerText();
   await page.getByRole("link", { name: /View order/i }).click();
   await page.getByText(/Payment: paid \(mock\)/i).waitFor({ timeout: 8000 });
@@ -304,10 +304,11 @@ try {
 
   await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
-  await adminPage.getByLabel("Password").fill(ADMIN_PASS);
+  await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
-  await adminPage.getByRole("link", { name: /Admin (orders|dashboard)/i }).waitFor({ timeout: 8000 });
-  await adminPage.getByRole("link", { name: /Admin (orders|dashboard)/i }).click();
+  await adminPage.getByRole("link", { name: /Admin (orders|dashboard|suite)/i }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: /Admin (orders|dashboard|suite)/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Orders" }).click();
   await adminPage.locator(".admin-summary").waitFor({ timeout: 8000 });
 
   const summaryText = await adminPage.locator(".admin-summary").innerText();
@@ -329,7 +330,7 @@ try {
   await adminPage.getByLabel("Description").fill("Temporary QA product");
   await adminPage.getByRole("button", { name: /Create product/i }).click();
   await adminPage.getByText("Product created successfully.").waitFor({ timeout: 8000 });
-  await adminPage.getByRole("link", { name: /Manage existing products/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Catalog" }).click();
   await adminPage.locator(".cart-row", { hasText: QA_PRODUCT_NAME }).waitFor({ timeout: 8000 });
   await adminPage.locator(".cart-row", { hasText: QA_PRODUCT_NAME }).getByRole("button", { name: "Edit" }).click();
   await adminPage.locator(".admin-edit-form").getByLabel("Stock").fill("9");

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { productsApi, uploadsApi } from "../services/api";
 
@@ -146,10 +147,12 @@ export default function AdminCatalogPage() {
   }
 
   return (
-    <main className="page">
-      <p className="eyebrow">Catalog management</p>
-      <h1>Products.</h1>
-      <div className="admin-links">
+    <div className="admin-shell">
+      <AdminSidebar />
+      <main className="page">
+        <p className="eyebrow">Catalog management</p>
+        <h1>Products.</h1>
+        <div className="admin-links">
         <Link className="button" to="/admin">
           Add product <span>→</span>
         </Link>
@@ -307,6 +310,7 @@ export default function AdminCatalogPage() {
           );
         })}
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

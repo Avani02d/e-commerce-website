@@ -91,10 +91,11 @@ try {
 
   await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
-  await adminPage.getByLabel("Password").fill(ADMIN_PASS);
+  await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
-  await adminPage.getByRole("link", { name: /Coupons/i }).waitFor({ timeout: 8000 });
-  await adminPage.getByRole("link", { name: /Coupons/i }).click();
+  await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Coupons" }).click();
   await adminPage.getByRole("heading", { name: "Coupons." }).waitFor({ timeout: 8000 });
   await adminPage.getByLabel("Code").fill(COUPON_CODE);
   await adminPage.getByLabel("Description").fill("QA 15% off footwear");
@@ -124,7 +125,7 @@ try {
   record("2. Google OAuth button gracefully disabled when unconfigured", googleFallbackBtn);
 
   await page.getByLabel("Email").fill(CUST_EMAIL);
-  await page.getByLabel("Password").fill(CUST_PASS);
+  await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Sign in/i }).click();
   await page.getByRole("heading", { name: /Hello, S2 Customer/i }).waitFor({ timeout: 8000 });
 
@@ -133,11 +134,11 @@ try {
   await page.getByRole("heading", { name: "Products" }).waitFor({ timeout: 8000 });
   await page.locator(".product-tile", { hasText: "Cloud Knit Sneakers" }).first().getByRole("button", { name: "Add" }).click();
   await page.getByRole("link", { name: /Checkout/ }).first().waitFor({ timeout: 1000 }).catch(() => {});
-  await page.getByRole("link", { name: /Cart/ }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /Cart/ }).click();
   await page.getByRole("link", { name: /Checkout/ }).click();
   await page.getByLabel(/Coupon code/).fill("BADCODE99");
   await page.getByRole("button", { name: "Apply" }).click();
-  await page.getByText(/Invalid coupon code/i).waitFor({ timeout: 8000 });
+  await page.getByRole("main").getByText(/Invalid coupon code/i).waitFor({ timeout: 8000 });
   await page.getByLabel(/Coupon code/).fill(COUPON_CODE);
   await page.getByRole("button", { name: "Apply" }).click();
   await page.getByText(new RegExp(`Applied ${COUPON_CODE}`)).waitFor({ timeout: 8000 });
@@ -149,7 +150,7 @@ try {
   await page.getByLabel("State").fill("KA");
   await page.getByLabel("Postal code").fill("560001");
   await page.getByRole("button", { name: /place order/i }).click();
-  await page.getByText(/placed successfully/i).waitFor({ timeout: 8000 });
+  await page.getByRole("main").getByText(/placed successfully/i).waitFor({ timeout: 8000 });
   await page.getByRole("link", { name: /View order/i }).click();
   await page.getByText(new RegExp(`Discount \\(${COUPON_CODE}\\)`)).waitFor({ timeout: 8000 });
   await shot(page, "04-order-details-discount.png");
@@ -182,7 +183,7 @@ try {
   record("7. Profile shows submitted reviews", true);
 
   // Admin review moderation: hide & verify deleted cleanly
-  await adminPage.getByRole("link", { name: /Reviews/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Reviews" }).click();
   await adminPage.getByRole("heading", { name: "Reviews." }).waitFor({ timeout: 8000 });
   await adminPage.getByLabel(/Moderation status for Updated comfort review/i).selectOption("hidden");
   await adminPage.getByText("Review marked hidden.").waitFor({ timeout: 8000 });

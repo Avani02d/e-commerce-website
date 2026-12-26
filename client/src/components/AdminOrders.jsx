@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { invoiceApi, orderApi } from "../services/api";
 
@@ -70,10 +71,12 @@ export default function AdminOrders() {
   ).length;
 
   return (
-    <main className="page">
-      <p className="eyebrow">Admin operations</p>
-      <h1>Orders.</h1>
-      <div className="admin-links">
+    <div className="admin-shell">
+      <AdminSidebar />
+      <main className="page">
+        <p className="eyebrow">Admin operations</p>
+        <h1>Orders.</h1>
+        <div className="admin-links">
         <Link className="text-button" to="/admin/analytics">
           Analytics →
         </Link>
@@ -225,6 +228,7 @@ export default function AdminOrders() {
           </div>
         </section>
       )}
-    </main>
+      </main>
+    </div>
   );
 }

@@ -1,20 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useCompare } from "../context/CompareContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import ReviewSection from "./ReviewSection.jsx";
 import { productsApi, recommendationsApi } from "../services/api";
-
-function getTone(product) {
-  if (product?.tone) return product.tone;
-  const cat = (product?.category || "").toLowerCase();
-  if (cat.includes("foot") || cat.includes("shoe")) return "violet";
-  if (cat.includes("access") || cat.includes("bag") || cat.includes("sleeve")) return "sunset";
-  if (cat.includes("elec") || cat.includes("audio")) return "violet";
-  return "ocean";
-}
+import { getPrimaryImage, getProductGallery, getProductTone } from "../utils/productMedia.js";
+import {
+  IconArrowRight,
+  IconChevronLeft,
+  IconChevronRight,
+  IconClose,
+  IconCompare,
+  IconHeart,
+  IconStar
+} from "./Icons.jsx";
 
 function saveLocalRecentView(productId) {
   try {
@@ -33,14 +35,20 @@ export default function ProductDetailsPage() {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
   const { toggle: toggleCompare, has: isComparing } = useCompare();
+  const toast = useToast();
   const [product, setProduct] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const touchStartX = useRef(null);
 
   useEffect(() => {
     setActiveImageIdx(0);
+    setQty(1);
+    setLightboxOpen(false);
     let active = true;
     setLoading(true);
     setError("");
@@ -71,6 +79,28 @@ export default function ProductDetailsPage() {
     };
   }, [id, session?.token]);
 
+  const galleryImages = getProductGallery(product);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowRight" && galleryImages.length > 1) {
+        setActiveImageIdx((i) => (i + 1) % galleryImages.length);
+      }
+      if (e.key === "ArrowLeft" && galleryImages.length > 1) {
+        setActiveImageIdx((i) => (i - 1 + galleryImages.length) % galleryImages.length);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightboxOpen, galleryImages.length]);
+
   if (loading) {
     return (
       <main className="page" aria-busy="true" aria-label="Loading product">
@@ -89,39 +119,97 @@ export default function ProductDetailsPage() {
       </main>
     );
   }
+
   if (error || !product) {
     return (
       <main className="page empty">
+        <p className="eyebrow">Product</p>
         <h1>{error || "Product not found."}</h1>
-        <Link className="button" to="/products">Back to products <span>→</span></Link>
+        <Link className="button" to="/products">
+          Back to products <IconArrowRight size={16} />
+        </Link>
       </main>
     );
   }
 
-  const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
+  const maxStock = Number.isFinite(product.stock) ? product.stock : 10;
+  const outOfStock = maxStock < 1;
   const specsEntries =
     product.specs && typeof product.specs === "object" ? Object.entries(product.specs) : [];
-  const galleryImages = Array.isArray(product.images) && product.images.length
-    ? product.images
-    : product.image
-      ? [{ url: product.image, alt: product.name, _id: "primary" }]
-      : [];
   const currentImg = galleryImages[activeImageIdx] || galleryImages[0] || null;
 
+  function goPrev() {
+    setActiveImageIdx((i) => (i - 1 + galleryImages.length) % galleryImages.length);
+  }
+  function goNext() {
+    setActiveImageIdx((i) => (i + 1) % galleryImages.length);
+  }
+  function onTouchStart(e) {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  }
+  function onTouchEnd(e) {
+    if (touchStartX.current === null || galleryImages.length < 2) return;
+    const dx = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+    if (dx < -45) goNext();
+    if (dx > 45) goPrev();
+    touchStartX.current = null;
+  }
+
+  function handleAddToCart() {
+    if (outOfStock) return;
+    for (let i = 0; i < qty; i += 1) {
+      add(product);
+    }
+    toast.success(`Added ${qty} × ${product.name} to cart`);
+  }
+
   return (
-    <main className="page">
+    <main className="page detail-page-wrap">
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link to="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link to="/products">Products</Link>
+        <span aria-hidden="true">/</span>
+        <span>{product.name}</span>
+      </nav>
+
       <section className="detail-grid">
         <div className="detail-gallery">
           {currentImg ? (
-            <div className="detail-image has-photo">
-              <img src={currentImg.url} alt={currentImg.alt || product.name} loading="eager" />
+            <div
+              className="detail-image has-photo"
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            >
+              <button
+                type="button"
+                className="detail-zoom-trigger"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Open fullscreen image preview"
+              >
+                <img src={currentImg.url} alt={currentImg.alt || product.name} width="800" height="800" loading="eager" fetchPriority="high" />
+              </button>
+              {galleryImages.length > 1 && (
+                <>
+                  <button type="button" className="gallery-arrow prev" onClick={goPrev} aria-label="Previous image">
+                    <IconChevronLeft size={18} />
+                  </button>
+                  <button type="button" className="gallery-arrow next" onClick={goNext} aria-label="Next image">
+                    <IconChevronRight size={18} />
+                  </button>
+                  <span className="gallery-counter" aria-live="polite">
+                    {activeImageIdx + 1} / {galleryImages.length}
+                  </span>
+                </>
+              )}
             </div>
           ) : (
-            <div className={`detail-image ${getTone(product)}`}>
+            <div className={`detail-image ${getProductTone(product)}`}>
               <span>{product.category}</span>
               <strong>{product.name}</strong>
             </div>
           )}
+
           {galleryImages.length > 1 && (
             <div className="gallery-thumbs" role="group" aria-label="Product image gallery">
               {galleryImages.map((img, idx) => (
@@ -139,19 +227,29 @@ export default function ProductDetailsPage() {
             </div>
           )}
         </div>
+
         <div className="detail-copy">
           <p className="eyebrow">{product.category}</p>
           <h1>{product.name}</h1>
-          <p className="detail-description">
-            {product.description || "A considered everyday essential, selected for quality, comfort, and a little extra joy."}
-          </p>
-          <strong className="detail-price">₹{product.price.toLocaleString("en-IN")}</strong>
-          {product.ratingCount > 0 && (
-            <p className="rec-reason">★ {Number(product.ratingAverage).toFixed(1)} · {product.ratingCount} review(s)</p>
-          )}
-          <p className="lede">
+
+          <div className="detail-meta-bar">
+            <strong className="detail-price">₹{product.price.toLocaleString("en-IN")}</strong>
+            {product.ratingCount > 0 && (
+              <span className="rating-pill">
+                <IconStar size={14} filled />
+                {Number(product.ratingAverage).toFixed(1)} · {product.ratingCount} review(s)
+              </span>
+            )}
+          </div>
+
+          <p className={`stock-pill ${outOfStock ? "out" : maxStock <= 5 ? "low" : "in"}`}>
             {outOfStock ? "Currently out of stock" : `${product.stock} available`}
           </p>
+
+          <p className="detail-description">
+            {product.description || "A considered everyday essential, selected for quality, comfort, and everyday durability."}
+          </p>
+
           {product.features?.length > 0 && (
             <ul className="feature-list">
               {product.features.map((f) => (
@@ -159,27 +257,68 @@ export default function ProductDetailsPage() {
               ))}
             </ul>
           )}
-          {specsEntries.length > 0 && (
-            <dl className="spec-list">
-              {specsEntries.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div className="detail-actions">
-            <button className="button" onClick={() => add(product)} disabled={outOfStock}>
-              {outOfStock ? "Sold out" : "Add to cart"} <span>→</span>
+
+          <div className="detail-purchase-box">
+            <div className="qty-stepper" aria-label="Select quantity">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                disabled={outOfStock || qty <= 1}
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <span>{qty}</span>
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.min(maxStock, q + 1))}
+                disabled={outOfStock || qty >= maxStock}
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+            <button type="button" className="button flex-1" onClick={handleAddToCart} disabled={outOfStock}>
+              {outOfStock ? "Sold out" : "Add to cart"} <IconArrowRight size={16} />
             </button>
-            <button className="text-button" onClick={() => toggle(product)}>
+          </div>
+
+          <div className="detail-actions">
+            <button
+              type="button"
+              className={`ghost-chip-btn ${has(product.id) ? "active" : ""}`}
+              onClick={() => {
+                const saved = has(product.id);
+                toggle(product);
+                toast.info(saved ? `Removed ${product.name} from wishlist` : `Saved ${product.name} to wishlist`);
+              }}
+            >
+              <IconHeart size={16} filled={has(product.id)} />
               {has(product.id) ? "♥ Saved" : "♡ Save to wishlist"}
             </button>
-            <button className="text-button" onClick={() => toggleCompare(product)}>
+            <button
+              type="button"
+              className={`ghost-chip-btn ${isComparing(product.id) ? "active" : ""}`}
+              onClick={() => toggleCompare(product)}
+            >
+              <IconCompare size={16} />
               {isComparing(product.id) ? "✓ Comparing" : "+ Compare"}
             </button>
           </div>
+
+          {specsEntries.length > 0 && (
+            <div className="detail-specs-card">
+              <h2>Specifications</h2>
+              <dl className="spec-list">
+                {specsEntries.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       </section>
 
@@ -202,28 +341,79 @@ export default function ProductDetailsPage() {
             <Link to="/compare">Compare selected →</Link>
           </div>
           <div className="product-grid">
-            {similar.slice(0, 3).map((item) => (
-              <article className="product-tile" key={item.id}>
-                <Link to={`/products/${item.id}`} className={`product-image ${getTone(item)}`}>
-                  <span>{item.category}</span>
-                  <div>{item.name.split(" ").slice(0, 2).join(" ")}</div>
-                </Link>
-                <div className="product-meta">
-                  <div>
-                    <Link to={`/products/${item.id}`}><h3>{item.name}</h3></Link>
-                    <p className="rec-reason">{item.reason}</p>
+            {similar.slice(0, 3).map((item) => {
+              const img = getPrimaryImage(item);
+              return (
+                <article className="product-tile" key={item.id}>
+                  <div className="product-media">
+                    <Link to={`/products/${item.id}`} className={`product-image ${img ? "has-photo" : getProductTone(item)}`}>
+                      {img ? (
+                        <img src={img.url} alt={img.alt || item.name} className="product-photo primary" loading="lazy" />
+                      ) : (
+                        <>
+                          <span>{item.category}</span>
+                          <div>{item.name.split(" ").slice(0, 2).join(" ")}</div>
+                        </>
+                      )}
+                    </Link>
                   </div>
-                  <div className="product-price">
-                    <strong>₹{item.price.toLocaleString("en-IN")}</strong>
-                    <button onClick={() => add(item)} disabled={item.stock < 1}>
-                      {item.stock < 1 ? "Sold out" : "Add"}
-                    </button>
+                  <div className="product-meta">
+                    <div>
+                      <Link to={`/products/${item.id}`}><h3>{item.name}</h3></Link>
+                      <p className="rec-reason">{item.reason}</p>
+                    </div>
+                    <div className="product-price">
+                      <strong>₹{item.price.toLocaleString("en-IN")}</strong>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          add(item);
+                          toast.success(`Added ${item.name} to cart`);
+                        }}
+                        disabled={item.stock < 1}
+                      >
+                        {item.stock < 1 ? "Sold out" : "Add"}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
+      )}
+
+      {/* Sticky mobile purchase bar */}
+      <div className="mobile-buy-bar" aria-label="Quick purchase bar">
+        <div>
+          <small>{product.name}</small>
+          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+        </div>
+        <button type="button" className="button" onClick={handleAddToCart} disabled={outOfStock}>
+          {outOfStock ? "Sold out" : "Add to cart"}
+        </button>
+      </div>
+
+      {/* Fullscreen lightbox modal */}
+      {lightboxOpen && currentImg && (
+        <div className="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Fullscreen product gallery" onClick={() => setLightboxOpen(false)}>
+          <button type="button" className="lightbox-close" onClick={() => setLightboxOpen(false)} aria-label="Close fullscreen preview">
+            <IconClose size={22} />
+          </button>
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <img src={currentImg.url} alt={currentImg.alt || product.name} />
+            {galleryImages.length > 1 && (
+              <>
+                <button type="button" className="lightbox-arrow prev" onClick={goPrev} aria-label="Previous image">
+                  <IconChevronLeft size={22} />
+                </button>
+                <button type="button" className="lightbox-arrow next" onClick={goNext} aria-label="Next image">
+                  <IconChevronRight size={22} />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       )}
     </main>
   );
