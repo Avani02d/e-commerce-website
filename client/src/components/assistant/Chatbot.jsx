@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { askAI } from "../../services/api";
 import { getPrimaryImage } from "../../utils/productMedia.js";
-import { IconClose, IconSparkle } from "../common/Icons.jsx";
+import { IconClose, IconMessage } from "../common/Icons.jsx";
 
 const INITIAL_MESSAGE = {
   role: "assistant",
-  text: "Hi — I’m your Shopwise+ assistant. Ask about budgets, categories, gifts, or compare products from our live catalog.",
+  text: "Ask about budgets, categories, materials, or side-by-side comparisons. Replies pull directly from the current catalog.",
   products: [],
   suggestedQuestions: [
     "Best headphones for studying under ₹2,000",
@@ -70,18 +70,22 @@ export default function Chatbot({ open: controlledOpen, setOpen: setControlledOp
         aria-label={open ? "Close AI shopping assistant" : "Open AI shopping assistant"}
         aria-expanded={open}
       >
-        {open ? <IconClose size={20} /> : <IconSparkle size={20} />}
+        {open ? <IconClose size={18} /> : (
+          <span className="chat-toggle-inner">
+            <IconMessage size={16} />
+            <span className="chat-toggle-label">Assistant</span>
+          </span>
+        )}
       </button>
 
       {open && (
-        <section className="chat-panel" aria-label="Shopwise+ AI shopping assistant">
+        <section className="chat-panel" aria-label="Shopwise+ shopping assistant">
           <div className="chat-header">
             <div className="chat-header-row">
               <div className="chat-brand">
-                <span className="chat-brand-icon" aria-hidden="true"><IconSparkle size={15} /></span>
                 <div>
-                  <strong>Shopwise+ AI</strong>
-                  <span>Catalog-aware demo assistant</span>
+                  <strong>Shopping Assistant</strong>
+                  <span>Catalog-grounded demo helper</span>
                 </div>
               </div>
               <div className="chat-header-actions">

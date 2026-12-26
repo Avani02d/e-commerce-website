@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import ErrorBoundary from "../components/common/ErrorBoundary.jsx";
+import SceneFallback from "../components/three/SceneFallback.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useCompare } from "../context/CompareContext.jsx";
@@ -7,7 +9,9 @@ import { useToast } from "../context/ToastContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import ReviewSection from "../components/product/ReviewSection.jsx";
 import { productsApi, recommendationsApi } from "../services/api";
-import { getPrimaryImage, getProductGallery, getProductTone } from "../utils/productMedia.js";
+import { getPrimaryImage, getProductGallery, getProductTone, hasVerified3DModel } from "../utils/productMedia.js";
+
+const ProductModelViewer = lazy(() => import("../components/three/ProductModelViewer.jsx"));
 import {
   IconArrowRight,
   IconChevronLeft,
@@ -41,12 +45,14 @@ export default function ProductDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [viewMode, setViewMode] = useState("photos");
   const [qty, setQty] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef(null);
 
   useEffect(() => {
     setActiveImageIdx(0);
+    setViewMode("photos");
     setQty(1);
     setLightboxOpen(false);
     let active = true;
@@ -175,7 +181,47 @@ export default function ProductDetailsPage() {
 
       <section className="detail-grid">
         <div className="detail-gallery">
-          {currentImg ? (
+          {hasVerified3DModel(product) && (
+            <div className="viewer-mode-tabs" role="tablist" aria-label="Product media view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "photos"}
+                className={viewMode === "photos" ? "active" : ""}
+                onClick={() => setViewMode("photos")}
+              >
+                Studio photos
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "3d"}
+                className={viewMode === "3d" ? "active" : ""}
+                onClick={() => setViewMode("3d")}
+              >
+                3D view
+              </button>
+            </div>
+          )}
+
+          {viewMode === "3d" && hasVerified3DModel(product) ? (
+            <ErrorBoundary>
+              <Suspense
+                fallback={
+                  <SceneFallback
+                    src={currentImg?.url || "/images/products/studio-wireless-headphones-1.webp"}
+                    alt={`${product.name} studio photo`}
+                    note="Loading interactive 3D model…"
+                  />
+                }
+              >
+                <ProductModelViewer
+                  fallbackSrc={currentImg?.url || "/images/products/studio-wireless-headphones-1.webp"}
+                  productName={product.name}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          ) : currentImg ? (
             <div
               className="detail-image has-photo"
               onTouchStart={onTouchStart}
@@ -210,7 +256,7 @@ export default function ProductDetailsPage() {
             </div>
           )}
 
-          {galleryImages.length > 1 && (
+          {viewMode === "photos" && galleryImages.length > 1 && (
             <div className="gallery-thumbs" role="group" aria-label="Product image gallery">
               {galleryImages.map((img, idx) => (
                 <button
