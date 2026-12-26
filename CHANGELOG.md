@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased — Proposed v2.1.0] — Vercel Serverless Migration (2026-12-26)
+## [v2.1.0] — Released & Live (2026-12-26)
 - **Changed:** Migrated primary cloud hosting from Render Free to **Vercel Hobby** (`https://shopwise-plus.vercel.app`, single project: `client/dist` on Edge CDN + Express 5 via `api/index.js` in `bom1` Mumbai) while retaining MongoDB Atlas M0 (`shopwise-prod`).
 - **Added:** Global cached MongoDB connection pooling with failure recovery and model reuse guards across all 10 existing Mongoose models.
 - **Added:** Atomic MongoDB-backed shared rate limiting (`RateLimitCounter` TTL model + `MongoRateLimitStore`) with automatic in-memory fallback during DB outages.

@@ -1,57 +1,56 @@
-# Shopwise+ v2.0.0 — Career Portfolio & Resume Kit
+# Shopwise+ v2.1.0 — Career Portfolio & Resume Kit
 
-**Live Website:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` + MongoDB Atlas M0; Render preserved as rollback)*  
+**Live Website:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` + MongoDB Atlas M0; Render preserved as standby rollback)*  
 **GitHub Repository:** https://github.com/Avani02d/e-commerce-website  
-**Release:** `v2.0.0` · **License:** MIT
+**Release:** `v2.1.0` · **License:** MIT
 
 ---
 
 ## Professional Project Title
-**Shopwise+ — AI-Assisted Full-Stack E-Commerce Platform & Installable PWA**
+**Shopwise+ — AI-Assisted Serverless Full-Stack E-Commerce Platform & Installable PWA**
 
 ## Short Resume Description
-Security-hardened full-stack e-commerce platform and PWA (React 19, Vite 8, Express 5, MongoDB Atlas) featuring hybrid natural-language search, content-based recommendations, server-authoritative order-first payments, atomic inventory & coupon concurrency controls, admin analytics, PDF order summaries, and automated CI/CD.
+Security-hardened serverless full-stack e-commerce platform and PWA (React 19, Vite 8, Express 5 on Vercel `bom1`, MongoDB Atlas) featuring hybrid natural-language search, content-based recommendations, atomic MongoDB-backed distributed rate limiting, server-authoritative order-first payments, concurrency guards, admin analytics, PDF order summaries, and automated CI/CD.
 
 ## Four Strong Resume Bullet Points
-- Architected and deployed an installable **PWA e-commerce platform** (React 19, Vite 8, Express 5, MongoDB Atlas) with route-based code splitting (−14.9% initial JS payload), strict service-worker private-API cache exclusions, and **94–99 live Lighthouse Performance** with **100 Accessibility, Best Practices, and SEO**.
-- Engineered a **server-authoritative, order-first commerce engine** with integer-paise pricing, atomic stock reservation, concurrent-safe coupon redemption, 30-minute expiry strictly for unpaid online orders (COD exempt), timing-safe HMAC signature checks, raw-body webhooks, and explicit `PAYMENT_MODE=disabled|mock|test|live` guards.
-- Implemented **AI-assisted discovery & operations**: hybrid natural-language search (`hybrid-local`), content-based personalized recommendations, 2–4 item comparison, multi-turn prompt-injection-guarded assistant, reviews with strict `Demo order` vs. `Verified purchase` badges, aggregation-based admin analytics (separating real vs. simulated value), formula-safe CSV export, and in-memory `pdfkit` PDF summaries.
-- Built full **security & QA automation**: HS256 JWT with DB-backed RBAC and password-reset token invalidation, RS256 Google OIDC JWKS verification, atomic email outbox, magic-byte + pixel-dimension image validation, and **137/137 verified checks** (56 automated, 65 isolated Playwright E2E in GitHub Actions, 16 live HTTPS QA) with **0 dependency vulnerabilities**.
+- Architected and migrated an installable **serverless PWA e-commerce platform** (React 19, Vite 8, Express 5 on Vercel `bom1`, MongoDB Atlas) with Edge CDN delivery (`30 ms` TTFB), route-based code splitting (−14.9% initial JS payload), strict service-worker private-API cache exclusions, and **100 Desktop / 99 Mobile Home / 99 Mobile Catalog / 93 Mobile Detail** live Lighthouse Performance (**100 Accessibility, Best Practices, and SEO**).
+- Engineered a **server-authoritative, order-first commerce engine** with integer-paise pricing, atomic stock reservation, concurrent-safe coupon redemption, 30-minute expiry strictly for unpaid online orders (incl. `razorpay_test`; COD exempt), timing-safe HMAC signature checks, raw-body webhooks, and explicit `PAYMENT_MODE=disabled|mock|test|live` guards.
+- Implemented **serverless reliability & distributed security**: global cached MongoDB connection pooling with failure recovery, atomic TTL-backed MongoDB rate limiting across concurrent invocations (verified live across 5 parallel requests), `CRON_SECRET`-protected daily maintenance sweeps with throttled request-triggered reconciliation, HS256 JWT with DB-backed RBAC and password-reset invalidation, and RS256 Google OIDC JWKS verification.
+- Built **AI-assisted discovery, operations & QA automation**: hybrid natural-language search (`hybrid-local`), personalized recommendations, 2–4 item comparison, prompt-injection-guarded assistant, aggregation-based admin analytics, formula-safe CSV export, in-memory `pdfkit` summaries, and **145/145 verified checks** (`63` automated, `65` isolated Playwright E2E in CI, `17` live Vercel QA) with **0 dependency vulnerabilities**.
 
 ## Detailed Project Description
-Shopwise+ `v2.0.0` is a production-deployed portfolio application demonstrating end-to-end full-stack engineering beyond basic CRUD. It runs on Render Free + MongoDB Atlas M0 (`$0/month`), intentionally keeps unverified paid integrations safely disabled (`PAYMENT_MODE=disabled`, `EMAIL_MODE=disabled`, `IMAGE_STORAGE_MODE=disabled`, Google OAuth unset, OpenAI demo fallback active), and verifies every core flow via reproducible `node:test`, isolated Playwright E2E suites, Lighthouse audits, and GitHub Actions CI.
+Shopwise+ `v2.1.0` is a production-deployed portfolio application demonstrating end-to-end full-stack and serverless engineering beyond basic CRUD. It runs on **Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`$0/month`)**, intentionally keeps unverified paid integrations safely disabled (`PAYMENT_MODE=disabled`, `EMAIL_MODE=disabled`, `IMAGE_STORAGE_MODE=disabled`, Google OAuth unset, OpenAI demo fallback active), and verifies every core flow via reproducible `node:test`, isolated Playwright E2E suites, live Lighthouse audits, and GitHub Actions CI.
 
 ## Technology Stack
 - **Frontend:** React 19, Vite 8, React Router 7, CSS Custom Properties, PWA (`manifest.webmanifest`, `sw.js`)
-- **Backend:** Node.js 22+, Express 5, Mongoose 9, `pdfkit`, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`, `openai`, `razorpay`
-- **Database:** MongoDB Atlas M0 (10 collections, atomic updates, TTL & unique sparse indexes, aggregation pipelines)
-- **Testing & DevOps:** `node:test`, `playwright-core`, `lighthouse`, GitHub Actions (`ubuntu-latest` + MongoDB 8), Render, Docker (Dockerfile/Compose configured; local daemon stopped)
+- **Backend:** Node.js 22+, Express 5 (Vercel serverless handler + local Node), Mongoose 9, `pdfkit`, Helmet, CORS, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`, `openai`, `razorpay`
+- **Database:** MongoDB Atlas M0 (11 collections incl. TTL `RateLimitCounter`, atomic updates, unique sparse indexes, aggregation pipelines)
+- **Testing & DevOps:** `node:test`, `playwright-core`, `lighthouse`, GitHub Actions (`ubuntu-latest` + MongoDB 8), Vercel Hobby (`bom1`), Render (standby rollback), Docker (Dockerfile/Compose configured; local daemon stopped)
 
 ## LinkedIn Launch Announcement (Draft — Do Not Auto-Publish)
 
-> Excited to launch **Shopwise+ `v2.0.0`** — an AI-assisted, installable PWA e-commerce platform built with React 19, Vite 8, Express 5, and MongoDB Atlas!
+> Excited to ship **Shopwise+ `v2.1.0`** — migrated to a **serverless Vercel (`bom1`) + MongoDB Atlas** architecture (`$0/month`)!
 >
-> Instead of a basic storefront CRUD demo, I focused on production engineering, security, and measurable quality:
-> • **Intelligent discovery:** Hybrid natural-language search (budget/category/typo-tolerant), content-based recommendations, 2–4 item comparison, and a multi-turn catalog-grounded AI assistant.
-> • **Safe commerce & concurrency:** Order-first integer-paise pricing, atomic inventory & coupon reservation, 30-min expiry for unpaid online orders (COD exempt), timing-safe HMAC verification, raw-body webhooks, and `PAYMENT_MODE=disabled|mock|test|live` safety switches.
-> • **Admin intelligence & docs:** MongoDB aggregation analytics strictly separating live revenue from simulated COD/mock/test-mode orders, formula-safe CSV exports, in-memory `pdfkit` summaries, durable email outbox, and SHA-256 single-use password reset.
-> • **Installable PWA & verified quality:** Strict private-API service-worker exclusions, **137/137 verified checks** (56 automated + 65 isolated Playwright E2E in CI + 16 live HTTPS QA), **0 dependency vulnerabilities**, and warm live Lighthouse scores of **94–99 Performance / 100 Accessibility / 100 Best Practices / 100 SEO**.
+> • **Global CDN + Express 5 serverless:** Vite SPA at **`30 ms` TTFB**, Express API co-located in Mumbai (`152–263 ms` TTFB vs. `16.6 s` Render Free cold wakeup).
+> • **Serverless engineering:** Cached Mongoose connection pooling with recovery, atomic TTL-backed **MongoDB shared rate limiting**, and `CRON_SECRET`-protected daily sweeps + throttled reservation reconciliation.
+> • **Safe commerce & AI discovery:** Hybrid natural-language search, content-based recommendations, 2–4 item comparison, order-first integer-paise pricing, atomic stock & coupon concurrency guards, admin analytics, and in-memory `pdfkit` summaries.
+> • **Verified quality:** **145/145 checks** (63 automated + 65 isolated Playwright E2E + 17 live Vercel QA), **0 dependency vulnerabilities**, and live Lighthouse scores of **100 Desktop / 99 Mobile Home / 99 Mobile Catalog / 93 Mobile Detail** (**100 A11y / 100 BP / 100 SEO**).
 >
 > Live Demo: https://shopwise-plus.vercel.app  
 > GitHub: https://github.com/Avani02d/e-commerce-website  
-> *(Demo note: online payments are intentionally disabled; Render Free sleeps when idle.)*
+> *(Demo note: online payments are intentionally disabled for safe public demonstration.)*
 >
-> #FullStack #React #NodeJS #Express #MongoDB #WebSecurity #PWA #Playwright #DevOps #SoftwareEngineering
+> #FullStack #React #NodeJS #Express #MongoDB #Vercel #Serverless #WebSecurity #PWA #Playwright #DevOps
 
 ## LinkedIn Projects Section Description
-Full-stack AI-assisted e-commerce platform and installable PWA (React 19, Vite 8, Express 5, MongoDB Atlas). Features hybrid natural-language search, content-based recommendations, product comparison, reviews, integer-paise coupons, server-authoritative order-first payments, atomic concurrency guards, admin analytics, PDF summaries, GitHub Actions CI, and 137/137 verified automated/E2E/live QA checks. Live Lighthouse: 94–99 Perf, 100 A11y/BP/SEO.
+Full-stack AI-assisted e-commerce platform and installable PWA running on **Vercel Hobby (`bom1`) + MongoDB Atlas M0** (`$0/month`). Features hybrid natural-language search, recommendations, product comparison, reviews, integer-paise coupons, server-authoritative order-first payments, atomic concurrency guards, shared MongoDB rate limiting, `CRON_SECRET`-protected maintenance sweeps, admin analytics, PDF summaries, GitHub Actions CI, and **145/145 verified checks**. Live Lighthouse: **100 Desktop / 99 Mobile Home / 99 Mobile Catalog / 93 Mobile Detail** (100 A11y/BP/SEO).
 
 ## LinkedIn Featured Section Description
-**Shopwise+ `v2.0.0` — Live AI-Assisted E-Commerce Platform & PWA**  
-Try natural-language search (`headphones for studying under 2000`), compare items side-by-side, chat with the catalog-grounded AI assistant, and inspect responsive dark/light modes. Built with zero paid APIs required and backed by full CI/CD.
+**Shopwise+ `v2.1.0` — Live Serverless E-Commerce Platform & PWA**  
+Try natural-language search (`headphones for studying under 2000`), compare items side-by-side, chat with the catalog-grounded AI assistant, and inspect responsive dark/light modes at `30 ms` edge TTFB.
 
 ## GitHub Profile Project Description
-AI-assisted full-stack e-commerce platform & installable PWA featuring hybrid natural-language search, recommendations, secure order-first payments, coupon/stock concurrency protection, admin analytics, PDF generation, and 137/137 verified checks.
+AI-assisted full-stack e-commerce platform & installable PWA on Vercel serverless (`bom1`) + MongoDB Atlas featuring hybrid search, recommendations, shared MongoDB rate limiting, secure order-first payments, admin analytics, PDF generation, and **145/145 verified checks**.
 
 ## Key Technical Skills Demonstrated
-Full-stack architecture · React performance & code splitting · REST API design · Express 5 hardening · MongoDB schema design, indexes & aggregations · Concurrency control · Payment/webhook cryptography · OAuth 2.0 / OIDC JWT verification · PWA & Service Worker security · PDF/CSV generation · Automated integration & Playwright E2E testing · CI/CD & cloud deployment.
+Full-stack & serverless architecture · React performance & code splitting · REST API design · Express 5 hardening · MongoDB connection pooling, schema design, TTL/unique indexes & aggregations · Distributed rate limiting · Concurrency control · Payment/webhook cryptography · OAuth 2.0 / OIDC JWT verification · PWA & Service Worker security · PDF/CSV generation · Automated integration & Playwright E2E testing · CI/CD & cloud deployment.

@@ -11,7 +11,7 @@
 An intelligent, secure, and cloud-deployed e-commerce platform combining modern full-stack engineering with AI-assisted product discovery, personalized recommendations, and advanced business analytics.
 
 <p>
-  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Version-v2.0.0-20211f?style=flat-square" alt="Version v2.0.0" /></a>
+  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/Version-v2.1.0-20211f?style=flat-square" alt="Version v2.1.0" /></a>
   <a href="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml"><img src="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI" /></a>
   <a href="https://shopwise-plus.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Online-b85c39?style=flat-square" alt="Live Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5d807f?style=flat-square" alt="MIT License" /></a>
@@ -41,7 +41,7 @@ An intelligent, secure, and cloud-deployed e-commerce platform combining modern 
 
 </div>
 
-> **Public Demo Notice:** Online payments (`PAYMENT_MODE=disabled`), live email delivery (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls are intentionally disabled on the public deployment. Demonstration COD orders do not collect real money or ship physical goods. Render Free instances sleep after inactivity; the first cold request takes ~30–60 seconds.
+> **Public Demo Notice:** Online payments (`PAYMENT_MODE=disabled`), live email delivery (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls are intentionally disabled on the public deployment. Demonstration COD orders do not collect real money or ship physical goods. Hosted on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`); occasional serverless cold starts may occur after idle periods.
 
 ---
 
@@ -449,6 +449,7 @@ Shopwise+ runs as a **single Vercel Hobby project** ([vercel.json](vercel.json))
 
 | Document | Description |
 |---|---|
+| [V2.1_RELEASE_NOTES.md](V2.1_RELEASE_NOTES.md) | `v2.1.0` Vercel serverless migration release notes and metrics |
 | [VERCEL_MIGRATION_REPORT.md](VERCEL_MIGRATION_REPORT.md) | Complete Render-to-Vercel migration summary, metrics, and status |
 | [VERCEL_QA_REPORT.md](VERCEL_QA_REPORT.md) | Live Vercel production QA results (`17/17`), latencies, and Lighthouse |
 | [VERCEL_DEPLOYMENT_GUIDE.md](VERCEL_DEPLOYMENT_GUIDE.md) | Step-by-step Vercel Hobby deployment and environment guide |

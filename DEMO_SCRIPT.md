@@ -1,18 +1,18 @@
-# Shopwise+ v2.0.0 — Demonstration Scripts
+# Shopwise+ v2.1.0 — Demonstration Scripts
 
-**Live URL:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` — fast edge delivery, occasional serverless cold start possible)*  
+**Live URL:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` — `30 ms` edge TTFB, occasional serverless cold start possible)*  
 **Important:** Never expose admin credentials, `MONGO_URI`, or personal emails during demos.
 
 ---
 
 ## 30-Second Elevator Pitch
-Shopwise+ is a production-deployed, AI-assisted e-commerce platform and installable PWA built with React 19, Vite 8, Express 5, and MongoDB Atlas. Beyond core shopping, I engineered hybrid natural-language search, content-based recommendations, server-authoritative order-first payments with atomic stock and coupon concurrency guards, aggregation-based admin analytics, in-memory PDF order summaries, and a 137-check CI/E2E/live QA suite — achieving 94–99 live Lighthouse Performance and 100 Accessibility, Best Practices, and SEO.
+Shopwise+ is a production-deployed, serverless AI-assisted e-commerce platform and installable PWA running on **Vercel Hobby (`bom1`) + MongoDB Atlas M0** (`$0/month`). Beyond core shopping, I engineered hybrid natural-language search, content-based recommendations, Express 5 serverless hosting with cached MongoDB pooling, atomic TTL-backed distributed rate limiting, server-authoritative order-first payments, aggregation-based admin analytics, in-memory PDF summaries, and a **145-check** CI/E2E/live QA suite — achieving **100 Desktop / 99 Mobile Home / 99 Mobile Catalog / 93 Mobile Detail** live Lighthouse Performance with **100 Accessibility, Best Practices, and SEO**.
 
 ## 1-Minute HR Interview Explanation
-I built Shopwise+ to demonstrate real-world full-stack engineering rather than a basic tutorial store. Customers can search naturally (like *"headphones for studying under 2000"*), compare products side-by-side, read reviews, apply server-validated coupons, and install it as a PWA. On the backend, I focused on security and reliability: integer-paise pricing, atomic stock and coupon reservation so concurrent requests can't oversell, strict separation between demonstration COD orders and online payments, and automated Playwright E2E tests running inside GitHub Actions on every push.
+I built Shopwise+ to demonstrate real-world full-stack and serverless cloud engineering rather than a basic tutorial store. Customers can search naturally (like *"headphones for studying under 2000"*), compare products side-by-side, read reviews, apply server-validated coupons, and install it as a PWA. On the backend, I focused on security and reliability: integer-paise pricing, atomic stock and coupon reservation so concurrent requests can't oversell, MongoDB-backed shared rate limiting across serverless instances, `CRON_SECRET`-protected maintenance sweeps, and automated Playwright E2E tests running inside GitHub Actions on every push.
 
 ## 2-Minute Project Demonstration
-1. **0:00–0:20 — Live Storefront & PWA:** Open homepage, toggle light/dark mode, mention warm Render Free + Atlas M0 deployment and `$0/month` cost.
+1. **0:00–0:20 — Live Storefront & PWA:** Open homepage, toggle light/dark mode, mention Vercel Hobby (`bom1`) + Atlas M0 (`$0/month`, `30 ms` TTFB).
 2. **0:20–0:45 — Hybrid Search & Compare:** Search `headphones for studying under 2000`, highlight `Mode: hybrid-local`, `Category: Electronics`, `Max ₹2,000`. Add 2 items to Compare tray → show side-by-side table.
 3. **0:45–1:15 — Product Details, Reviews & AI Assistant:** Open product details (specs, reviews empty state, honest `Demo order` vs. `Verified purchase` rule). Open AI assistant → ask `gifts under 1500` → click returned product link.
 4. **1:15–1:40 — Checkout & Safety:** Show Wishlist, Cart, and Checkout explaining server-authoritative paise math and why `PAYMENT_MODE=disabled` safely keeps live payments off on the public demo.
