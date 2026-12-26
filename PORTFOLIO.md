@@ -1,7 +1,7 @@
 # Shopwise+ — Portfolio, Resume & Interview Guide
 
 **GitHub:** https://github.com/Avani02d/e-commerce-website  
-**Live Website:** https://shopwise-q9d2.onrender.com  
+**Live Website:** https://shopwise-plus.vercel.app *(migrated from Render Free; Render kept as rollback)*  
 **Release:** `v1.0.0` · **License:** MIT
 
 ## 30-Second Project Introduction
@@ -12,7 +12,7 @@ Shopwise+ is a full-stack, AI-assisted e-commerce platform I built with React 19
 
 **Shopwise+ — AI-Assisted Full-Stack E-Commerce Platform**  
 *React 19, Vite, Node.js, Express 5, MongoDB, Mongoose, JWT, Razorpay, OpenAI, Docker, GitHub Actions, Playwright*  
-GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://shopwise-q9d2.onrender.com`
+GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://shopwise-plus.vercel.app`
 
 - Built a responsive full-stack storefront and role-protected admin console featuring dark/light themes, search/filter/sort, wishlists, stock-aware carts, order tracking timelines, and catalog/order CRUD.
 - Engineered an **order-first, server-authoritative payment pipeline** computing totals in integer paise from MongoDB, enforcing timing-safe HMAC verification, replay protection via unique indexes, raw-body webhook validation, explicit `PAYMENT_MODE=disabled|mock|live`, and an `rzp_live_*` real-money guard.
@@ -31,7 +31,7 @@ GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://
 > • **Catalog-aware AI assistant** — grounded only in public product data with timeouts, rate limits, and demo fallback.
 > • **Verified quality** — 31/31 automated tests, 18/18 local E2E + 13/13 live QA checks, 0 dependency vulnerabilities, and **97/100/100/100** live production Lighthouse scores.
 >
-> Live Demo: https://shopwise-q9d2.onrender.com
+> Live Demo: https://shopwise-plus.vercel.app
 > GitHub: https://github.com/Avani02d/e-commerce-website
 >
 > #FullStack #React #NodeJS #Express #MongoDB #WebSecurity #DevOps #SoftwareEngineering #PortfolioProject

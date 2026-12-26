@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased — Proposed v2.1.0] — Vercel Serverless Migration (2026-12-26)
+- **Changed:** Migrated primary cloud hosting from Render Free to **Vercel Hobby** (`https://shopwise-plus.vercel.app`, single project: `client/dist` on Edge CDN + Express 5 via `api/index.js` in `bom1` Mumbai) while retaining MongoDB Atlas M0 (`shopwise-prod`).
+- **Added:** Global cached MongoDB connection pooling with failure recovery and model reuse guards across all 10 existing Mongoose models.
+- **Added:** Atomic MongoDB-backed shared rate limiting (`RateLimitCounter` TTL model + `MongoRateLimitStore`) with automatic in-memory fallback during DB outages.
+- **Added:** Fail-closed `CRON_SECRET`-protected `GET/POST /api/internal/maintenance/sweep` paired with daily Hobby cron (`0 3 * * *`) and throttled opportunistic reservation reconciliation (`reconcileExpiredOrdersIfDue()`).
+- **Fixed:** Included `razorpay_test` orders in `releaseExpiredOrders()` expiry sweep and moved webhook reconciliation after HMAC signature verification.
+- **Added:** `server/tests/vercel-serverless.test.js` (`7` tests) and full Vercel migration/QA/rollback documentation.
+- **Verified:** `63/63` automated, `65/65` isolated E2E, `17/17` live Vercel QA (`145/145` total), `0` vulnerabilities, live Lighthouse `100` desktop / `99` mobile home / `99` mobile catalog / `93` mobile detail.
+- **Preserved:** Tag `v2.0.0` (`bf1b9aa`) unchanged and Render service preserved as rollback pending explicit decommissioning approval.
+
 ## [v2.0.0] — Released & Live (2026-12-25)
 - **Added:** Hybrid natural-language product search (`hybrid-local`), personalized recommendations, recently viewed history, 2–4 product comparison, multi-turn AI shopping assistant.
 - **Added:** Product reviews & ratings with moderation and `Demo order` vs. `Verified purchase` badges.

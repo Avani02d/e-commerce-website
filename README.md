@@ -13,7 +13,7 @@ An intelligent, secure, and cloud-deployed e-commerce platform combining modern 
 <p>
   <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Version-v2.0.0-20211f?style=flat-square" alt="Version v2.0.0" /></a>
   <a href="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml"><img src="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI" /></a>
-  <a href="https://shopwise-q9d2.onrender.com"><img src="https://img.shields.io/badge/Live%20Demo-Online-b85c39?style=flat-square" alt="Live Demo" /></a>
+  <a href="https://shopwise-plus.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Online-b85c39?style=flat-square" alt="Live Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5d807f?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/PWA-Installable-20211f?style=flat-square" alt="Installable PWA" />
 </p>
@@ -27,11 +27,11 @@ An intelligent, secure, and cloud-deployed e-commerce platform combining modern 
   <img src="https://img.shields.io/badge/MongoDB-Atlas%20M0-20232a?style=flat-square&logo=mongodb&logoColor=47A248" alt="MongoDB Atlas M0" />
   <img src="https://img.shields.io/badge/Playwright-1.66-20232a?style=flat-square&logo=playwright&logoColor=45ba4b" alt="Playwright 1.66" />
   <img src="https://img.shields.io/badge/GitHub%20Actions-CI-20232a?style=flat-square&logo=githubactions&logoColor=2088FF" alt="GitHub Actions" />
-  <img src="https://img.shields.io/badge/Render-Free%20Tier-20232a?style=flat-square&logo=render&logoColor=46E3B7" alt="Render Free Tier" />
+  <img src="https://img.shields.io/badge/Vercel-Hobby%20(bom1)-20232a?style=flat-square&logo=vercel&logoColor=white" alt="Vercel Hobby bom1" />
 </p>
 
 <p>
-  <a href="https://shopwise-q9d2.onrender.com"><strong>Live Demo</strong></a> ·
+  <a href="https://shopwise-plus.vercel.app"><strong>Live Demo</strong></a> ·
   <a href="#feature-highlights">Features</a> ·
   <a href="#system-architecture">Architecture</a> ·
   <a href="#getting-started">Getting Started</a> ·
@@ -87,44 +87,44 @@ The metrics below are **v2.0.0 release verification results** (not continuously 
 
 | Verification Area | v2.0.0 Result |
 |---|---|
-| **Total Passing QA Checks** | **137 / 137** (`56` automated + `65` isolated Playwright E2E + `16` live HTTPS QA) |
-| **Desktop Homepage Lighthouse** | **99** Performance · **100** Accessibility · **100** Best Practices · **100** SEO |
-| **Mobile Catalog Lighthouse** | **98** Performance · **100** Accessibility · **100** Best Practices · **100** SEO |
-| **Dependency Vulnerabilities** | **0 reported** across root, `client`, and `server` at release audit |
-| **Architecture & Visual Docs** | **20** Mermaid diagrams ([ARCHITECTURE.md](ARCHITECTURE.md)) · **11** live production screenshots |
+| **Total Passing QA Checks** | **145 / 145** (`63` automated + `65` isolated Playwright E2E + `17` live Vercel QA) |
+| **Desktop Homepage Lighthouse** | **100** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (`30 ms` TTFB) |
+| **Mobile Catalog Lighthouse** | **99** Performance · **100** Accessibility · **100** Best Practices · **100** SEO (`CLS 0`) |
+| **Dependency Vulnerabilities** | **0 reported** across root, `client`, and `server` (`npm audit --omit=dev`) |
+| **Architecture & Visual Docs** | **20** Mermaid diagrams ([ARCHITECTURE.md](ARCHITECTURE.md)) · **12** live Vercel screenshots |
 
 ---
 
 ## Screenshot Showcase
 
-All screenshots below were captured directly from the live `v2.0.0` production deployment at [shopwise-q9d2.onrender.com](https://shopwise-q9d2.onrender.com).
+All screenshots below were captured directly from the live production deployment at [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app) *(historical Render `v2.0.0` screenshots remain archived under `docs/screenshots/v2/production/`)*.
 
 | Homepage — Light Mode | Homepage — Dark Mode |
 |---|---|
-| <img src="docs/screenshots/v2/production/01-home-light.png" alt="Shopwise+ live homepage in light mode" width="100%" /> | <img src="docs/screenshots/v2/production/02-home-dark.png" alt="Shopwise+ live homepage in dark mode" width="100%" /> |
+| <img src="docs/screenshots/vercel/production/01-home-light.png" alt="Shopwise+ live homepage in light mode on Vercel" width="100%" /> | <img src="docs/screenshots/vercel/production/02-home-dark.png" alt="Shopwise+ live homepage in dark mode on Vercel" width="100%" /> |
 
 | Natural-Language Search (`hybrid-local`) | Product Comparison |
 |---|---|
-| <img src="docs/screenshots/v2/production/04-semantic-search.png" alt="Natural-language search parsing category and budget filter" width="100%" /> | <img src="docs/screenshots/v2/production/05-compare.png" alt="Side-by-side product comparison page" width="100%" /> |
+| <img src="docs/screenshots/vercel/production/04-semantic-search.png" alt="Natural-language search parsing category and budget filter" width="100%" /> | <img src="docs/screenshots/vercel/production/06-compare.png" alt="Side-by-side product comparison page" width="100%" /> |
 
 | Product Details & Reviews | AI Shopping Assistant |
 |---|---|
-| <img src="docs/screenshots/v2/production/06-product-details-reviews.png" alt="Product details with specs, gallery, and reviews section" width="100%" /> | <img src="docs/screenshots/v2/production/09-ai-assistant.png" alt="Catalog-aware AI shopping assistant widget" width="100%" /> |
+| <img src="docs/screenshots/vercel/production/05-product-details-reviews.png" alt="Product details with specs, gallery, and reviews section" width="100%" /> | <img src="docs/screenshots/vercel/production/07-ai-assistant.png" alt="Catalog-aware AI shopping assistant widget" width="100%" /> |
 
 <details>
-<summary><strong>View additional production screenshots (Catalog, Wishlist, Cart, Login, Mobile)</strong></summary>
+<summary><strong>View additional production screenshots (Catalog, Wishlist, Cart, Login, Offline PWA, Mobile)</strong></summary>
 
 | Product Catalog | Mobile Storefront (`375×812`) |
 |---|---|
-| <img src="docs/screenshots/v2/production/03-products.png" alt="Product catalog with filters and sorting" width="100%" /> | <img src="docs/screenshots/v2/production/11-mobile-home.png" alt="Mobile responsive homepage at 375x812" width="100%" /> |
+| <img src="docs/screenshots/vercel/production/03-products.png" alt="Product catalog with filters and sorting" width="100%" /> | <img src="docs/screenshots/vercel/production/12-mobile-home.png" alt="Mobile responsive homepage at 375x812" width="100%" /> |
 
 | Wishlist | Shopping Cart |
 |---|---|
-| <img src="docs/screenshots/v2/production/07-wishlist.png" alt="Saved wishlist products" width="100%" /> | <img src="docs/screenshots/v2/production/08-cart.png" alt="Stock-aware shopping cart" width="100%" /> |
+| <img src="docs/screenshots/vercel/production/09-wishlist.png" alt="Saved wishlist products" width="100%" /> | <img src="docs/screenshots/vercel/production/10-cart.png" alt="Stock-aware shopping cart" width="100%" /> |
 
-| Sign-In & Google OAuth Fallback |
-|---|
-| <img src="docs/screenshots/v2/production/10-login-oauth.png" alt="Account sign-in screen with graceful Google OAuth fallback" width="52%" /> |
+| Sign-In & Google OAuth Fallback | PWA Offline Fallback |
+|---|---|
+| <img src="docs/screenshots/vercel/production/08-login-oauth.png" alt="Account sign-in screen with graceful Google OAuth fallback" width="100%" /> | <img src="docs/screenshots/vercel/production/11-pwa-offline.png" alt="CSP-clean PWA offline fallback screen" width="100%" /> |
 
 </details>
 
@@ -174,12 +174,12 @@ flowchart TB
     Admin["Administrator"]
   end
 
-  subgraph Edge["Cloud Hosting (Render Free — Node.js 22+)"]
-    FE["React 19 + Vite 8 Static SPA (dist/)"]
-    API["Express 5 API + Helmet CSP + Rate Limits"]
-    Auth["JWT / DB RBAC Middleware"]
+  subgraph Edge["Cloud Hosting (Vercel Hobby — Global CDN + bom1 Mumbai Function)"]
+    FE["React 19 + Vite 8 Static SPA (client/dist)"]
+    API["Express 5 Serverless Handler (api/index.js)"]
+    Auth["JWT / DB RBAC + Mongo Rate Limiter"]
     AI["Hybrid Search · Recommendations · AI Assistant"]
-    Comm["Orders · Coupons · Reservations · PDF · Outbox"]
+    Comm["Orders · Coupons · Reservations · PDF · Outbox · Cron"]
   end
 
   subgraph Data["Persistence"]
@@ -226,7 +226,7 @@ flowchart TB
 | **Security** | Helmet `8.3`, CORS, `express-rate-limit` `8.7` | CSP, HSTS, strict origin control, route rate limits, and NoSQL sanitization |
 | **PWA** | Web App Manifest, Service Worker (`sw.js`), `offline.html` | Installability, versioned static caching, update alerts, and safe offline fallback |
 | **Testing & QA** | `node:test`, `playwright-core` `1.66`, `lighthouse` `13.9` | Unit, DB outage, MongoDB integration, isolated browser E2E, and performance audits |
-| **Cloud & CI/CD** | Render Free, MongoDB Atlas M0, GitHub Actions (`ubuntu-latest`) | Automated CI with MongoDB 8, Playwright Chromium, secret scans, and zero-cost hosting |
+| **Cloud & CI/CD** | Vercel Hobby (`bom1`), MongoDB Atlas M0, GitHub Actions (`ubuntu-latest`) | Edge CDN + Express serverless function, daily Hobby cron, CI with MongoDB 8 & Playwright |
 
 ---
 
@@ -395,31 +395,32 @@ npm run test:e2e:all        # 5 isolated Playwright E2E suites (65 checks, temp 
 npm run audit:lighthouse    # Local production-build Lighthouse audit (mobile + desktop)
 ```
 
-### Verification Breakdown (`v2.0.0`)
-- **Automated Tests (Local & CI):** **56 / 56 PASS** (`8` outage/client + `48` backend integration/security)
+### Verification Breakdown (Post-Vercel Migration)
+- **Automated Tests (Local & CI):** **63 / 63 PASS** (`8` outage/client + `55` backend integration/security including `7` Vercel serverless tests)
 - **Browser E2E Suites (Local & CI):** **65 / 65 PASS** (`shopwise` 18, `sprint1` 9, `sprint2` 12, `sprint3` 13, `sprint4` 13)
-- **Live Production QA (`https://shopwise-q9d2.onrender.com`):** **16 / 16 PASS** (`0` console/page/network errors, `0px` overflow at `375`, `768`, `1366`, `1920`)
-- **Dependency Audits:** **0 vulnerabilities** (`npm audit --omit=dev` on root, `client`, `server`, plus root full audit at release)
+- **Live Production QA (`https://shopwise-plus.vercel.app`):** **17 / 17 PASS** (`0` console/page/unexpected network errors, `0px` overflow at `375`, `768`, `1366`, `1920`)
+- **Dependency Audits:** **0 vulnerabilities** (`npm audit --omit=dev` on root, `client`, `server`)
 
-### Live Production Lighthouse (`https://shopwise-q9d2.onrender.com`, warm instance)
+### Live Production Lighthouse Comparison (Vercel Hobby vs. Historical Render Free)
 
-| Page | Preset | Performance | Accessibility | Best Practices | SEO | LCP | CLS |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Homepage (`/`) | Mobile | **94** | **100** | **100** | **100** | 2.4 s | 0.005 |
-| Homepage (`/`) | Desktop | **99** | **100** | **100** | **100** | 0.8 s | 0.001 |
-| Products (`/products`) | Mobile | **98** | **100** | **100** | **100** | 1.9 s | 0.001 |
-| Product Detail (`/products/:id`) | Mobile | **92** | **100** | **100** | **100** | 2.8 s | 0.098 |
+| Page | Preset | Vercel Perf | Render Perf *(Historical)* | A11y / BP / SEO | Vercel LCP | Vercel CLS | Vercel TTFB |
+|---|---|---:|---:|---|---:|---:|---:|
+| Homepage (`/`) | Mobile | **99** | 94 | **100 / 100 / 100** | 1.7 s | 0.005 | 30 ms |
+| Homepage (`/`) | Desktop | **100** | 99 | **100 / 100 / 100** | 0.6 s | 0.002 | 30 ms |
+| Products (`/products`) | Mobile | **99** | 98 | **100 / 100 / 100** | 1.7 s | **0** | 30 ms |
+| Product Detail (`/products/:id`) | Mobile | **93** | 92 | **100 / 100 / 100** | 2.7 s | 0.099 | 30 ms |
 
 ---
 
 ## Deployment
 
-Shopwise+ `v2.0.0` runs on **Render Free** (native Node.js web service, [render.yaml](render.yaml)) backed by **MongoDB Atlas M0 Free** (`shopwise-prod`), with **GitHub Actions** ([ci.yml](.github/workflows/ci.yml)) running clean installs, builds, MongoDB tests, Playwright Chromium E2E suites, secret scans, and dependency audits on every push and pull request.
+Shopwise+ runs as a **single Vercel Hobby project** ([vercel.json](vercel.json)): static Vite output served from the global Edge CDN (`30 ms` root TTFB) and the Express 5 API deployed as a Node.js Function in **`bom1` (Mumbai)** (`api/index.js`) backed by **MongoDB Atlas M0 Free** (`shopwise-prod`). **GitHub Actions** ([ci.yml](.github/workflows/ci.yml)) runs clean installs, builds, MongoDB tests, 5 isolated Playwright E2E suites, secret scans, and audits on every push and PR.
 
-- **Live URL:** https://shopwise-q9d2.onrender.com
-- **Health Check:** `GET /api/health` (HTTPS via Cloudflare edge with HSTS)
-- **Total Hosting Cost:** **$0/month** *(Render Free sleeps after 15 min idle; first wake request takes ~30–60s)*
-- **Guides:** [V2_PRODUCTION_DEPLOYMENT_REPORT.md](V2_PRODUCTION_DEPLOYMENT_REPORT.md) · [MAINTENANCE_GUIDE.md](MAINTENANCE_GUIDE.md) · [V2_MIGRATION_GUIDE.md](V2_MIGRATION_GUIDE.md)
+- **Live URL:** https://shopwise-plus.vercel.app
+- **Health Check:** `GET /api/health` (`runtime: "vercel-serverless"`, `database: "connected"`, `152–263 ms` TTFB)
+- **Rollback Host:** Render Free service (`https://shopwise-q9d2.onrender.com`) preserved as standby rollback pending explicit decommissioning approval
+- **Total Hosting Cost:** **$0/month** *(Vercel Hobby + MongoDB Atlas M0 Free)*
+- **Guides:** [VERCEL_MIGRATION_REPORT.md](VERCEL_MIGRATION_REPORT.md) · [VERCEL_DEPLOYMENT_GUIDE.md](VERCEL_DEPLOYMENT_GUIDE.md) · [VERCEL_ROLLBACK_GUIDE.md](VERCEL_ROLLBACK_GUIDE.md) · [MAINTENANCE_GUIDE.md](MAINTENANCE_GUIDE.md)
 
 ---
 
@@ -427,17 +428,20 @@ Shopwise+ `v2.0.0` runs on **Render Free** (native Node.js web service, [render.
 
 | Component | Status | Notes |
 |---|---|---|
-| MongoDB Atlas (`shopwise-prod`) | **Active** | Connected live with 6 enriched catalog products |
-| Render Free Web Service | **Active** | Serving HTTPS `v2.0.0` (`daaaaae`+) |
+| MongoDB Atlas (`shopwise-prod`) | **Active** | Connected live from Vercel `bom1` with 6 enriched catalog products |
+| Vercel Hobby (`shopwise-plus`) | **Active** | Edge CDN + Express 5 serverless function (`maxDuration: 30`) |
+| Shared MongoDB Rate Limiter | **Active** | Atomic `RateLimitCounter` TTL collection across instances |
+| Daily Maintenance Cron (`0 3 * * *`) | **Active** | Protected by `CRON_SECRET` (`401` verified live without auth) |
 | GitHub Actions CI | **Active** | Runs unit, integration, 5 E2E suites, secret scan, and audits |
 | Hybrid-Local Search & Recommendations | **Active** | Deterministic, zero paid API required |
 | Deterministic AI Assistant | **Active** | Catalog-aware fallback live on public demo |
+| Render Free Standby | **Rollback Only** | Preserved online pending explicit decommissioning approval |
 | Razorpay Sandbox (`PAYMENT_MODE=test`) | **Intentionally disabled** | Pending external `rzp_test_*` credentials; live keys blocked |
 | Google OAuth / OIDC | **Intentionally disabled** | Backend RS256 JWKS verifier ready; pending `GOOGLE_CLIENT_ID` |
 | Resend Email Delivery | **Intentionally disabled** | Outbox verified locally (`preview`); pending `EMAIL_API_KEY` |
 | Cloudinary Image Storage | **Intentionally disabled** | Local dev verified; prod pending Cloudinary credentials |
 | OpenAI Live API | **Intentionally disabled** | Pending `OPENAI_API_KEY`; demo fallback active |
-| Local Docker Verification | **Blocked locally** | Docker Desktop daemon stopped (non-blocking for Render native Node) |
+| Local Docker Verification | **Blocked locally** | Docker Desktop daemon stopped (non-blocking for Vercel) |
 
 ---
 
@@ -445,15 +449,18 @@ Shopwise+ `v2.0.0` runs on **Render Free** (native Node.js web service, [render.
 
 | Document | Description |
 |---|---|
+| [VERCEL_MIGRATION_REPORT.md](VERCEL_MIGRATION_REPORT.md) | Complete Render-to-Vercel migration summary, metrics, and status |
+| [VERCEL_QA_REPORT.md](VERCEL_QA_REPORT.md) | Live Vercel production QA results (`17/17`), latencies, and Lighthouse |
+| [VERCEL_DEPLOYMENT_GUIDE.md](VERCEL_DEPLOYMENT_GUIDE.md) | Step-by-step Vercel Hobby deployment and environment guide |
+| [VERCEL_MIGRATION_PLAN.md](VERCEL_MIGRATION_PLAN.md) | Serverless architecture evaluation, compatibility audit, and plan |
+| [VERCEL_ROLLBACK_GUIDE.md](VERCEL_ROLLBACK_GUIDE.md) | Zero-downtime rollback procedure back to Render |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 20 Mermaid diagrams covering frontend, backend, schemas, AI, payments, PWA, and CI/CD |
 | [API_REFERENCE.md](API_REFERENCE.md) | Complete REST API endpoint, auth, and rate-limit reference |
 | [V2_SECURITY_REPORT.md](V2_SECURITY_REPORT.md) | Security controls, cryptography, upload/PWA boundaries, and known limitations |
-| [V2_PRODUCTION_DEPLOYMENT_REPORT.md](V2_PRODUCTION_DEPLOYMENT_REPORT.md) | Live `v2.0.0` verification, Lighthouse results, and production config summary |
+| [V2_PRODUCTION_DEPLOYMENT_REPORT.md](V2_PRODUCTION_DEPLOYMENT_REPORT.md) | Historical `v2.0.0` Render verification and production config summary |
 | [V2_MIGRATION_GUIDE.md](V2_MIGRATION_GUIDE.md) | Additive `v1.0.0 → v2.0.0` migration, Atlas export, and rollback procedure |
-| [V2_DEPLOYMENT_CHECKLIST.md](V2_DEPLOYMENT_CHECKLIST.md) | Safe environment defaults and release checklist |
-| [V2_RELEASE_NOTES.md](V2_RELEASE_NOTES.md) | Summary of `v2.0.0` features and verification |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current verified feature and deployment status |
-| [CHANGELOG.md](CHANGELOG.md) | Version history across `v1.0.0` and `v2.0.0` |
+| [CHANGELOG.md](CHANGELOG.md) | Version history across `v1.0.0`, `v2.0.0`, and Vercel migration |
 | [MAINTENANCE_GUIDE.md](MAINTENANCE_GUIDE.md) | Health checks, backups, credential rotation, CI troubleshooting, and shutdown |
 | [CAREER_PORTFOLIO.md](CAREER_PORTFOLIO.md) | Resume bullets, LinkedIn drafts, and GitHub profile blurb |
 | [INTERVIEW_PREPARATION.md](INTERVIEW_PREPARATION.md) | 80 implementation-grounded technical interview Q&As |
@@ -463,11 +470,12 @@ Shopwise+ `v2.0.0` runs on **Render Free** (native Node.js web service, [render.
 
 ## Known Limitations
 
-- **Free-tier cold starts:** Render Free sleeps after 15 minutes idle, adding ~30–60s to the first request.
+- **Serverless cold starts & Hobby cron limit:** Occasional cold-start latency can occur after idle periods, and Vercel Hobby restricts scheduled cron jobs to once per day (`0 3 * * *`) — mitigated by throttled request-triggered reservation reconciliation.
+- **Atlas IP allowlist trade-off:** Vercel Hobby has no static outbound IPs; DB security relies on TLS, strong rotated password, and `readWrite` scoped strictly to `shopwise-prod`.
+- **PWA origin change:** Users who previously installed Shopwise+ from the Render origin must uninstall and reinstall from `https://shopwise-plus.vercel.app`.
 - **Small demonstration catalog:** Six curated products seeded for portfolio exploration.
 - **Optional integrations pending credentials:** Razorpay sandbox, Google OAuth, Resend live email, Cloudinary storage, and live OpenAI remain disabled until configured.
 - **Manual refund reconciliation:** `refund_pending` orders flag captured payments awaiting review; automated refunds are not implemented.
-- **Single-instance rate limiting:** In-memory store resets on restarts (Redis recommended when scaling horizontally).
 - **Local Docker verification pending:** Docker Desktop daemon is stopped locally.
 - **Search & recommendations scope:** Uses deterministic hybrid-local matching and content-based signals rather than neural embeddings or collaborative filtering.
 

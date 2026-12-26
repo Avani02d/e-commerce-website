@@ -1,6 +1,6 @@
 # Shopwise+ v2.0.0 — Demonstration Scripts
 
-**Live URL:** https://shopwise-q9d2.onrender.com *(Wake instance 60s before recording if idle!)*  
+**Live URL:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` — fast edge delivery, occasional serverless cold start possible)*  
 **Important:** Never expose admin credentials, `MONGO_URI`, or personal emails during demos.
 
 ---

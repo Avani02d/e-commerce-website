@@ -1,7 +1,7 @@
 # Shopwise+ v2.0.0 — Maintenance & Operations Guide
 
 ## Recommended Maintenance Schedule
-- **Weekly (2 min):** Visit https://shopwise-q9d2.onrender.com/api/health and verify `{"ok":true,"database":"connected"}`. Glance at Render **Logs** for repeated errors or memory spikes.
+- **Weekly (2 min):** Visit https://shopwise-plus.vercel.app/api/health and verify `{"ok":true,"runtime":"vercel-serverless","database":"connected"}`. Check Vercel **Runtime Logs** for errors. *(Render standby: https://shopwise-q9d2.onrender.com/api/health)*
 - **Monthly (10 min):** Run `npm audit --omit=dev` (root, `client`, `server`) + `npm audit --audit-level=high`, check Atlas M0 storage usage (512 MB cap), and confirm Dependabot/GitHub security alerts are clear.
 - **Quarterly / On Demand:** Rotate `JWT_SECRET` (invalidates active sessions cleanly) and `shopwise_app` Atlas password (update both Atlas Database Access and Render Environment in sync).
 
@@ -44,7 +44,7 @@ Store backups securely **outside Git** (never commit dumps containing user email
 | Provider | Required Env Vars | Cost Note |
 |---|---|---|
 | Razorpay Test Mode | `PAYMENT_MODE=test`, `VITE_ENABLE_PAYMENTS=true`, `ALLOW_LIVE_PAYMENTS=false`, `RAZORPAY_KEY_ID` (`rzp_test_*`), `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Free sandbox |
-| Google OAuth | `GOOGLE_CLIENT_ID` (add origin `https://shopwise-q9d2.onrender.com` in Google Cloud Console) | Free |
+| Google OAuth | `GOOGLE_CLIENT_ID` (add origin `https://shopwise-plus.vercel.app` in Google Cloud Console) | Free |
 | Resend Email | `EMAIL_MODE=live`, `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` | Free tier limits |
 | Cloudinary Images | `IMAGE_STORAGE_MODE=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Free tier limits |
 | OpenAI Live | `OPENAI_API_KEY`, `OPENAI_MODEL` | Paid per token — monitor spend caps |

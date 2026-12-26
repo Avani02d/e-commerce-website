@@ -263,11 +263,24 @@ flowchart LR
   E2E --> ProdBuild["Rebuild production-safe + secret scan + API smoke test + npm audit"]
 ```
 
-## 20. Cloud Deployment Architecture
+## 20. Cloud Deployment Architecture (Historical Render / Standby Rollback)
 
 ```mermaid
 flowchart LR
   GH["GitHub main (tag v2.0.0)"] -->|"Auto-deploy"| Render["Render Free Web Service (Node 22+, PORT=10000)"]
   Render -->|"TLS + IP Allowlist"| Atlas[("MongoDB Atlas M0 (shopwise-prod)")]
   Users["Public HTTPS Visitors"] -->|"Cloudflare Edge + HSTS"| Render
+```
+
+## 21. Vercel Serverless Production Architecture (Active)
+
+```mermaid
+flowchart LR
+  Users["Public HTTPS Visitors"] -->|"Edge CDN (30 ms TTFB)"| CDN["Vercel Edge (client/dist + PWA assets)"]
+  Users -->|"/api/* same-origin"| Fn["Vercel Function bom1 (api/index.js + Express 5)"]
+  Cron["Vercel Cron (0 3 * * *)"] -->|"Bearer CRON_SECRET"| Fn
+  Fn -->|"Cached Pool maxPoolSize=5 (TLS)"| Atlas[("MongoDB Atlas M0 (shopwise-prod)")]
+  Fn -->|"Atomic TTL Counters"| RL[("RateLimitCounter Collection")]
+  GH["GitHub main (PR #2+)"] -->|"Auto-deploy"| CDN
+  GH -->|"Auto-deploy"| Fn
 ```

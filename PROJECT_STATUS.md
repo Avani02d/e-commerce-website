@@ -17,11 +17,13 @@
 - Multi-stage non-root Dockerfile with health check, MongoDB Compose health check, hardened Render blueprint, and GitHub Actions CI with automated MongoDB-backed security regression tests
 - Zero high/critical production dependency vulnerabilities across root, client, and server
 
-## Live Deployment (`v2.0.0`)
+## Live Deployment (Vercel Hobby — Migrated from Render)
 
-- **Public URL:** https://shopwise-q9d2.onrender.com (Render Free Web Service + MongoDB Atlas M0 `shopwise-prod`, 6 enriched products live)
-- **Live Lighthouse (warm instance):** Home Mobile **`94/100/100/100`**, Home Desktop **`99/100/100/100`**, Products Mobile **`98/100/100/100`**, Product Detail Mobile **`92/100/100/100`**
-- **Live QA:** **16 / 16 PASS** (`0` console/page/network errors, `0px` overflow at `375`/`768`/`1366`/`1920`)
+- **Public URL:** https://shopwise-plus.vercel.app (Vercel Hobby `bom1` Mumbai + MongoDB Atlas M0 `shopwise-prod`, 6 enriched products live)
+- **Rollback Host:** https://shopwise-q9d2.onrender.com (Render Free preserved pending explicit decommissioning approval)
+- **Live Lighthouse (Vercel):** Home Mobile **`99/100/100/100`**, Home Desktop **`100/100/100/100`**, Products Mobile **`99/100/100/100`**, Product Detail Mobile **`93/100/100/100`** (`30 ms` root TTFB)
+- **Live QA:** **17 / 17 PASS** (`0` console/page/unexpected network errors, `0px` overflow at `375`/`768`/`1366`/`1920`)
+- **Total Verified Checks:** **145 / 145** (`63` automated incl. `7` serverless tests + `65` isolated E2E + `17` live QA)
 - **Payments:** `PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`, `ALLOW_LIVE_PAYMENTS=false`
 - **Email / Images / OAuth / AI:** `EMAIL_MODE=disabled`, `IMAGE_STORAGE_MODE=disabled`, `GOOGLE_CLIENT_ID` unset, AI catalog-aware demo fallback active
 

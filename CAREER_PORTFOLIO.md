@@ -1,6 +1,6 @@
 # Shopwise+ v2.0.0 — Career Portfolio & Resume Kit
 
-**Live Website:** https://shopwise-q9d2.onrender.com  
+**Live Website:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` + MongoDB Atlas M0; Render preserved as rollback)*  
 **GitHub Repository:** https://github.com/Avani02d/e-commerce-website  
 **Release:** `v2.0.0` · **License:** MIT
 
@@ -37,7 +37,7 @@ Shopwise+ `v2.0.0` is a production-deployed portfolio application demonstrating 
 > • **Admin intelligence & docs:** MongoDB aggregation analytics strictly separating live revenue from simulated COD/mock/test-mode orders, formula-safe CSV exports, in-memory `pdfkit` summaries, durable email outbox, and SHA-256 single-use password reset.
 > • **Installable PWA & verified quality:** Strict private-API service-worker exclusions, **137/137 verified checks** (56 automated + 65 isolated Playwright E2E in CI + 16 live HTTPS QA), **0 dependency vulnerabilities**, and warm live Lighthouse scores of **94–99 Performance / 100 Accessibility / 100 Best Practices / 100 SEO**.
 >
-> Live Demo: https://shopwise-q9d2.onrender.com  
+> Live Demo: https://shopwise-plus.vercel.app  
 > GitHub: https://github.com/Avani02d/e-commerce-website  
 > *(Demo note: online payments are intentionally disabled; Render Free sleeps when idle.)*
 >
