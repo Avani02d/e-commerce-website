@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import { productsApi, uploadsApi } from "../services/api";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { productsApi, uploadsApi } from "../../services/api";
 
 const emptyForm = { name: "", category: "", price: "", stock: "", description: "" };
 

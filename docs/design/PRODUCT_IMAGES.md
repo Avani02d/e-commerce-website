@@ -32,8 +32,8 @@ All photographs were generated as original, watermark-free, logo-free studio ima
 The target brief asked for 3–5 angles per product. During generation, the image-generation API returned `RESOURCE_EXHAUSTED` (HTTP 429) / `UNAVAILABLE` (HTTP 503) quota caps on the additional 3rd angles after successfully producing **12 original distinct photographs** (`hero` + `primary` for all 6 products + `2nd distinct angle/lifestyle` for 5 of 6 products). Per quota policy, errors were not retried; a clean macro crop of the original mug studio photo completes `ceramic-pour-over-mug-2.webp`. **Zero broken URLs exist.** Additional 3rd/4th lifestyle angles can be added seamlessly later once generation quota resets.
 
 ## 3. Safe, Idempotent Database Migration
-- Script: [`server/scripts/attachProductImages.js`](server/scripts/attachProductImages.js)
+- Script: [`server/scripts/attachProductImages.js`](../../server/scripts/attachProductImages.js)
 - Updates **only** `image` and `images` fields for the 6 seeded products.
 - Skips products with custom admin-uploaded assets (`assetId` not starting with `static:`).
 - Never modifies `_id`, `price`, `stock`, `reviews`, or `orders`.
-- [`client/src/utils/productMedia.js`](client/src/utils/productMedia.js) resolves DB-uploaded `images[]` first and falls back transparently to bundled WebP assets so Preview & local dev display full studio photography without touching production records.
+- [`client/src/utils/productMedia.js`](../../client/src/utils/productMedia.js) resolves DB-uploaded `images[]` first and falls back transparently to bundled WebP assets so Preview & local dev display full studio photography without touching production records.

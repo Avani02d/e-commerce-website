@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useCompare } from "../context/CompareContext.jsx";
 import { productsApi } from "../services/api";
 import { getPrimaryImage } from "../utils/productMedia.js";
-import { IconArrowRight, IconStar } from "./Icons.jsx";
+import { IconArrowRight, IconStar } from "../components/common/Icons.jsx";
 
 function valuesDiffer(list) {
   return new Set(list.map((v) => String(v ?? ""))).size > 1;

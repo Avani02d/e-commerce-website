@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import { reviewsApi } from "../services/api";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { reviewsApi } from "../../services/api";
 
 function Stars({ value, size = "normal" }) {
   const rounded = Math.round(value);

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Preview Branch
+- **Changed:** Reorganized repository structure into a clean `docs/` hierarchy (`architecture/`, `api/`, `guides/`, `design/`, `security/`, `testing/`, `portfolio/`, `releases/`, `reports/`, `archive/`), grouped `client/src/components/` by responsibility, moved route-level views to `client/src/pages/`, and added `images/` to `vercel.json` SPA exclusions.
+- **Added:** `docs/README.md`, `docs/assets/social-preview.png`, redesigned `docs/assets/banner.svg`, redesigned `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, and `.github/dependabot.yml`.
+- **Added (v3.0 preview branch, not yet merged/tagged):** Editorial light/dark design system, 13 bundled WebP studio product images (`490.5 KB`), Quick View modal, Cart Drawer, fullscreen product gallery Lightbox, and unified `AdminSidebar`.
+
 ## [v2.1.0] — Released & Live (2026-12-26)
 - **Changed:** Migrated primary cloud hosting from Render Free to **Vercel Hobby** (`https://shopwise-plus.vercel.app`, single project: `client/dist` on Edge CDN + Express 5 via `api/index.js` in `bom1` Mumbai) while retaining MongoDB Atlas M0 (`shopwise-prod`).
 - **Added:** Global cached MongoDB connection pooling with failure recovery and model reuse guards across all 10 existing Mongoose models.

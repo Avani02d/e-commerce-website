@@ -5,7 +5,7 @@ import { useCart } from "../context/CartContext.jsx";
 import { useCompare } from "../context/CompareContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
-import ReviewSection from "./ReviewSection.jsx";
+import ReviewSection from "../components/product/ReviewSection.jsx";
 import { productsApi, recommendationsApi } from "../services/api";
 import { getPrimaryImage, getProductGallery, getProductTone } from "../utils/productMedia.js";
 import {
@@ -16,7 +16,7 @@ import {
   IconCompare,
   IconHeart,
   IconStar
-} from "./Icons.jsx";
+} from "../components/common/Icons.jsx";
 
 function saveLocalRecentView(productId) {
   try {
