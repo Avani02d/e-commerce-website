@@ -1,0 +1,5 @@
+{
+  "name": "shopwise-vercel-api",
+  "private": true,
+  "type": "module"
+}

@@ -7,9 +7,12 @@ import Order from "../models/Order.js";
 import User from "../models/User.js";
 import { markCouponRedeemed } from "../services/couponService.js";
 import { enqueueNotification } from "../services/notificationService.js";
+import { reconcileExpiredOrdersIfDue } from "../services/reservationService.js";
 
-function notifyPaymentConfirmed(order) {
-  User.findById(order.user)
+const IS_SERVERLESS = () => process.env.VERCEL === "1" || process.env.SERVERLESS === "true";
+
+async function notifyPaymentConfirmed(order) {
+  const work = User.findById(order.user)
     .select("email")
     .lean()
     .then((u) => {
@@ -26,6 +29,9 @@ function notifyPaymentConfirmed(order) {
       });
     })
     .catch((error) => console.error("[notification] payment_confirmed failed:", error.message));
+  if (IS_SERVERLESS()) {
+    await work;
+  }
 }
 
 function getRazorpayClient() {
@@ -75,6 +81,7 @@ export async function createPaymentOrder(req, res) {
   if (mode === "disabled") {
     return res.status(503).json({ message: "Online payments are currently disabled" });
   }
+  await reconcileExpiredOrdersIfDue();
 
   const { orderId } = req.body || {};
   if (typeof orderId !== "string" || !mongoose.isValidObjectId(orderId)) {
@@ -189,6 +196,7 @@ export async function verifyPayment(req, res) {
   if (mode === "disabled") {
     return res.status(503).json({ message: "Online payments are currently disabled" });
   }
+  await reconcileExpiredOrdersIfDue();
 
   const { orderId, paymentId, signature } = req.body || {};
   const paymentOrderId = req.body?.paymentOrderId || req.body?.razorpayOrderId;
@@ -318,7 +326,7 @@ export async function verifyPayment(req, res) {
 
     await Cart.findOneAndDelete({ user: req.user.id });
     await markCouponRedeemed(updated._id);
-    notifyPaymentConfirmed(updated);
+    await notifyPaymentConfirmed(updated);
 
     return res.json({
       verified: true,
@@ -355,6 +363,7 @@ export async function handleRazorpayWebhook(req, res) {
   if (!timingSafeHexEqual(expected, signature)) {
     return res.status(400).json({ message: "Invalid webhook signature" });
   }
+  await reconcileExpiredOrdersIfDue();
 
   let payload;
   try {
@@ -423,7 +432,7 @@ export async function handleRazorpayWebhook(req, res) {
     );
     await Cart.findOneAndDelete({ user: order.user });
     await markCouponRedeemed(order._id);
-    notifyPaymentConfirmed(order);
+    await notifyPaymentConfirmed(order);
     return res.status(200).json({ received: true, processed: event });
   }
 

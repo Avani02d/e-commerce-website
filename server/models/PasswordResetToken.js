@@ -12,4 +12,4 @@ const passwordResetTokenSchema = new mongoose.Schema(
 
 passwordResetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 3600 });
 
-export default mongoose.model("PasswordResetToken", passwordResetTokenSchema);
+export default mongoose.models.PasswordResetToken || mongoose.model("PasswordResetToken", passwordResetTokenSchema);

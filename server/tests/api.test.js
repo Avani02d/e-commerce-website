@@ -767,7 +767,7 @@ describe("Orders, stock consistency, and Payment Security", () => {
   });
 
   it("enforces rate limiting on POST /api/orders", async () => {
-    const limitedApp = createApp({ rateLimitOverrides: { orders: 2, api: 100 } });
+    const limitedApp = createApp({ rateLimitPrefix: "orders-limit-test", rateLimitOverrides: { orders: 2, api: 100 } });
     const limitedServer = await new Promise((resolve) => {
       const s = limitedApp.listen(0, "127.0.0.1", () => resolve(s));
     });
@@ -806,7 +806,7 @@ describe("AI assistant demo fallback & rate limiting", () => {
   });
 
   it("enforces rate limits on authentication endpoints", async () => {
-    const limitedApp = createApp({ rateLimitOverrides: { auth: 2, api: 100 } });
+    const limitedApp = createApp({ rateLimitPrefix: "auth-limit-test", rateLimitOverrides: { auth: 2, api: 100 } });
     const limitedServer = await new Promise((resolve) => {
       const s = limitedApp.listen(0, "127.0.0.1", () => resolve(s));
     });

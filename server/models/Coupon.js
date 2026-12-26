@@ -23,4 +23,4 @@ const couponSchema = new mongoose.Schema(
 
 couponSchema.index({ isActive: 1, expiresAt: 1 });
 
-export default mongoose.model("Coupon", couponSchema);
+export default mongoose.models.Coupon || mongoose.model("Coupon", couponSchema);

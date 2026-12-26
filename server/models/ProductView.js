@@ -12,4 +12,4 @@ const productViewSchema = new mongoose.Schema(
 productViewSchema.index({ user: 1, product: 1 }, { unique: true });
 productViewSchema.index({ user: 1, viewedAt: -1 });
 
-export default mongoose.model("ProductView", productViewSchema);
+export default mongoose.models.ProductView || mongoose.model("ProductView", productViewSchema);
