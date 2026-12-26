@@ -60,6 +60,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | [PROJECT_STATUS.md](reports/PROJECT_STATUS.md) | Current implementation status across live `v2.1.0` and pending external integrations |
 | [V3.1_REFINEMENT_REPORT.md](reports/V3.1_REFINEMENT_REPORT.md) | Resolution matrix, recommendation tests, and screenshots for the `v3.1.0` refinement branch |
 | [V3_PRODUCTION_RELEASE_REPORT.md](reports/V3_PRODUCTION_RELEASE_REPORT.md) | Final production release report for `v3.0.0` |
+| [REPOSITORY_RESTRUCTURE_REPORT.md](reports/REPOSITORY_RESTRUCTURE_REPORT.md) | Complete before/after log of the repository organization, moves, link checks, and verification |
 
 ## Portfolio & Career Resources
 
