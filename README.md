@@ -11,7 +11,7 @@
 An AI-assisted e-commerce platform combining an editorial 3D product experience, natural-language search, personalized recommendations, secure commerce workflows, admin analytics, and serverless deployment on Vercel.
 
 <p>
-  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v3.0.0"><img src="https://img.shields.io/badge/Release-v3.0.0-101010?style=flat-square" alt="Release v3.0.0" /></a>
+  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v3.1.0"><img src="https://img.shields.io/badge/Release-v3.1.0-101010?style=flat-square" alt="Release v3.1.0" /></a>
   <a href="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml"><img src="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI" /></a>
   <a href="https://shopwise-plus.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel%20(bom1)-b85c39?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo on Vercel" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5c5852?style=flat-square" alt="MIT License" /></a>
@@ -29,7 +29,7 @@ An AI-assisted e-commerce platform combining an editorial 3D product experience,
 
 </div>
 
-> **Public Demo Notice:** Live production runs **`v3.0.0`** on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`). Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls remain intentionally disabled. Demonstration COD orders do not collect money or ship physical goods.
+> **Public Demo Notice:** Live production runs **`v3.1.0`** on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`). Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls remain intentionally disabled. Demonstration COD orders do not collect money or ship physical goods.
 
 ---
 
@@ -41,20 +41,20 @@ Shoppers can inspect the featured **Studio Wireless Headphones** in interactive 
 
 ---
 
-## Verified `v3.0.0` Achievements
+## Verified `v3.1.0` Achievements
 
-Measured live against [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app) (`bom1` Edge CDN) and local isolated test runs. Historical `v2.1.0` results are preserved separately in [`docs/testing/VERCEL_QA_REPORT.md`](docs/testing/VERCEL_QA_REPORT.md).
+Measured live against [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app) (`bom1` Edge CDN) and local isolated test runs. Historical `v2.1.0` and `v3.0.0` results remain in [`docs/testing/VERCEL_QA_REPORT.md`](docs/testing/VERCEL_QA_REPORT.md) and [`docs/reports/V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md).
 
-| Page / Metric | Live `v3.0.0` Result |
+| Page / Metric | Live `v3.1.0` Result |
 |---|---|
-| **Homepage Desktop Lighthouse** | **97** Perf · **100** A11y · **100** BP · **100** SEO (`1.0 s` LCP · `0 ms` TBT · `0.006` CLS · `30 ms` TTFB) |
-| **Homepage Mobile Lighthouse** | **98** Perf · **100** A11y · **100** BP · **100** SEO (`2.3 s` LCP · `10 ms` TBT · `0` CLS · `30 ms` TTFB) |
-| **Product Catalog Mobile Lighthouse** | **95** Perf · **100** A11y · **100** BP · **100** SEO (`2.8 s` LCP · `0 ms` TBT · `0` CLS · `30 ms` TTFB) |
-| **Product Details (Mug) Mobile** | **96** Perf · **100** A11y · **96** BP · **100** SEO (`2.6 s` LCP · `0 ms` TBT · `0.01` CLS · `30 ms` TTFB) |
-| **Product Details (3D Headphones) Mobile** | **98** Perf · **100** A11y · **96** BP · **100** SEO (`2.1 s` LCP · `0 ms` TBT · `0.01` CLS · `30 ms` TTFB) |
+| **Homepage Desktop Lighthouse** | **95** Perf · **100** A11y · **100** BP · **100** SEO (`1.1 s` LCP · `0 ms` TBT · `0.006` CLS · `30 ms` TTFB) |
+| **Homepage Mobile Lighthouse** | **97** Perf · **100** A11y · **100** BP · **100** SEO (`2.4 s` LCP · `0 ms` TBT · `0` CLS · `40 ms` TTFB) |
+| **Product Catalog Mobile Lighthouse** | **96** Perf · **100** A11y · **100** BP · **100** SEO (`2.6 s` LCP · `0 ms` TBT · `0` CLS · `30 ms` TTFB) |
+| **Product Details (Mug) Mobile** | **97** Perf · **100** A11y · **100** BP · **100** SEO (`2.4 s` LCP · `0 ms` TBT · `0` CLS · `30 ms` TTFB) |
+| **Product Details (3D Headphones) Mobile** | **96** Perf · **100** A11y · **100** BP · **100** SEO (`2.5 s` LCP · `0 ms` TBT · `0.072` CLS · `30 ms` TTFB) |
 | **Automated & Browser Checks** | **128 / 128** local (`63` unit/server + `65` isolated E2E) + live non-destructive QA |
 | **Production Vulnerabilities** | **0 high/critical** across root, `client`, and `server` (`npm audit --omit=dev`) |
-| **Bundle Discipline** | `107.02 kB` gzip initial JS · Three.js isolated in async chunk (`142.36 kB` gzip) |
+| **Bundle Discipline** | `106.96 kB` gzip initial JS · Three.js isolated in async chunk (`142.36 kB` gzip) |
 
 ---
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [v3.1.0] — Released & Live (2026-12-26)
+- **Improved:** Tightened hero spacing (`max-height: 440px`) so `Selected goods` starts naturally above the fold on `1366×768` and `1440×900` displays.
+- **Changed:** Removed duplicate `Cart 0` link from `<nav>` (single Cart Drawer button with badge count); search icon routes to `/products?focus=search`.
+- **Fixed:** Rewrote recommendation scoring (`0.50` category + `0.30` tags + `0.20` text; `0.08` price only when overlap exists) with `SIMILAR_THRESHOLD = 0.22` — Headphones returns `0` unrelated items, Canvas Tote returns `Compact Laptop Sleeve (0.641)`.
+- **Removed:** Developer-facing UI labels (`Mode: hybrid-local`, `Keyword match`, `Viewed N time(s)`, `Content-based picks`, `Details straight from the catalog`), duplicate heart icon on product details, and empty-state review filter dropdowns.
+- **Improved:** Dropped redundant WebGL probe context and switched to `powerPreference: "default"` + `failIfMajorPerformanceCaveat: false` (static fallback preserved).
+- **Improved:** Immediate `Searching…` feedback before debounce resolves and improved dark-mode `--muted` contrast (`#b3afa9`).
+- **Verified:** `128 / 128` local checks, live security probes (`401`/`503`), and live Vercel `bom1` Lighthouse **`100` A11y · `100` BP · `100` SEO · `0 ms` TBT** across all 5 audited pages (`95–97` Performance).
+
 ## [v3.0.0] — Released & Live (2026-12-26)
 
 ### Added
