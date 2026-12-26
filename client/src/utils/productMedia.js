@@ -68,6 +68,10 @@ export function getSecondaryImage(product) {
   return gallery.find((img) => img.url !== primary?.url) || gallery[1] || null;
 }
 
+export function hasVerified3DModel(product) {
+  return String(product?.name || "").trim().toLowerCase() === "studio wireless headphones";
+}
+
 export function getProductTone(product) {
   if (product?.tone) return product.tone;
   const cat = (product?.category || "").toLowerCase();

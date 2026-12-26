@@ -29,7 +29,11 @@ Welcome to the central documentation index for **Shopwise+**.
 
 | Document | Description |
 |---|---|
-| [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) | Light/dark CSS custom property tokens, typography, motion, and breakpoints *(v3.0 preview branch)* |
+| [CREATIVE_DIRECTION.md](design/CREATIVE_DIRECTION.md) | Editorial art direction, palette, typography, and AI slop removal summary *(3D redesign branch)* |
+| [MOTION_DESIGN_SYSTEM.md](design/MOTION_DESIGN_SYSTEM.md) | Motion tokens, scroll storytelling, card tilt, and reduced-motion guards *(3D redesign branch)* |
+| [3D_ASSET_GUIDE.md](design/3D_ASSET_GUIDE.md) | Procedural Three.js pipeline, verified model scope, and lazy bundle budget *(3D redesign branch)* |
+| [ASSET_LICENSES.md](design/ASSET_LICENSES.md) | Licensing & attribution for photography, procedural 3D, fonts, and libraries |
+| [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) | Light/dark CSS custom property tokens, typography, motion, and breakpoints |
 | [UI_UX_REDESIGN_PLAN.md](design/UI_UX_REDESIGN_PLAN.md) | Audit and planned UX improvements for the v3.0 storefront redesign *(v3.0 preview branch)* |
 | [PRODUCT_IMAGES.md](design/PRODUCT_IMAGES.md) | Original WebP studio photography inventory and safe idempotent DB image script *(v3.0 preview branch)* |
 | [FRONTEND_REDESIGN_REPORT.md](design/FRONTEND_REDESIGN_REPORT.md) | Summary of frontend redesign components, interactions, and accessibility fixes *(v3.0 preview branch)* |
@@ -46,6 +50,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [VERCEL_QA_REPORT.md](testing/VERCEL_QA_REPORT.md) | Live production QA (`17/17 PASS`) and Lighthouse results for **v2.1.0** on Vercel (`bom1`) |
+| [3D_PERFORMANCE_REPORT.md](testing/3D_PERFORMANCE_REPORT.md) | Lighthouse optimization progression, bundle budgets, and QA for the **3D redesign branch** |
 | [QA_REPORT.md](testing/QA_REPORT.md) | Automated (`63/63`), isolated E2E (`65/65`), visual QA, and local Lighthouse results for the **v3.0 preview branch** |
 
 ## Current Reports & Status

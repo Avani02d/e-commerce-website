@@ -111,3 +111,7 @@ export const IconBell = ({ size }) => (
 export const IconStar = ({ size, filled = false }) => (
   <svg {...svgProps(size)} fill={filled ? "currentColor" : "none"}><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>
 );
+
+export const IconMessage = ({ size }) => (
+  <svg {...svgProps(size)}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12Z" /></svg>
+);

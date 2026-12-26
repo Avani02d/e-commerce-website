@@ -93,7 +93,7 @@ try {
   const heroTitle = await page.locator(".hero h1").innerText();
   const cardCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
   await shot(page, "01-home-light.png");
-  record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Discover Smarter"), `${cardCount} product tiles`);
+  record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Discover something"), `${cardCount} product tiles`);
 
   // 2. Dark & light theme toggle
   await page.getByLabel("Toggle theme").click();

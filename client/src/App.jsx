@@ -3,30 +3,29 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-ro
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
 import { useCompare } from "./context/CompareContext.jsx";
+import { useMotion } from "./context/MotionContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import { useToast } from "./context/ToastContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
 import AdminSidebar from "./components/admin/AdminSidebar.jsx";
 import CartDrawer from "./components/cart/CartDrawer.jsx";
 import Chatbot from "./components/assistant/Chatbot.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+import SceneFallback from "./components/three/SceneFallback.jsx";
+import StoryShowcase from "./components/three/StoryShowcase.jsx";
 import {
   IconArrowRight,
   IconBag,
   IconClose,
-  IconCompare,
   IconEye,
   IconEyeOff,
   IconHeart,
-  IconLock,
   IconMenu,
   IconMoon,
   IconSearch,
-  IconShield,
-  IconSparkle,
   IconStar,
   IconSun,
-  IconTrash,
-  IconTruck
+  IconTrash
 } from "./components/common/Icons.jsx";
 import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
 import PwaManager from "./components/common/PwaManager.jsx";
@@ -40,6 +39,9 @@ import {
   getSecondaryImage,
   HERO_IMAGE
 } from "./utils/productMedia.js";
+
+const ProductScene = lazy(() => import("./components/three/ProductScene.jsx"));
+const HERO_MODEL_POSTER = "/images/products/studio-wireless-headphones-1.webp";
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
@@ -114,13 +116,14 @@ function CompareTray() {
 }
 
 function Footer({ onOpenChat }) {
+  const { reduced, toggle: toggleMotion } = useMotion();
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand-col">
           <Link className="brand" to="/">shopwise<span>+</span></Link>
           <p className="footer-tagline">
-            Thoughtfully curated essentials paired with natural-language search, catalog-grounded AI assistance, and secure commerce engineering.
+            Everyday essentials paired with natural-language search, side-by-side comparison, and verified catalog pricing.
           </p>
         </div>
         <div className="footer-col">
@@ -135,25 +138,28 @@ function Footer({ onOpenChat }) {
           <Link to="/account">Sign In / Profile</Link>
           <Link to="/orders">Order History</Link>
           <button type="button" className="footer-link-btn" onClick={onOpenChat}>
-            AI Shopping Assistant
+            Shopping Assistant
+          </button>
+          <button type="button" className="footer-link-btn" onClick={toggleMotion}>
+            Motion: {reduced ? "Reduced" : "Full"}
           </button>
         </div>
         <div className="footer-col">
-          <h3>Platform Notice</h3>
+          <h3>Demo Notice</h3>
           <p className="footer-meta">
-            Public portfolio demonstration. Online payments, live email, and cloud uploads remain intentionally disabled.
+            Public portfolio demonstration. Online payments, live email, and cloud uploads are intentionally disabled.
           </p>
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Shopwise+ · Built by Avani D Poojary</span>
-        <span>MIT License · Deployed on Vercel</span>
+        <span>© {new Date().getFullYear()} Shopwise+ · Avani D Poojary</span>
+        <span>MIT License · Hosted on Vercel</span>
       </div>
     </footer>
   );
 }
 
-function Layout({ children, chatOpen, setChatOpen, onQuickView }) {
+function Layout({ children, chatOpen, setChatOpen }) {
   const { count } = useCart();
   const { items: wishlistItems } = useWishlist();
   const { session } = useAuth();
@@ -266,7 +272,7 @@ function Layout({ children, chatOpen, setChatOpen, onQuickView }) {
             </nav>
             <div className="mobile-nav-foot">
               <button type="button" className="button w-full" onClick={() => { setMobileMenuOpen(false); setChatOpen(true); }}>
-                <IconSparkle size={16} /> Try AI Assistant
+                Open Assistant
               </button>
             </div>
           </aside>
@@ -280,7 +286,6 @@ function Layout({ children, chatOpen, setChatOpen, onQuickView }) {
       <CompareTray />
       <Chatbot open={chatOpen} setOpen={setChatOpen} />
       <Footer onOpenChat={() => setChatOpen(true)} />
-      {onQuickView && null}
     </>
   );
 }
@@ -289,8 +294,10 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
   const { toggle: toggleCompare, has: isComparing } = useCompare();
+  const { reduced } = useMotion();
   const toast = useToast();
   const [addedPulse, setAddedPulse] = useState(false);
+  const cardRef = useRef(null);
 
   const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
   const lowStock = !outOfStock && Number.isFinite(product.stock) && product.stock <= 5;
@@ -307,8 +314,29 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
     setTimeout(() => setAddedPulse(false), 550);
   }
 
+  function handleTiltMove(e) {
+    if (reduced || !cardRef.current) return;
+    if (window.matchMedia?.("(pointer: coarse)")?.matches) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+    cardRef.current.style.setProperty("--tilt-y", `${(x * 4.5).toFixed(2)}deg`);
+    cardRef.current.style.setProperty("--tilt-x", `${(-y * 4.5).toFixed(2)}deg`);
+  }
+
+  function handleTiltReset() {
+    if (!cardRef.current) return;
+    cardRef.current.style.setProperty("--tilt-y", "0deg");
+    cardRef.current.style.setProperty("--tilt-x", "0deg");
+  }
+
   return (
-    <article className="product-tile">
+    <article
+      ref={cardRef}
+      className="product-tile"
+      onPointerMove={handleTiltMove}
+      onPointerLeave={handleTiltReset}
+    >
       <div className="product-media">
         <Link
           to={`/products/${product.id}`}
@@ -488,96 +516,77 @@ function Home({ onOpenChat, onQuickView }) {
     }));
   }, [items]);
 
+  const featuredProduct = useMemo(
+    () => items.find((p) => String(p.name || "").toLowerCase().includes("headphones")) || null,
+    [items]
+  );
+  const [hero3dEnabled, setHero3dEnabled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const isCoarse = window.matchMedia?.("(pointer: coarse)")?.matches;
+    if (isCoarse && window.innerWidth < 768) return undefined;
+    const id = window.setTimeout(() => setHero3dEnabled(true), 2200);
+    return () => window.clearTimeout(id);
+  }, []);
+
   return (
     <main className="home-main">
       <section className="hero">
         <div className="hero-content">
-          <p className="eyebrow">Curated Commerce · v3.0</p>
-          <h1>
-            Discover Smarter. <em>Shop Better.</em>
-          </h1>
+          <h1>Discover something worth keeping.</h1>
           <p className="hero-copy">
-            Intelligent product discovery, personalized recommendations, side-by-side comparisons, and a catalog-grounded shopping experience — all in one calm, fast storefront.
+            Explore thoughtfully selected products, compare your options and find what fits your needs.
           </p>
           <div className="hero-ctas">
             <Link className="button" to="/products">
-              Explore Products <IconArrowRight size={16} />
+              Explore the collection <IconArrowRight size={16} />
             </Link>
             <button type="button" className="button-secondary" onClick={onOpenChat}>
-              <IconSparkle size={16} /> Try AI Shopping Assistant
+              Find your next product
             </button>
           </div>
-          <div className="hero-stats-row">
-            <div>
-              <strong>6</strong>
-              <span>Curated Essentials</span>
+          {featuredProduct && (
+            <div className="hero-featured-meta">
+              <Link to={`/products/${featuredProduct.id}`} className="hero-featured-link">
+                <span>Featured</span>
+                <strong>{featuredProduct.name}</strong>
+                <span className="hero-featured-price">₹{featuredProduct.price.toLocaleString("en-IN")}</span>
+              </Link>
             </div>
-            <div>
-              <strong>100%</strong>
-              <span>Catalog-Grounded AI</span>
-            </div>
-            <div>
-              <strong>Server</strong>
-              <span>Verified Pricing</span>
-            </div>
-          </div>
+          )}
         </div>
 
-        <div className="hero-visual">
+        <div className="hero-visual" onPointerEnter={() => setHero3dEnabled(true)}>
           <img
-            src={HERO_IMAGE}
-            alt="Shopwise+ curated collection featuring minimalist wireless headphones, ceramic pour-over mug, matte desk lamp, and organic canvas tote on warm sunlit travertine"
-            width="1200"
-            height="900"
-            className="hero-photo"
-            fetchPriority="high"
+            src={HERO_MODEL_POSTER}
+            alt="Studio Wireless Headphones in matte warm charcoal with copper accent ring"
+            width="800"
+            height="800"
+            className="scene-static-layer"
             loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
-          <div className="hero-caption-card">
-            <span className="hero-caption-eyebrow">Studio Edit</span>
-            <strong>Soft forms. Everyday utility.</strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="trust-strip" aria-label="Platform highlights">
-        <div className="trust-item">
-          <IconShield size={20} />
-          <div>
-            <strong>Server-Authoritative Totals</strong>
-            <span>Prices & coupons verified in integer paise</span>
-          </div>
-        </div>
-        <div className="trust-item">
-          <IconSparkle size={20} />
-          <div>
-            <strong>Natural-Language Search</strong>
-            <span>Understands budgets, intent & typos</span>
-          </div>
-        </div>
-        <div className="trust-item">
-          <IconLock size={20} />
-          <div>
-            <strong>Privacy-First PWA</strong>
-            <span>Private APIs never cached offline</span>
-          </div>
-        </div>
-        <div className="trust-item">
-          <IconTruck size={20} />
-          <div>
-            <strong>Atomic Stock Safety</strong>
-            <span>Real-time reservation & single-use restock</span>
-          </div>
+          {hero3dEnabled && (
+            <ErrorBoundary>
+              <Suspense fallback={null}>
+                <ProductScene
+                  fallbackSrc={HERO_MODEL_POSTER}
+                  alt="Interactive 3D view of Studio Wireless Headphones in matte warm charcoal with copper accent ring"
+                  deferMs={0}
+                  showFallbackImg={false}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
         </div>
       </section>
 
       <section className="home-section">
         <div className="section-head">
-          <div>
-            <p className="eyebrow">Handpicked for you</p>
-            <h2>Featured essentials.</h2>
-          </div>
-          <Link to="/products">See all products →</Link>
+          <h2>Selected goods</h2>
+          <Link to="/products">View all →</Link>
         </div>
         {error && <p className="form-error">{error}</p>}
         {loading ? (
@@ -591,13 +600,12 @@ function Home({ onOpenChat, onQuickView }) {
         )}
       </section>
 
+      <StoryShowcase product={featuredProduct} />
+
       {categories.length > 0 && (
         <section className="home-section">
           <div className="section-head">
-            <div>
-              <p className="eyebrow">Curated departments</p>
-              <h2>Shop by category.</h2>
-            </div>
+            <h2>Departments</h2>
             <Link to="/products">Browse catalog →</Link>
           </div>
           <div className="category-grid">
@@ -610,7 +618,7 @@ function Home({ onOpenChat, onQuickView }) {
                 {cat.image && <img src={cat.image} alt={cat.name} loading="lazy" />}
                 <div className="category-card-overlay">
                   <strong>{cat.name}</strong>
-                  <span>{cat.count} item{cat.count === 1 ? "" : "s"} →</span>
+                  <span>{cat.count} item{cat.count === 1 ? "" : "s"}</span>
                 </div>
               </Link>
             ))}
@@ -618,48 +626,28 @@ function Home({ onOpenChat, onQuickView }) {
         </section>
       )}
 
-      <section className="intelligence-band">
-        <div className="intelligence-copy">
-          <p className="eyebrow">Built for smarter shopping</p>
-          <h2>Intelligent tools grounded in live catalog data.</h2>
-          <p>
-            No fabricated discounts or hallucinated specifications — every search match, side-by-side comparison, and assistant recommendation reads directly from the verified product database.
-          </p>
-          <div className="hero-ctas">
-            <Link className="button" to="/compare">
-              Compare Products <IconArrowRight size={16} />
-            </Link>
-            <button type="button" className="button-secondary" onClick={onOpenChat}>
-              Open AI Assistant
-            </button>
-          </div>
+      <section className="editorial-spec-band" aria-label="Platform standards">
+        <div className="spec-band-item">
+          <span className="spec-band-num">01</span>
+          <h3>Natural search</h3>
+          <p>Understands budget queries like “headphones under ₹2,000”, synonyms, and spelling slips directly against MongoDB.</p>
         </div>
-        <div className="intelligence-pillars">
-          <div className="pillar-card">
-            <IconSearch size={18} />
-            <h3>Hybrid Search</h3>
-            <p>Parses budgets (`under ₹2,000`), synonyms, and spelling typos with transparent match reasons.</p>
-          </div>
-          <div className="pillar-card">
-            <IconCompare size={18} />
-            <h3>Smart Compare</h3>
-            <p>Stack 2–4 products side by side with highlighted spec differences and value takeaways.</p>
-          </div>
-          <div className="pillar-card">
-            <IconSparkle size={18} />
-            <h3>Demo AI Companion</h3>
-            <p>Multi-turn gift and budget guidance returning clickable product cards from the catalog.</p>
-          </div>
+        <div className="spec-band-item">
+          <span className="spec-band-num">02</span>
+          <h3>Side-by-side compare</h3>
+          <p>Place up to four items together with live catalog specs and highlighted differences before adding to cart.</p>
+        </div>
+        <div className="spec-band-item">
+          <span className="spec-band-num">03</span>
+          <h3>Verified server totals</h3>
+          <p>Prices, stock reservations, and coupons are recalculated server-side in integer paise — never trusted from the browser.</p>
         </div>
       </section>
 
       {recs?.recommendedForYou?.length > 0 && recs.strategy !== "empty" && (
         <section className="home-section">
           <div className="section-head">
-            <div>
-              <p className="eyebrow">{recs.strategy === "cold-start" ? "Popular picks" : "Tailored for you"}</p>
-              <h2>{recs.strategy === "cold-start" ? "Popular products." : "Recommended for you."}</h2>
-            </div>
+            <h2>{recs.strategy === "cold-start" ? "Popular right now" : "Recommended for you"}</h2>
             <Link to="/products">Explore all →</Link>
           </div>
           <div className="product-grid">
@@ -673,10 +661,7 @@ function Home({ onOpenChat, onQuickView }) {
       {recs?.recentlyViewed?.length > 0 && (
         <section className="home-section">
           <div className="section-head">
-            <div>
-              <p className="eyebrow">Pick up where you left off</p>
-              <h2>Recently viewed.</h2>
-            </div>
+            <h2>Recently viewed</h2>
             <button type="button" className="text-button" onClick={clearHistory}>
               Clear history
             </button>

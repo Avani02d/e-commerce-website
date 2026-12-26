@@ -59,7 +59,7 @@ try {
   // 1. Home recommendations cold-start
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 10000 });
-  const hasRecHeading = await page.getByRole("heading", { name: /Popular products|Recommended for you/i }).isVisible();
+  const hasRecHeading = await page.getByRole("heading", { name: /Popular right now|Popular products|Recommended for you/i }).isVisible();
   record("1. Home renders recommendations section", hasRecHeading);
 
   // 2. Natural-language search with budget

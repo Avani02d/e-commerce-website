@@ -1,4 +1,4 @@
-const CACHE_VERSION = "shopwise-static-v2";
+const CACHE_VERSION = "shopwise-static-v3";
 const SHELL_ASSETS = [
   "/offline.html",
   "/manifest.webmanifest",
