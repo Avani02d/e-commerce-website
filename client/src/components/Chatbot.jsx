@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { askAI } from "../services/api";
+import { getPrimaryImage } from "../utils/productMedia.js";
+import { IconClose, IconSparkle } from "./Icons.jsx";
 
 const INITIAL_MESSAGE = {
   role: "assistant",
@@ -13,8 +15,10 @@ const INITIAL_MESSAGE = {
   ]
 };
 
-export default function Chatbot() {
-  const [open, setOpen] = useState(false);
+export default function Chatbot({ open: controlledOpen, setOpen: setControlledOpen }) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = setControlledOpen || setInternalOpen;
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [loading, setLoading] = useState(false);
@@ -54,58 +58,88 @@ export default function Chatbot() {
     setInput("");
   }
 
-  const latestSuggestions = [...messages].reverse().find((m) => m.role === "assistant" && m.suggestedQuestions?.length)?.suggestedQuestions || [];
+  const latestSuggestions =
+    [...messages].reverse().find((m) => m.role === "assistant" && m.suggestedQuestions?.length)?.suggestedQuestions || [];
 
   return (
     <div className="chatbot">
       <button
-        className="chat-toggle"
+        type="button"
+        className={`chat-toggle ${open ? "is-open" : ""}`}
         onClick={() => setOpen(!open)}
         aria-label={open ? "Close AI shopping assistant" : "Open AI shopping assistant"}
         aria-expanded={open}
       >
-        {open ? "×" : "✦"}
+        {open ? <IconClose size={20} /> : <IconSparkle size={20} />}
       </button>
+
       {open && (
         <section className="chat-panel" aria-label="Shopwise+ AI shopping assistant">
           <div className="chat-header">
             <div className="chat-header-row">
-              <strong>Shopwise+ AI</strong>
-              <button
-                type="button"
-                className="chat-reset"
-                onClick={resetConversation}
-                aria-label="Reset conversation"
-                title="Reset conversation"
-              >
-                ↺
-              </button>
+              <div className="chat-brand">
+                <span className="chat-brand-icon" aria-hidden="true"><IconSparkle size={15} /></span>
+                <div>
+                  <strong>Shopwise+ AI</strong>
+                  <span>Catalog-aware demo assistant</span>
+                </div>
+              </div>
+              <div className="chat-header-actions">
+                <button
+                  type="button"
+                  className="chat-reset"
+                  onClick={resetConversation}
+                  aria-label="Reset conversation"
+                  title="Reset conversation"
+                >
+                  ↺
+                </button>
+                <button
+                  type="button"
+                  className="chat-reset mobile-only"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close assistant panel"
+                >
+                  <IconClose size={18} />
+                </button>
+              </div>
             </div>
-            <span>Catalog-aware shopping assistant</span>
           </div>
+
           <div className="chat-messages">
             {messages.map((message, index) => (
               <div className={`chat-bubble-wrap ${message.role}`} key={`${message.role}-${index}`}>
                 <p className={`chat-message ${message.role}`}>{message.text}</p>
                 {message.products?.length > 0 && (
                   <div className="chat-products">
-                    {message.products.map((p) => (
-                      <Link
-                        to={`/products/${p.id}`}
-                        className="chat-product-link"
-                        key={p.id}
-                        onClick={() => setOpen(false)}
-                      >
-                        <span>{p.name}</span>
-                        <strong>₹{p.price.toLocaleString("en-IN")}</strong>
-                      </Link>
-                    ))}
+                    {message.products.map((p) => {
+                      const img = getPrimaryImage(p);
+                      return (
+                        <Link
+                          to={`/products/${p.id}`}
+                          className="chat-product-link"
+                          key={p.id}
+                          onClick={() => setOpen(false)}
+                        >
+                          {img && <img src={img.url} alt={p.name} className="chat-product-thumb" />}
+                          <div className="chat-product-info">
+                            <span className="chat-product-name">{p.name}</span>
+                            <strong>₹{p.price.toLocaleString("en-IN")}</strong>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
             ))}
-            {loading && <p className="chat-message assistant">Thinking…</p>}
+            {loading && (
+              <div className="chat-message assistant typing-indicator" aria-label="Assistant is thinking">
+                <span /><span /><span />
+              </div>
+            )}
           </div>
+
           {!loading && latestSuggestions.length > 0 && (
             <div className="chat-suggestions">
               {latestSuggestions.slice(0, 3).map((q) => (
@@ -115,6 +149,7 @@ export default function Chatbot() {
               ))}
             </div>
           )}
+
           <form onSubmit={send} className="chat-form">
             <input
               value={input}

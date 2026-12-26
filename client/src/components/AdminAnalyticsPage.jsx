@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { analyticsApi } from "../services/api";
 
@@ -177,10 +178,12 @@ export default function AdminAnalyticsPage() {
   }));
 
   return (
-    <main className="page analytics-page">
+    <div className="admin-shell">
+      <AdminSidebar />
+      <main className="page analytics-page">
       <p className="eyebrow">Business intelligence</p>
       <h1>Analytics.</h1>
-      <div className="admin-links">
+      <div className="admin-links mobile-only-links">
         <Link className="text-button" to="/admin/catalog">Products →</Link>
         <Link className="text-button" to="/admin/orders">Orders →</Link>
         <Link className="text-button" to="/admin/coupons">Coupons →</Link>
@@ -405,6 +408,7 @@ export default function AdminAnalyticsPage() {
           </section>
         </>
       ) : null}
-    </main>
+      </main>
+    </div>
   );
 }

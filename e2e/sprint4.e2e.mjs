@@ -144,9 +144,9 @@ try {
   await page.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
   await shot(page, "06-login-oauth.png");
   await page.getByLabel("Email").fill(CUST_EMAIL);
-  await page.getByLabel("Password").fill(CUST_PASS);
+  await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Sign in/i }).click();
-  await page.getByRole("link", { name: /View orders/i }).waitFor({ timeout: 8000 });
+  await page.getByRole("link", { name: /^Orders\s/i }).first().waitFor({ timeout: 8000 });
   await shot(page, "07-profile.png");
 
   // Confirm after authenticated API calls that SW cache still has ZERO private API entries
@@ -174,10 +174,10 @@ try {
 
   await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
-  await adminPage.getByLabel("Password").fill(ADMIN_PASS);
+  await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
-  await adminPage.getByRole("link", { name: "Analytics →" }).waitFor({ timeout: 8000 });
-  await adminPage.getByRole("link", { name: "Analytics →" }).click();
+  await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
   await adminPage.getByText("Razorpay test mode").waitFor({ timeout: 8000 });
   await shot(adminPage, "08-admin-analytics.png");
   record("8. Lazy-loaded admin analytics shows Razorpay test bucket", true);

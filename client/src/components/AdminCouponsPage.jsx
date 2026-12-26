@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { couponsApi } from "../services/api";
 
@@ -111,9 +112,11 @@ export default function AdminCouponsPage() {
   const visible = coupons.filter((c) => c.code.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <main className="page">
-      <p className="eyebrow">Admin promotions</p>
-      <h1>Coupons.</h1>
+    <div className="admin-shell">
+      <AdminSidebar />
+      <main className="page">
+        <p className="eyebrow">Admin promotions</p>
+        <h1>Coupons.</h1>
       <div className="admin-links">
         <Link className="text-button" to="/admin/analytics">Analytics →</Link>
         <Link className="text-button" to="/admin/catalog">Products →</Link>
@@ -169,6 +172,7 @@ export default function AdminCouponsPage() {
           );
         })}
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

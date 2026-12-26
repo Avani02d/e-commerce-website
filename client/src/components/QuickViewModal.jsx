@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext.jsx";
+import { useCompare } from "../context/CompareContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
+import { useWishlist } from "../context/WishlistContext.jsx";
+import { getProductGallery, getProductTone } from "../utils/productMedia.js";
+import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "./Icons.jsx";
+
+export default function QuickViewModal({ product, onClose }) {
+  const { add } = useCart();
+  const { toggle: toggleWishlist, has: isSaved } = useWishlist();
+  const { toggle: toggleCompare, has: isComparing } = useCompare();
+  const toast = useToast();
+  const [qty, setQty] = useState(1);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const closeRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!product) return;
+    previousFocusRef.current = document.activeElement;
+    setQty(1);
+    setActiveIdx(0);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    setTimeout(() => closeRef.current?.focus(), 0);
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [product, onClose]);
+
+  if (!product) return null;
+
+  const gallery = getProductGallery(product);
+  const activeImg = gallery[activeIdx] || gallery[0] || null;
+  const maxStock = Number.isFinite(product.stock) ? product.stock : 10;
+  const outOfStock = maxStock < 1;
+
+  function handleAdd() {
+    if (outOfStock) return;
+    for (let i = 0; i < qty; i += 1) {
+      add(product);
+    }
+    toast.success(`Added ${qty} × ${product.name} to cart`);
+    onClose();
+  }
+
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+      <div
+        className="quickview-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quickview-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          className="modal-close-btn"
+          onClick={onClose}
+          aria-label="Close quick view"
+        >
+          <IconClose size={20} />
+        </button>
+
+        <div className="quickview-grid">
+          <div className="quickview-media">
+            {activeImg ? (
+              <img src={activeImg.url} alt={activeImg.alt || product.name} className="quickview-photo" />
+            ) : (
+              <div className={`product-image ${getProductTone(product)}`}>
+                <span>{product.category}</span>
+                <div>{product.name}</div>
+              </div>
+            )}
+            {gallery.length > 1 && (
+              <div className="quickview-thumbs" role="group" aria-label="Product thumbnails">
+                {gallery.map((img, idx) => (
+                  <button
+                    key={img._id || img.url}
+                    type="button"
+                    className={`qv-thumb ${idx === activeIdx ? "active" : ""}`}
+                    onClick={() => setActiveIdx(idx)}
+                    aria-label={`View photo ${idx + 1}`}
+                  >
+                    <img src={img.url} alt={img.alt || product.name} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="quickview-copy">
+            <p className="eyebrow">{product.category}</p>
+            <h2 id="quickview-title">{product.name}</h2>
+
+            <div className="qv-meta-row">
+              <strong className="qv-price">₹{Number(product.price).toLocaleString("en-IN")}</strong>
+              {product.ratingCount > 0 && (
+                <span className="rating-pill">
+                  <IconStar size={14} filled />
+                  {Number(product.ratingAverage).toFixed(1)} ({product.ratingCount})
+                </span>
+              )}
+            </div>
+
+            <p className="qv-desc">
+              {product.description || "A thoughtfully crafted everyday essential from the Shopwise+ collection."}
+            </p>
+
+            <p className={`stock-pill ${outOfStock ? "out" : maxStock <= 5 ? "low" : "in"}`}>
+              {outOfStock ? "Out of stock" : maxStock <= 5 ? `Only ${maxStock} left` : `${maxStock} in stock`}
+            </p>
+
+            {product.features?.length > 0 && (
+              <ul className="feature-list compact">
+                {product.features.slice(0, 3).map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            )}
+
+            <div className="qv-purchase-row">
+              <div className="qty-stepper" aria-label="Select quantity">
+                <button
+                  type="button"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  disabled={outOfStock || qty <= 1}
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span>{qty}</span>
+                <button
+                  type="button"
+                  onClick={() => setQty((q) => Math.min(maxStock, q + 1))}
+                  disabled={outOfStock || qty >= maxStock}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+              <button type="button" className="button flex-1" onClick={handleAdd} disabled={outOfStock}>
+                {outOfStock ? "Sold out" : "Add to cart"}
+              </button>
+            </div>
+
+            <div className="qv-secondary-actions">
+              <button
+                type="button"
+                className={`ghost-chip-btn ${isSaved(product.id) ? "active" : ""}`}
+                onClick={() => {
+                  const saved = isSaved(product.id);
+                  toggleWishlist(product);
+                  toast.info(saved ? `Removed ${product.name} from wishlist` : `Saved ${product.name} to wishlist`);
+                }}
+              >
+                <IconHeart size={15} filled={isSaved(product.id)} />
+                {isSaved(product.id) ? "Saved" : "Wishlist"}
+              </button>
+              <button
+                type="button"
+                className={`ghost-chip-btn ${isComparing(product.id) ? "active" : ""}`}
+                onClick={() => toggleCompare(product)}
+              >
+                <IconCompare size={15} />
+                {isComparing(product.id) ? "Comparing" : "Compare"}
+              </button>
+            </div>
+
+            <Link to={`/products/${product.id}`} className="qv-full-link" onClick={onClose}>
+              View full product details <IconArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

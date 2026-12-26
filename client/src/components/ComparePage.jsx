@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCompare } from "../context/CompareContext.jsx";
 import { productsApi } from "../services/api";
+import { getPrimaryImage } from "../utils/productMedia.js";
+import { IconArrowRight, IconStar } from "./Icons.jsx";
+
+function valuesDiffer(list) {
+  return new Set(list.map((v) => String(v ?? ""))).size > 1;
+}
 
 export default function ComparePage() {
   const { items, remove, clear } = useCompare();
@@ -41,23 +47,23 @@ export default function ComparePage() {
         <h1>Select 2 to 4 products.</h1>
         <p>Use the Compare button on product cards to see specifications, pros/cons, and value side-by-side.</p>
         <Link className="button" to="/products">
-          Browse products <span>→</span>
+          Browse products <IconArrowRight size={16} />
         </Link>
       </main>
     );
   }
+
+  const cmpItems = comparison?.items || [];
+  const priceDiffers = valuesDiffer(cmpItems.map((i) => i.price));
+  const categoryDiffers = valuesDiffer(cmpItems.map((i) => i.category));
 
   return (
     <main className="page">
       <p className="eyebrow">Side-by-side comparison</p>
       <h1>Compare.</h1>
       <div className="admin-links">
-        <Link className="text-button" to="/products">
-          Add more products →
-        </Link>
-        <button className="text-button" onClick={clear}>
-          Clear comparison
-        </button>
+        <Link className="text-button" to="/products">Add more products →</Link>
+        <button className="text-button" onClick={clear}>Clear comparison</button>
       </div>
       {loading && <p className="lede">Building comparison…</p>}
       {error && <p className="form-error">{error}</p>}
@@ -74,118 +80,105 @@ export default function ComparePage() {
               <thead>
                 <tr>
                   <th>Attribute</th>
-                  {comparison.items.map((item) => (
-                    <th key={item.id}>
-                      <Link to={`/products/${item.id}`}>{item.name}</Link>
-                      <button
-                        className="compare-remove"
-                        onClick={() => remove(item.id)}
-                        aria-label={`Remove ${item.name} from comparison`}
-                      >
-                        Remove
-                      </button>
-                    </th>
-                  ))}
+                  {cmpItems.map((item) => {
+                    const img = getPrimaryImage(item);
+                    return (
+                      <th key={item.id} className="compare-head-cell">
+                        <Link to={`/products/${item.id}`} className="compare-product-head">
+                          {img && <img src={img.url} alt={item.name} className="compare-thumb" />}
+                          <span>{item.name}</span>
+                        </Link>
+                        <button
+                          className="compare-remove"
+                          onClick={() => remove(item.id)}
+                          aria-label={`Remove ${item.name} from comparison`}
+                        >
+                          Remove
+                        </button>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr className={categoryDiffers ? "compare-diff" : ""}>
                   <td>Category</td>
-                  {comparison.items.map((item) => (
-                    <td key={item.id}>{item.category}</td>
-                  ))}
+                  {cmpItems.map((item) => <td key={item.id}>{item.category}</td>)}
                 </tr>
-                <tr>
+                <tr className={priceDiffers ? "compare-diff" : ""}>
                   <td>Price</td>
-                  {comparison.items.map((item) => (
-                    <td key={item.id}>
-                      <strong>₹{item.price.toLocaleString("en-IN")}</strong>
-                    </td>
+                  {cmpItems.map((item) => (
+                    <td key={item.id}><strong>₹{item.price.toLocaleString("en-IN")}</strong></td>
                   ))}
                 </tr>
                 <tr>
                   <td>Availability</td>
-                  {comparison.items.map((item) => (
-                    <td key={item.id}>{item.stock > 0 ? `In stock (${item.stock})` : "Out of stock"}</td>
+                  {cmpItems.map((item) => (
+                    <td key={item.id}>
+                      <span className={`stock-pill ${item.stock < 1 ? "out" : item.stock <= 5 ? "low" : "in"}`}>
+                        {item.stock > 0 ? `In stock (${item.stock})` : "Out of stock"}
+                      </span>
+                    </td>
                   ))}
                 </tr>
                 <tr>
                   <td>Customer Rating</td>
-                  {comparison.items.map((item) => (
+                  {cmpItems.map((item) => (
                     <td key={item.id}>
-                      {item.ratingCount > 0
-                        ? `★ ${Number(item.ratingAverage).toFixed(1)} (${item.ratingCount})`
-                        : "No reviews yet"}
+                      {item.ratingCount > 0 ? (
+                        <span className="rating-pill"><IconStar size={13} filled /> {Number(item.ratingAverage).toFixed(1)} ({item.ratingCount})</span>
+                      ) : "No reviews yet"}
                     </td>
                   ))}
                 </tr>
                 <tr>
                   <td>Description</td>
-                  {comparison.items.map((item) => (
-                    <td key={item.id}>{item.description || "—"}</td>
-                  ))}
+                  {cmpItems.map((item) => <td key={item.id}>{item.description || "—"}</td>)}
                 </tr>
                 <tr>
                   <td>Features</td>
-                  {comparison.items.map((item) => (
+                  {cmpItems.map((item) => (
                     <td key={item.id}>
                       {item.features?.length ? (
                         <ul className="compare-list">
-                          {item.features.map((f) => (
-                            <li key={f}>{f}</li>
-                          ))}
+                          {item.features.map((f) => <li key={f}>{f}</li>)}
                         </ul>
-                      ) : (
-                        "None listed"
-                      )}
+                      ) : "None listed"}
                     </td>
                   ))}
                 </tr>
-                {(comparison.specKeys || []).map((key) => (
-                  <tr key={key}>
-                    <td>{key}</td>
-                    {comparison.items.map((item) => (
-                      <td key={item.id}>{item.specs?.[key] || "—"}</td>
-                    ))}
-                  </tr>
-                ))}
+                {(comparison.specKeys || []).map((key) => {
+                  const differs = valuesDiffer(cmpItems.map((i) => i.specs?.[key] || "—"));
+                  return (
+                    <tr key={key} className={differs ? "compare-diff" : ""}>
+                      <td>{key}</td>
+                      {cmpItems.map((item) => <td key={item.id}>{item.specs?.[key] || "—"}</td>)}
+                    </tr>
+                  );
+                })}
                 <tr>
                   <td>Advantages</td>
-                  {comparison.items.map((item) => (
+                  {cmpItems.map((item) => (
                     <td key={item.id}>
                       {item.pros?.length ? (
-                        <ul className="compare-list">
-                          {item.pros.map((p) => (
-                            <li key={p}>{p}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        "—"
-                      )}
+                        <ul className="compare-list">{item.pros.map((p) => <li key={p}>{p}</li>)}</ul>
+                      ) : "—"}
                     </td>
                   ))}
                 </tr>
                 <tr>
                   <td>Considerations</td>
-                  {comparison.items.map((item) => (
+                  {cmpItems.map((item) => (
                     <td key={item.id}>
                       {item.cons?.length ? (
-                        <ul className="compare-list">
-                          {item.cons.map((c) => (
-                            <li key={c}>{c}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        "—"
-                      )}
+                        <ul className="compare-list">{item.cons.map((c) => <li key={c}>{c}</li>)}</ul>
+                      ) : "—"}
                     </td>
                   ))}
                 </tr>
                 <tr>
                   <td>Value Assessment</td>
-                  {comparison.items.map((item) => (
-                    <td key={item.id}>{item.valueForMoney}</td>
-                  ))}
+                  {cmpItems.map((item) => <td key={item.id}>{item.valueForMoney}</td>)}
                 </tr>
               </tbody>
             </table>

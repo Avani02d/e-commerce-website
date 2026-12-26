@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { notificationsApi } from "../services/api";
 
@@ -62,9 +63,11 @@ export default function AdminNotificationsPage() {
   }
 
   return (
-    <main className="page">
-      <p className="eyebrow">Outbox &amp; delivery</p>
-      <h1>Notifications.</h1>
+    <div className="admin-shell">
+      <AdminSidebar />
+      <main className="page">
+        <p className="eyebrow">Outbox &amp; delivery</p>
+        <h1>Notifications.</h1>
       <div className="admin-links">
         <Link className="text-button" to="/admin/analytics">Analytics →</Link>
         <Link className="text-button" to="/admin/orders">Orders →</Link>
@@ -153,6 +156,7 @@ export default function AdminNotificationsPage() {
           <pre className="notification-preview-text">{preview.previewText}</pre>
         </section>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
