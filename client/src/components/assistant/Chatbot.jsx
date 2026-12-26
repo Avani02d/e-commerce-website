@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { askAI } from "../services/api";
-import { getPrimaryImage } from "../utils/productMedia.js";
-import { IconClose, IconSparkle } from "./Icons.jsx";
+import { askAI } from "../../services/api";
+import { getPrimaryImage } from "../../utils/productMedia.js";
+import { IconClose, IconSparkle } from "../common/Icons.jsx";
 
 const INITIAL_MESSAGE = {
   role: "assistant",

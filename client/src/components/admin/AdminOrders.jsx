@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import { invoiceApi, orderApi } from "../services/api";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { invoiceApi, orderApi } from "../../services/api";
 
 const statuses = ["pending", "paid", "shipped", "delivered", "cancelled"];
 

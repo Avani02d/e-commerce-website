@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { IconBell, IconChart, IconChevronLeft, IconChevronRight, IconPackage, IconSliders, IconStar, IconTag } from "./Icons.jsx";
+import { IconBell, IconChart, IconChevronLeft, IconChevronRight, IconPackage, IconSliders, IconStar, IconTag } from "../common/Icons.jsx";
 
 const ADMIN_LINKS = [
   { to: "/admin/analytics", label: "Analytics", icon: IconChart },

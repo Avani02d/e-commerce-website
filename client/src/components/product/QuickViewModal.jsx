@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-import { useCompare } from "../context/CompareContext.jsx";
-import { useToast } from "../context/ToastContext.jsx";
-import { useWishlist } from "../context/WishlistContext.jsx";
-import { getProductGallery, getProductTone } from "../utils/productMedia.js";
-import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "./Icons.jsx";
+import { useCart } from "../../context/CartContext.jsx";
+import { useCompare } from "../../context/CompareContext.jsx";
+import { useToast } from "../../context/ToastContext.jsx";
+import { useWishlist } from "../../context/WishlistContext.jsx";
+import { getProductGallery, getProductTone } from "../../utils/productMedia.js";
+import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "../common/Icons.jsx";
 
 export default function QuickViewModal({ product, onClose }) {
   const { add } = useCart();

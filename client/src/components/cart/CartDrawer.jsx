@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-import { useToast } from "../context/ToastContext.jsx";
-import { getPrimaryImage, getProductTone } from "../utils/productMedia.js";
-import { IconArrowRight, IconBag, IconClose, IconTrash } from "./Icons.jsx";
+import { useCart } from "../../context/CartContext.jsx";
+import { useToast } from "../../context/ToastContext.jsx";
+import { getPrimaryImage, getProductTone } from "../../utils/productMedia.js";
+import { IconArrowRight, IconBag, IconClose, IconTrash } from "../common/Icons.jsx";
 
 export default function CartDrawer({ open, onClose }) {
   const { items, count, cartError, updateQuantity, remove } = useCart();

@@ -6,9 +6,9 @@ import { useCompare } from "./context/CompareContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import { useToast } from "./context/ToastContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
-import AdminSidebar from "./components/AdminSidebar.jsx";
-import CartDrawer from "./components/CartDrawer.jsx";
-import Chatbot from "./components/Chatbot.jsx";
+import AdminSidebar from "./components/admin/AdminSidebar.jsx";
+import CartDrawer from "./components/cart/CartDrawer.jsx";
+import Chatbot from "./components/assistant/Chatbot.jsx";
 import {
   IconArrowRight,
   IconBag,
@@ -27,10 +27,10 @@ import {
   IconSun,
   IconTrash,
   IconTruck
-} from "./components/Icons.jsx";
-import ProductDetailsPage from "./components/ProductDetailsPage.jsx";
-import PwaManager from "./components/PwaManager.jsx";
-import QuickViewModal from "./components/QuickViewModal.jsx";
+} from "./components/common/Icons.jsx";
+import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
+import PwaManager from "./components/common/PwaManager.jsx";
+import QuickViewModal from "./components/product/QuickViewModal.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
 import {
@@ -43,19 +43,19 @@ import {
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
-const ComparePage = lazy(() => import("./components/ComparePage.jsx"));
-const AdminOrders = lazy(() => import("./components/AdminOrders.jsx"));
-const AdminAnalyticsPage = lazy(() => import("./components/AdminAnalyticsPage.jsx"));
-const AdminCatalogPage = lazy(() => import("./components/AdminCatalogPage.jsx"));
-const AdminCouponsPage = lazy(() => import("./components/AdminCouponsPage.jsx"));
-const AdminNotificationsPage = lazy(() => import("./components/AdminNotificationsPage.jsx"));
-const AdminReviewsPage = lazy(() => import("./components/AdminReviewsPage.jsx"));
-const OrderDetailsPage = lazy(() => import("./components/OrderDetailsPage.jsx"));
+const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
+const AdminOrders = lazy(() => import("./components/admin/AdminOrders.jsx"));
+const AdminAnalyticsPage = lazy(() => import("./components/admin/AdminAnalyticsPage.jsx"));
+const AdminCatalogPage = lazy(() => import("./components/admin/AdminCatalogPage.jsx"));
+const AdminCouponsPage = lazy(() => import("./components/admin/AdminCouponsPage.jsx"));
+const AdminNotificationsPage = lazy(() => import("./components/admin/AdminNotificationsPage.jsx"));
+const AdminReviewsPage = lazy(() => import("./components/admin/AdminReviewsPage.jsx"));
+const OrderDetailsPage = lazy(() => import("./pages/OrderDetailsPage.jsx"));
 const ForgotPasswordPage = lazy(() =>
-  import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ForgotPasswordPage }))
+  import("./pages/PasswordResetPages.jsx").then((m) => ({ default: m.ForgotPasswordPage }))
 );
 const ResetPasswordPage = lazy(() =>
-  import("./components/PasswordResetPages.jsx").then((m) => ({ default: m.ResetPasswordPage }))
+  import("./pages/PasswordResetPages.jsx").then((m) => ({ default: m.ResetPasswordPage }))
 );
 
 const demoFallbackProducts = [
