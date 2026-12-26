@@ -47,16 +47,14 @@ Measured live against [shopwise-plus.vercel.app](https://shopwise-plus.vercel.ap
 
 | Page / Metric | Live `v3.0.0` Result |
 |---|---|
-| **Homepage Desktop Lighthouse** | **100** Perf · `0.7 s` LCP · `0 ms` TBT · `0.006` CLS · `30 ms` TTFB |
-| **Homepage Mobile Lighthouse** | **97** Perf · `2.2 s` LCP · `20 ms` TBT · `0.044` CLS · `30 ms` TTFB |
-| **Product Catalog Mobile Lighthouse** | **94** Perf · `2.6 s` LCP · `60 ms` TBT · `0.092` CLS · `50 ms` TTFB |
-| **Product Details (Mug) Mobile** | **96** Perf · `2.6 s` LCP · `30 ms` TBT · `0` CLS · `30 ms` TTFB |
-| **Product Details (3D Headphones) Mobile** | **96** Perf · `2.6 s` LCP · `0 ms` TBT · `0.01` CLS · `30 ms` TTFB |
+| **Homepage Desktop Lighthouse** | **97** Perf · **100** A11y · **100** BP · **100** SEO (`1.0 s` LCP · `0 ms` TBT · `0.006` CLS · `30 ms` TTFB) |
+| **Homepage Mobile Lighthouse** | **98** Perf · **100** A11y · **100** BP · **100** SEO (`2.3 s` LCP · `10 ms` TBT · `0` CLS · `30 ms` TTFB) |
+| **Product Catalog Mobile Lighthouse** | **95** Perf · **100** A11y · **100** BP · **100** SEO (`2.8 s` LCP · `0 ms` TBT · `0` CLS · `30 ms` TTFB) |
+| **Product Details (Mug) Mobile** | **96** Perf · **100** A11y · **96** BP · **100** SEO (`2.6 s` LCP · `0 ms` TBT · `0.01` CLS · `30 ms` TTFB) |
+| **Product Details (3D Headphones) Mobile** | **98** Perf · **100** A11y · **96** BP · **100** SEO (`2.1 s` LCP · `0 ms` TBT · `0.01` CLS · `30 ms` TTFB) |
 | **Automated & Browser Checks** | **128 / 128** local (`63` unit/server + `65` isolated E2E) + live non-destructive QA |
 | **Production Vulnerabilities** | **0 high/critical** across root, `client`, and `server` (`npm audit --omit=dev`) |
-| **Bundle Discipline** | `107.03 kB` gzip initial JS · Three.js isolated in async chunk (`142.36 kB` gzip) |
-
-*(Note: Live Lighthouse accessibility scores were patched from `96`/`98` to address inactive story-step contrast and footer `h2` order — see [`docs/reports/V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) for final re-verified scores.)*
+| **Bundle Discipline** | `107.02 kB` gzip initial JS · Three.js isolated in async chunk (`142.36 kB` gzip) |
 
 ---
 

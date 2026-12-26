@@ -29,13 +29,13 @@
 
 ## 2. Live Vercel `bom1` Lighthouse Results vs. Historical `v2.1.0`
 
-| Page | Preset | `v2.1.0` Perf | **`v3.0.0` Perf** | LCP | TBT | CLS | TTFB |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Homepage | Desktop | `100` | **`100`** | `0.7 s` | `0 ms` | `0.006` | `30 ms` |
-| Homepage | Mobile | `99` | **`97`** | `2.2 s` | `20 ms` | `0.044` | `30 ms` |
-| Product Catalog | Mobile | `99` | **`94`** | `2.6 s` | `60 ms` | `0.092` | `50 ms` |
-| Product Details (Mug) | Mobile | `93` | **`96`** | `2.6 s` | `30 ms` | `0` | `30 ms` |
-| Product Details (3D Headphones) | Mobile | — | **`96`** | `2.6 s` | `0 ms` | `0.01` | `30 ms` |
+| Page | Preset | `v2.1.0` Perf | **`v3.0.0` Perf** | A11y | BP | SEO | LCP | TBT | CLS | TTFB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Homepage | Desktop | `100` | **`97`** | **`100`** | **`100`** | **`100`** | `1.0 s` | `0 ms` | `0.006` | `30 ms` |
+| Homepage | Mobile | `99` | **`98`** | **`100`** | **`100`** | **`100`** | `2.3 s` | `10 ms` | `0` | `30 ms` |
+| Product Catalog | Mobile | `99` | **`95`** | **`100`** | **`100`** | **`100`** | `2.8 s` | `0 ms` | `0` | `30 ms` |
+| Product Details (Mug) | Mobile | `93` | **`96`** | **`100`** | `96` | **`100`** | `2.6 s` | `0 ms` | `0.01` | `30 ms` |
+| Product Details (3D Headphones) | Mobile | — | **`98`** | **`100`** | `96` | **`100`** | `2.1 s` | `0 ms` | `0.01` | `30 ms` |
 
 **A11y / BP Notes from Live Audit (Fixed in Final Patch):**
 - Live `home-desktop` & `home-mobile` initially reported `A11y=96` due to `.story-step { opacity: 0.62 }` dimming text below WCAG AA contrast. Fixed by keeping `opacity: 1` with a left copper accent border on `.story-step.is-active`.
