@@ -134,7 +134,8 @@ try {
   await page.getByRole("heading", { name: "Products" }).waitFor({ timeout: 8000 });
   await page.locator(".product-tile", { hasText: "Cloud Knit Sneakers" }).first().getByRole("button", { name: "Add" }).click();
   await page.getByRole("link", { name: /Checkout/ }).first().waitFor({ timeout: 1000 }).catch(() => {});
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /Cart/ }).click();
+  await page.getByRole("button", { name: /Open cart/i }).click();
+  await page.getByRole("link", { name: /View full cart/i }).click();
   await page.getByRole("link", { name: /Checkout/ }).click();
   await page.getByLabel(/Coupon code/).fill("BADCODE99");
   await page.getByRole("button", { name: "Apply" }).click();

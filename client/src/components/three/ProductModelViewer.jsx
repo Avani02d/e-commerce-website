@@ -7,20 +7,6 @@ import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 import SceneFallback from "./SceneFallback.jsx";
 
-function canUseWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Reusable interactive 360-degree product viewer backed by a verified procedural
- * Three.js assembly with OrbitControls, zoom, reset, auto-rotate pause, fullscreen,
- * and automatic WebGL context-loss fallback to static studio photography.
- */
 export default function ProductModelViewer({ fallbackSrc, productName }) {
   const hostRef = useRef(null);
   const canvasBoxRef = useRef(null);
@@ -44,10 +30,6 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
   }, [dark]);
 
   useEffect(() => {
-    if (!canUseWebGL()) {
-      setStatus("fallback");
-      return undefined;
-    }
     const container = canvasBoxRef.current;
     if (!container) return undefined;
 
@@ -59,8 +41,15 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
     let contextLost = false;
     let inView = true;
 
+    // Initialize WebGL directly without consuming an extra probe context.
+    // failIfMajorPerformanceCaveat: false allows software-rasterized browsers to render cleanly.
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "default",
+        failIfMajorPerformanceCaveat: false
+      });
     } catch {
       setStatus("fallback");
       return undefined;

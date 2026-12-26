@@ -71,7 +71,7 @@ try {
   const topTitle = await page.locator(".product-tile h3").first().innerText();
   record(
     "2. Natural-language budget search",
-    metaText.includes("hybrid-local") && metaText.includes("2,000") && topTitle.includes("Headphones"),
+    !metaText.includes("hybrid-local") && metaText.includes("Under ₹2,000") && topTitle.includes("Headphones"),
     `top=${topTitle}`
   );
 
@@ -87,13 +87,14 @@ try {
   const hasSuggestion = await page.getByText(/You might consider/i).isVisible();
   record("4. Empty search shows suggestions", hasSuggestion);
 
-  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
 
-  // 5. Product details records view -> Recently viewed & clear history
-  await page.locator(".product-tile h3", { hasText: "Cloud Knit Sneakers" }).click();
+  // 5. Product details shows genuinely similar items (Accessories -> Laptop Sleeve)
+  await page.locator(".product-tile h3", { hasText: "Everyday Canvas Tote" }).click();
   await page.getByRole("heading", { name: /Similar products/i }).waitFor({ timeout: 8000 });
-  record("5. Product details shows similar products", true);
+  const similarText = await page.locator(".rec-section").innerText();
+  record("5. Product details shows relevant similar products", similarText.includes("Compact Laptop Sleeve"));
 
   await page.getByRole("link", { name: "Discover" }).click();
   await page.getByRole("heading", { name: /Recently viewed/i }).waitFor({ timeout: 8000 });

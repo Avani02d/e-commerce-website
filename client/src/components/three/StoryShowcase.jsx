@@ -53,22 +53,22 @@ export default function StoryShowcase({ product }) {
   const stages = [
     {
       index: "01",
-      title: "Balanced over-ear geometry",
+      title: "Over-ear comfort",
       body: product.description || "Built for study sessions, focused calls, and long daily wear."
     },
     {
       index: "02",
-      title: "Details straight from the catalog",
+      title: "Product features",
       body: product.features?.length
         ? product.features.join(" · ")
-        : "Tuned acoustics with comfortable cushioned earcups and straightforward controls."
+        : "Wireless connectivity, cushioned earcups, and straightforward controls."
     },
     {
       index: "03",
-      title: `Ready at ₹${Number(product.price || 0).toLocaleString("en-IN")}`,
+      title: `Available at ₹${Number(product.price || 0).toLocaleString("en-IN")}`,
       body: Number.isFinite(product.stock)
-        ? `${product.stock} currently available in stock. Inspect in interactive 3D on the product page.`
-        : "Inspect angles and reviews directly on the product page."
+        ? `${product.stock} currently in stock. Rotate and inspect in 3D on the product page.`
+        : "Inspect angles and customer reviews on the product page."
     }
   ];
 

@@ -340,7 +340,7 @@ export default function ProductDetailsPage() {
               }}
             >
               <IconHeart size={16} filled={has(product.id)} />
-              {has(product.id) ? "♥ Saved" : "♡ Save to wishlist"}
+              {has(product.id) ? "Saved" : "Save to wishlist"}
             </button>
             <button
               type="button"
@@ -380,10 +380,7 @@ export default function ProductDetailsPage() {
       {similar.length > 0 && (
         <section className="rec-section">
           <div className="section-head">
-            <div>
-              <p className="eyebrow">Content-based picks</p>
-              <h2>Similar products.</h2>
-            </div>
+            <h2>Similar products</h2>
             <Link to="/compare">Compare selected →</Link>
           </div>
           <div className="product-grid">

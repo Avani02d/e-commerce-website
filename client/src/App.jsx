@@ -220,21 +220,18 @@ function Layout({ children, chatOpen, setChatOpen }) {
             <NavLink to="/wishlist">
               Wishlist{wishlistItems.length > 0 && <b className="nav-count-dot" aria-label={`${wishlistItems.length} saved`}>{wishlistItems.length}</b>}
             </NavLink>
-            <NavLink to="/cart">
-              Cart <b className="cart-badge">{count}</b>
-            </NavLink>
             {session?.user?.role === "admin" && <NavLink to="/admin/analytics">Admin</NavLink>}
           </nav>
 
           <div className="topbar-actions">
-            <Link className="icon-btn nav-search-btn" to="/products" aria-label="Search catalog">
+            <Link className="icon-btn nav-search-btn" to="/products?focus=search" aria-label="Search catalog">
               <IconSearch size={18} />
             </Link>
             <button
               type="button"
               className="icon-btn drawer-bag-btn"
               onClick={() => setCartDrawerOpen(true)}
-              aria-label="Open cart drawer"
+              aria-label={`Open cart (${count})`}
             >
               <IconBag size={18} />
               {count > 0 && <span className="bag-mini-badge">{count}</span>}
@@ -689,12 +686,17 @@ function Products({ onQuickView }) {
   const [searching, setSearching] = useState(false);
   const [recentSearches, setRecentSearches] = useState(() => readJsonStorage("shopwise-searches", []));
   const reqIdRef = useRef(0);
+  const searchInputRef = useRef(null);
 
   const categories = ["All", ...new Set(items.map((item) => item.category))];
 
   useEffect(() => {
-    const paramCat = new URLSearchParams(location.search).get("category");
+    const params = new URLSearchParams(location.search);
+    const paramCat = params.get("category");
     if (paramCat) setCategory(paramCat);
+    if (params.get("focus") === "search") {
+      searchInputRef.current?.focus();
+    }
   }, [location.search]);
 
   useEffect(() => {
@@ -705,8 +707,9 @@ function Products({ onQuickView }) {
       return;
     }
     const thisReq = ++reqIdRef.current;
+    // Immediately signal searching so stale catalog items do not appear as final matches.
+    setSearching(true);
     const timer = setTimeout(() => {
-      setSearching(true);
       productsApi
         .search({ q: trimmed, category })
         .then((res) => {
@@ -759,14 +762,13 @@ function Products({ onQuickView }) {
     <main className="page">
       <div className="page-head-row">
         <div>
-          <p className="eyebrow">The collection</p>
           <h1>Products</h1>
           <p className="lede">
-            Try natural-language queries like “best headphones for studying under ₹2,000” or “affordable college gifts”.
+            Search by product, category, or budget — for example, “headphones under ₹2,000”.
           </p>
         </div>
         <span className="result-count" aria-live="polite">
-          {loading ? "Loading…" : `${filtered.length} product${filtered.length === 1 ? "" : "s"}`}
+          {loading ? "Loading…" : searching ? "Searching…" : `${filtered.length} product${filtered.length === 1 ? "" : "s"}`}
         </span>
       </div>
 
@@ -776,9 +778,10 @@ function Products({ onQuickView }) {
         <div className="search-input-wrap">
           <IconSearch size={16} />
           <input
+            ref={searchInputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search naturally (e.g. gifts under ₹1,500)…"
+            placeholder="Search products or budgets…"
             aria-label="Search products"
           />
           {query && (
@@ -826,30 +829,35 @@ function Products({ onQuickView }) {
         </div>
       )}
 
-      {smartResult && (
+      {smartResult && !searching && (
         <div className="search-meta">
-          <span className="match-chip">Mode: {smartResult.mode}</span>
           {smartResult.interpreted?.category && (
-            <span className="match-chip">Category: {smartResult.interpreted.category}</span>
+            <span className="match-chip">{smartResult.interpreted.category}</span>
           )}
           {smartResult.interpreted?.maxPrice !== null && (
-            <span className="match-chip">Max ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
+            <span className="match-chip">Under ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
           )}
           {smartResult.interpreted?.minPrice !== null && (
-            <span className="match-chip">Min ₹{smartResult.interpreted.minPrice.toLocaleString("en-IN")}</span>
+            <span className="match-chip">Over ₹{smartResult.interpreted.minPrice.toLocaleString("en-IN")}</span>
           )}
           {smartResult.interpreted?.budgetIntent && (
-            <span className="match-chip">Intent: {smartResult.interpreted.budgetIntent}</span>
+            <span className="match-chip">{smartResult.interpreted.budgetIntent}</span>
           )}
-          <button type="button" className="text-button" onClick={resetAll}>Reset</button>
+          {!smartResult.interpreted?.category &&
+            smartResult.interpreted?.maxPrice === null &&
+            smartResult.interpreted?.minPrice === null &&
+            !smartResult.interpreted?.budgetIntent && (
+              <span className="match-chip">{filtered.length} matching item{filtered.length === 1 ? "" : "s"}</span>
+            )}
+          <button type="button" className="text-button" onClick={resetAll}>Clear</button>
         </div>
       )}
 
       {!smartResult && hasActiveFilters && (
         <div className="filter-meta">
-          {category !== "All" && <span className="match-chip">Category: {category}</span>}
-          {inStockOnly && <span className="match-chip">In stock only</span>}
-          <button type="button" className="text-button" onClick={resetAll}>Clear all filters</button>
+          {category !== "All" && <span className="match-chip">{category}</span>}
+          {inStockOnly && <span className="match-chip">In stock</span>}
+          <button type="button" className="text-button" onClick={resetAll}>Clear filters</button>
         </div>
       )}
 
@@ -895,8 +903,7 @@ function Cart() {
       {!items.length ? (
         <div className="empty-card">
           <div className="empty-icon-circle"><IconBag size={28} /></div>
-          <p className="eyebrow">Your selections</p>
-          <h1>Your cart is quiet.</h1>
+          <h1>Your cart is empty</h1>
           <p>Add something you love and it will appear here.</p>
           <Link className="button" to="/products">
             Browse products <IconArrowRight size={16} />

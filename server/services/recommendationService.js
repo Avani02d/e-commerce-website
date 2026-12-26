@@ -5,6 +5,9 @@ import Product from "../models/Product.js";
 import ProductView from "../models/ProductView.js";
 import { buildProductCorpus } from "./searchService.js";
 
+/** Minimum content similarity required before showing an item as "Similar". */
+export const SIMILAR_THRESHOLD = 0.22;
+
 function jaccard(setA, setB) {
   if (!setA.size || !setB.size) return 0;
   let intersection = 0;
@@ -14,19 +17,33 @@ function jaccard(setA, setB) {
   return intersection / (setA.size + setB.size - intersection);
 }
 
+/**
+ * Computes weighted content-based similarity between two catalog products.
+ * Price closeness acts strictly as a secondary tie-breaker ONLY when the pair
+ * already shares category, tag, or feature/description overlap — preventing
+ * unrelated items (e.g. sneakers & headphones) from matching solely on price.
+ */
 export function computeProductSimilarity(source, candidate) {
   if (String(source._id || source.id) === String(candidate._id || candidate.id)) return 0;
   const a = buildProductCorpus(source);
   const b = buildProductCorpus(candidate);
 
+  const sameCategory = Boolean(a.lowerCategory && a.lowerCategory === b.lowerCategory);
+  const tagOverlap = jaccard(a.tagTokens, b.tagTokens);
+  const tokenOverlap = jaccard(a.allTokens, b.allTokens);
+
+  if (!sameCategory && tagOverlap === 0 && tokenOverlap === 0) {
+    return 0;
+  }
+
   let score = 0;
-  if (a.lowerCategory && a.lowerCategory === b.lowerCategory) score += 0.45;
-  score += jaccard(a.tagTokens, b.tagTokens) * 0.3;
-  score += jaccard(a.allTokens, b.allTokens) * 0.25;
+  if (sameCategory) score += 0.5;
+  score += tagOverlap * 0.3;
+  score += tokenOverlap * 0.2;
 
   const maxPrice = Math.max(source.price || 0, candidate.price || 0, 1);
   const priceCloseness = 1 - Math.abs((source.price || 0) - (candidate.price || 0)) / maxPrice;
-  score += priceCloseness * 0.15;
+  score += priceCloseness * 0.08;
 
   return Math.round(score * 1000) / 1000;
 }
@@ -45,11 +62,10 @@ export async function getSimilarProducts(productId, limit = 4) {
         ...candidate,
         id: candidate._id.toString(),
         similarity,
-        reason: sameCategory
-          ? `Similar in ${candidate.category}`
-          : "Complementary pick based on features & price"
+        reason: sameCategory ? `More in ${candidate.category}` : "Pairs well by features"
       };
     })
+    .filter((entry) => entry.similarity >= SIMILAR_THRESHOLD)
     .sort((a, b) => b.similarity - a.similarity || (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0))
     .slice(0, limit);
 }
@@ -61,17 +77,18 @@ export async function getPopularProducts(limit = 4) {
     .lean();
 
   return products.map((product) => {
-    const hasActivity = (product.soldCount || 0) > 0 || (product.viewCount || 0) > 0;
+    const hasOrders = (product.soldCount || 0) > 0;
+    const hasViews = (product.viewCount || 0) > 0;
     return {
       ...product,
       id: product._id.toString(),
-      reason: hasActivity
-        ? product.soldCount > 0
-          ? `Ordered ${product.soldCount} time(s)`
-          : `Viewed ${product.viewCount} time(s)`
-        : product.stock > 0
-          ? "In stock — featured essential"
-          : "Catalog item"
+      reason: hasOrders
+        ? "Frequently ordered"
+        : hasViews
+          ? "Popular right now"
+          : product.stock > 0
+            ? "In stock"
+            : ""
     };
   });
 }
@@ -99,7 +116,7 @@ export async function getRecommendationsForUser({ userId = null, recentIds = [],
       if (p) {
         recentlyViewed.push({ ...p, id: p._id.toString(), viewedAt: v.viewedAt });
         interactedIds.add(p._id.toString());
-        anchorProducts.push({ product: p, weight: 1.0, label: `Because you viewed ${p.name}` });
+        anchorProducts.push({ product: p, weight: 1.0, label: `Similar to ${p.name}` });
       }
     }
 
@@ -108,7 +125,7 @@ export async function getRecommendationsForUser({ userId = null, recentIds = [],
         const p = productById.get(item.product.toString());
         if (p) {
           interactedIds.add(p._id.toString());
-          anchorProducts.push({ product: p, weight: 1.5, label: `Matches items in your cart` });
+          anchorProducts.push({ product: p, weight: 1.5, label: "Pairs with your cart" });
         }
       }
     }
@@ -118,13 +135,12 @@ export async function getRecommendationsForUser({ userId = null, recentIds = [],
         const p = productById.get(String(item.product));
         if (p) {
           interactedIds.add(p._id.toString());
-          anchorProducts.push({ product: p, weight: 2.0, label: `Based on your past order` });
+          anchorProducts.push({ product: p, weight: 2.0, label: "Based on past orders" });
         }
       }
     }
   }
 
-  // Merge guest recentIds safely (validated against actual catalog).
   if (!recentlyViewed.length && Array.isArray(recentIds)) {
     for (const rawId of recentIds.slice(0, 8)) {
       if (typeof rawId === "string" && productById.has(rawId)) {
@@ -134,7 +150,7 @@ export async function getRecommendationsForUser({ userId = null, recentIds = [],
         }
         if (!interactedIds.has(rawId)) {
           interactedIds.add(rawId);
-          anchorProducts.push({ product: p, weight: 1.0, label: `Because you viewed ${p.name}` });
+          anchorProducts.push({ product: p, weight: 1.0, label: `Similar to ${p.name}` });
         }
       }
     }
@@ -142,7 +158,6 @@ export async function getRecommendationsForUser({ userId = null, recentIds = [],
 
   const popular = await getPopularProducts(limit);
 
-  // Cold-start strategy when user has no interactions yet.
   if (!anchorProducts.length) {
     return {
       strategy: "cold-start",
@@ -157,19 +172,20 @@ export async function getRecommendationsForUser({ userId = null, recentIds = [],
   for (const candidate of allProducts) {
     const id = candidate._id.toString();
     let bestScore = 0;
-    let bestReason = "Popular in catalog";
+    let bestReason = "Popular right now";
 
     for (const anchor of anchorProducts) {
       if (id === anchor.product._id.toString()) continue;
-      const sim = computeProductSimilarity(anchor.product, candidate) * anchor.weight;
-      if (sim > bestScore) {
-        bestScore = sim;
+      const rawSim = computeProductSimilarity(anchor.product, candidate);
+      if (rawSim < SIMILAR_THRESHOLD) continue;
+      const weighted = rawSim * anchor.weight;
+      if (weighted > bestScore) {
+        bestScore = weighted;
         bestReason = anchor.label;
       }
     }
 
     if (bestScore > 0) {
-      // Mild preference for non-interacted items and in-stock items.
       const noveltyBoost = interactedIds.has(id) ? 0.85 : 1.15;
       const stockBoost = candidate.stock > 0 ? 1.05 : 0.7;
       candidateScores.set(id, {

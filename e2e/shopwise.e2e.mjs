@@ -171,7 +171,8 @@ try {
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Cloud Knit Sneakers" }).getByRole("button", { name: "Add" }).click();
   await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Minimal Desk Lamp" }).getByRole("button", { name: "Add" }).click();
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /Cart/ }).click();
+  await page.getByRole("button", { name: /Open cart/i }).click();
+  await page.getByRole("link", { name: /View full cart/i }).click();
   await page.getByRole("heading", { name: "Your cart." }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Increase quantity for Cloud Knit Sneakers" }).click();
   const afterInc = await page.locator(".cart-total strong").innerText();

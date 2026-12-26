@@ -5,15 +5,6 @@ import { buildStudioHeadphones, disposeObject } from "./buildHeadphones.js";
 import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 
-function canUseWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Progressive, viewport-aware 3D showcase canvas for Studio Wireless Headphones.
  * Renders the static WebP photograph immediately as the LCP layer (`CLS = 0`),
@@ -50,7 +41,7 @@ export default function ProductScene({
 
   // Wait until BOTH: (a) container approaches viewport, AND (b) initial LCP/paint settles.
   useEffect(() => {
-    if (reduced || !containerRef.current || !canUseWebGL()) {
+    if (reduced || !containerRef.current) {
       setShouldMount(false);
       return undefined;
     }
@@ -135,7 +126,8 @@ export default function ProductScene({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
-        powerPreference: "high-performance"
+        powerPreference: "default",
+        failIfMajorPerformanceCaveat: false
       });
     } catch {
       setFailed(true);
