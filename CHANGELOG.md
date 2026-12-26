@@ -1,33 +1,35 @@
 # Changelog
 
-## [Unreleased] — Preview Branch
-- **Changed:** Reorganized repository structure into a clean `docs/` hierarchy (`architecture/`, `api/`, `guides/`, `design/`, `security/`, `testing/`, `portfolio/`, `releases/`, `reports/`, `archive/`), grouped `client/src/components/` by responsibility, moved route-level views to `client/src/pages/`, and added `images/` to `vercel.json` SPA exclusions.
-- **Added:** `docs/README.md`, `docs/assets/social-preview.png`, redesigned `docs/assets/banner.svg`, redesigned `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, and `.github/dependabot.yml`.
-- **Added (v3.0 preview branch, not yet merged/tagged):** Editorial light/dark design system, 13 bundled WebP studio product images (`490.5 KB`), Quick View modal, Cart Drawer, fullscreen product gallery Lightbox, and unified `AdminSidebar`.
+## [v3.0.0] — Released & Live (2026-12-26)
 
-## [v2.1.0] — Released & Live (2026-12-26)
-- **Changed:** Migrated primary cloud hosting from Render Free to **Vercel Hobby** (`https://shopwise-plus.vercel.app`, single project: `client/dist` on Edge CDN + Express 5 via `api/index.js` in `bom1` Mumbai) while retaining MongoDB Atlas M0 (`shopwise-prod`).
-- **Added:** Global cached MongoDB connection pooling with failure recovery and model reuse guards across all 10 existing Mongoose models.
-- **Added:** Atomic MongoDB-backed shared rate limiting (`RateLimitCounter` TTL model + `MongoRateLimitStore`) with automatic in-memory fallback during DB outages.
-- **Added:** Fail-closed `CRON_SECRET`-protected `GET/POST /api/internal/maintenance/sweep` paired with daily Hobby cron (`0 3 * * *`) and throttled opportunistic reservation reconciliation (`reconcileExpiredOrdersIfDue()`).
-- **Fixed:** Included `razorpay_test` orders in `releaseExpiredOrders()` expiry sweep and moved webhook reconciliation after HMAC signature verification.
-- **Added:** `server/tests/vercel-serverless.test.js` (`7` tests) and full Vercel migration/QA/rollback documentation.
-- **Verified:** `63/63` automated, `65/65` isolated E2E, `17/17` live Vercel QA (`145/145` total), `0` vulnerabilities, live Lighthouse `100` desktop / `99` mobile home / `99` mobile catalog / `93` mobile detail.
-- **Preserved:** Tag `v2.0.0` (`bf1b9aa`) unchanged and Render service preserved as rollback pending explicit decommissioning approval.
+### Added
+- **Editorial 3D Hero (`ProductScene.jsx`):** Progressive Three.js showcase of the actual catalog **Studio Wireless Headphones** built via procedural PBR geometry (`buildHeadphones.js`, `RoomEnvironment` IBL, micro-grain leatherette bump texture, baked radial contact shadow) fading cleanly over an eager WebP poster.
+- **Interactive 360° Product Viewer (`ProductModelViewer.jsx`):** `Studio photos | 3D view` tab switcher on `Studio Wireless Headphones` featuring drag/touch `OrbitControls`, zoom `+/−`, pause/play auto-rotate, reset view, fullscreen expand, and automatic static fallback on WebGL failure.
+- **Scroll-Driven Product Storytelling (`StoryShowcase.jsx`):** Natural scroll progress transitions camera framing and reveals live MongoDB catalog specs (`01 / 02 / 03`) with zero scroll hijacking.
+- **Motion Preferences (`MotionContext.jsx`):** Automatic OS `prefers-reduced-motion` support plus persistent footer **`Motion: Full / Reduced`** toggle.
+- **Original Studio Photography (`client/public/images/products/`):** 13 optimized WebP assets (`490.5 KB` total; 12 distinct renders + 1 macro crop) with idempotent DB script (`server/scripts/attachProductImages.js`).
+- **Interactive Storefront Upgrades:** Quick View modal, slide-over Cart Drawer, fullscreen product gallery Lightbox, toast notifications (`aria-live="polite"`), unified collapsible `AdminSidebar` across all 6 admin views, and restrained `±2.25°` desktop CSS 3D card tilt.
+- **Repository & Community Standards:** Structured `docs/` hub (`docs/README.md`, `docs/archive/`), semantic `client/src/components/{admin,assistant,cart,common,product,three}/` and `client/src/pages/`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue/PR templates, `dependabot.yml`, redesigned `banner.svg`, and `1280×640` `social-preview.png`.
 
-## [v2.0.0] — Released & Live (2026-12-25)
-- **Added:** Hybrid natural-language product search (`hybrid-local`), personalized recommendations, recently viewed history, 2–4 product comparison, multi-turn AI shopping assistant.
-- **Added:** Product reviews & ratings with moderation and `Demo order` vs. `Verified purchase` badges.
-- **Added:** Server-authoritative integer-paise coupon & discount system with concurrency-safe redemption.
-- **Added:** Google OAuth / OIDC RS256 JWKS verification and safe authenticated account linking.
-- **Added:** Advanced admin analytics dashboard (strict revenue separation, pure SVG/CSS charts, CSV export with formula-injection neutralization).
-- **Added:** In-memory PDF order summary generation (`pdfkit`) with demonstration disclaimers.
-- **Added:** Durable email outbox (`disabled`/`preview`/`live` Resend REST) with atomic claiming and SHA-256 single-use password reset with JWT invalidation.
-- **Added:** Secure product image management (magic-byte + decoded dimension validation, path-traversal protection, multi-image gallery, Cloudinary namespace-scoped adapter).
-- **Added:** Installable Progressive Web App (manifest, PNG/maskable icons, CSP-clean offline fallback, private-API cache exclusions).
-- **Added:** Explicit `PAYMENT_MODE=test` sandbox guard separating `razorpay_test` from live revenue.
-- **Changed:** Route-based code splitting reduced initial JS bundle by ~14.9% (`304.97 kB` / `93.44 kB` gzip).
-- **Changed:** Reproducible `playwright-core` and `lighthouse` declared as root `devDependencies`; isolated E2E suites added to CI.
+### Changed
+- Adopted single Swiss-modern typeface **`Manrope`** (`400–700`) and restrained warm-ivory / near-black / burnt-terracotta (`#F5F3EE` / `#141414` / `#B85C39`) and deep-charcoal / copper (`#101010` / `#F4F1EB` / `#D98A63`) color system.
+- Redesigned shopping assistant trigger and panel copy to match the editorial system while preserving catalog-grounded demo behavior.
+- Bumped PWA service worker cache to `shopwise-static-v3` (Three.js chunks excluded from precaching) and excluded `images/` from `vercel.json` SPA rewrites.
+- Updated dependencies via Dependabot PRs `#5`–`#10` (`helmet 9.0.0`, `concurrently 10.1.0`, `@vitejs/plugin-react 6.4.0`, `server-minor-patch`, `actions/checkout@v7`, `actions/setup-node@v7`).
 
-## [v1.0.0] — Deployed (2026-12-24)
-- Initial hardened full-stack e-commerce MVP deployed on Render Free + MongoDB Atlas M0 with MIT License, server-authoritative order-first payments (`PAYMENT_MODE=disabled`), COD reservation separation, and AI catalog-aware demo fallback.
+### Improved
+- Decoupled eager hero WebP poster from `React.lazy` and removed global `hero-editorial.webp` preload — achieved live Vercel `bom1` Lighthouse Performance **`100` Desktop / `97` Mobile Home / `94` Mobile Catalog / `96` Mobile Mug / `96` Mobile 3D Headphones** (`0–60 ms` TBT, `0–0.092` CLS).
+- Resolved `StoryShowcase` inactive-step color contrast and semantic footer heading order (`h2`) for `100` Accessibility compliance.
+- Eliminated horizontal overflow across all 8 tested viewports (`320`, `375`, `390`, `414`, `768`, `1024`, `1366`, `1920px`).
+
+### Removed
+- Generic hero stat pills, floating caption overlay card, repetitive uppercase eyebrow labels, glowing sparkle chatbot styling, literal markdown backticks in UI copy, dual-font cliché (`Playfair Display`), dead JSX (`{onQuickView && null}`), and 5 unused icon imports in `App.jsx`.
+
+## [v2.1.0] — Released (2026-12-26)
+- Migrated primary cloud hosting from Render Free to **Vercel Hobby** (`https://shopwise-plus.vercel.app`, `bom1` Mumbai) with cached MongoDB connection pooling, atomic TTL-backed distributed rate limiting (`RateLimitCounter`), `CRON_SECRET` daily sweep, and `145/145` passing QA checks.
+
+## [v2.0.0] — Released (2026-12-25)
+- Added hybrid natural-language search, personalized recommendations, 2–4 item comparison, reviews & moderation, integer-paise coupons, Google OAuth RS256 JWKS verification, admin analytics & CSV export, `pdfkit` order summaries, durable email outbox & password reset, image upload validation, `PAYMENT_MODE=test`, and installable PWA.
+
+## [v1.0.0] — Released (2026-12-24)
+- Initial hardened MERN e-commerce MVP deployed on Render Free + MongoDB Atlas M0 with MIT License, server-authoritative order-first payments (`PAYMENT_MODE=disabled`), COD reservation separation, and catalog-aware AI demo fallback.

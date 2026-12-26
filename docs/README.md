@@ -72,7 +72,8 @@ Welcome to the central documentation index for **Shopwise+**.
 
 | Release | Date | Notes |
 |---|---|---|
-| [`v2.1.0`](releases/v2.1.0.md) | 2026-12-26 | **Live Production:** Serverless migration to Vercel Hobby (`bom1`), MongoDB rate-limit store, cron sweep |
+| [`v3.0.0`](releases/v3.0.0.md) | 2026-12-26 | **Live Production:** Editorial 3D Hero, procedural Three.js headphones, 360° viewer, scroll storytelling, AI slop removal |
+| [`v2.1.0`](releases/v2.1.0.md) | 2026-12-26 | Serverless migration to Vercel Hobby (`bom1`), MongoDB rate-limit store, cron sweep |
 | [`v2.0.0`](releases/v2.0.0.md) | 2026-12-25 | AI search, recs, compare, reviews, coupons, Google OAuth, analytics, PDF, outbox, PWA (historical Render release) |
 | `v1.0.0` | 2026-12-24 | Initial hardened MVP (see [CHANGELOG.md](../CHANGELOG.md) and [archive/v1/](archive/README.md)) |
 

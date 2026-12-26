@@ -127,14 +127,14 @@ function Footer({ onOpenChat }) {
           </p>
         </div>
         <div className="footer-col">
-          <h3>Shop</h3>
+          <h2>Shop</h2>
           <Link to="/products">All Products</Link>
           <Link to="/compare">Compare Items</Link>
           <Link to="/wishlist">Wishlist</Link>
           <Link to="/cart">Shopping Cart</Link>
         </div>
         <div className="footer-col">
-          <h3>Account</h3>
+          <h2>Account</h2>
           <Link to="/account">Sign In / Profile</Link>
           <Link to="/orders">Order History</Link>
           <button type="button" className="footer-link-btn" onClick={onOpenChat}>
@@ -145,7 +145,7 @@ function Footer({ onOpenChat }) {
           </button>
         </div>
         <div className="footer-col">
-          <h3>Demo Notice</h3>
+          <h2>Demo Notice</h2>
           <p className="footer-meta">
             Public portfolio demonstration. Online payments, live email, and cloud uploads are intentionally disabled.
           </p>
