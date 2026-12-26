@@ -1,6 +1,6 @@
 # Shopwise+ v3.0.0 — Career Portfolio & Resume Kit
 
-**Live Website:** https://shopwise-plus.vercel.app *(Vercel Hobby `bom1` + MongoDB Atlas M0)*  
+**Live Website:** https://shopwise-plus.avanidpoojary.tech *(Vercel Hobby `bom1` + MongoDB Atlas M0)*  
 **GitHub Repository:** https://github.com/Avani02d/e-commerce-website  
 **Release:** `v3.0.0` · **License:** MIT
 
@@ -32,7 +32,7 @@ Full-stack serverless e-commerce platform and installable PWA (React 19, Vite 8,
 > • **Live Vercel (`bom1`) Lighthouse:** **`100` Desktop** (`0.7 s` LCP, `0 ms` TBT) · **`97` Mobile Home** (`2.2 s` LCP) · **`96` Mobile 3D Product Detail** (`0 ms` TBT, `0.01` CLS) · **`94` Mobile Catalog**.
 > • **Full-stack security & reliability:** Express 5 serverless API, MongoDB Atlas cached pooling, atomic TTL rate limiting, server-authoritative pricing & coupons, `pdfkit` summaries, **`128/128`** automated + isolated Playwright E2E checks, and **`0` high/critical vulnerabilities**.
 >
-> Live Demo: https://shopwise-plus.vercel.app  
+> Live Demo: https://shopwise-plus.avanidpoojary.tech  
 > GitHub: https://github.com/Avani02d/e-commerce-website  
 > *(Public demo note: online payments are intentionally disabled.)*
 >

@@ -2,7 +2,7 @@
 
 Welcome to the central documentation index for **Shopwise+**.
 
-- **Latest Released & Live Production Version:** [`v2.1.0`](releases/v2.1.0.md) — [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app) (Vercel Hobby `bom1` + MongoDB Atlas M0)
+- **Latest Released & Live Production Version:** [`v3.1.0`](releases/v3.1.0.md) — [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (Vercel Hobby `bom1` + MongoDB Atlas M0)
 - **In-Review Branch Work (Not Yet Merged/Tagged):** v3.0 frontend redesign preview (see [Design](#design--uiux) and [Testing](#testing--quality))
 - **Root Quick Start:** [../README.md](../README.md)
 
@@ -84,7 +84,7 @@ Welcome to the central documentation index for **Shopwise+**.
 
 | Directory | Contents | Status |
 |---|---|---|
-| [`screenshots/vercel/production/`](screenshots/vercel/production/) | 12 screenshots captured from live `https://shopwise-plus.vercel.app` | **Live (`v2.1.0`)** |
+| [`screenshots/vercel/production/`](screenshots/vercel/production/) | 12 historical screenshots captured from `https://shopwise-plus.vercel.app` (`v2.1.0`) | Historical (`v2.1.0`) |
 | [`screenshots/v3/preview/`](screenshots/v3/preview/) | 12 screenshots from the unmerged v3.0 frontend redesign branch | **Preview (local)** |
 | [`screenshots/v2/production/`](screenshots/v2/production/) | 11 screenshots from historical Render `v2.0.0` deployment | Historical |
 | [`screenshots/v2/final/`](screenshots/v2/final/), `sprint2/`, `sprint3/` | Sprint verification screenshots | Historical |

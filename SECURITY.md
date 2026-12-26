@@ -26,7 +26,7 @@ When submitting a report, please include:
 
 ## Public Demo Limitations
 
-The public deployment at https://shopwise-plus.vercel.app is a portfolio demonstration environment:
+The public deployment at https://shopwise-plus.avanidpoojary.tech is a portfolio demonstration environment:
 
 - Online payments (`PAYMENT_MODE=disabled`), live email delivery (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI API calls are intentionally disabled.
 - Do **not** enter real payment card details, sensitive personal information, or reused passwords on the public demo.

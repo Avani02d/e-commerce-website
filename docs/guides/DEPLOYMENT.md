@@ -86,7 +86,7 @@ Vercel Hobby Functions do **not** have static outbound IP addresses.
 
 1. Open a PR from `feature/vercel-migration` into `main`, verify GitHub Actions CI passes, and merge.
 2. Vercel deploys `main` to Production.
-3. Confirm the exact production domain (e.g., `https://shopwise-plus.vercel.app`).
+3. Confirm the exact production domain (e.g., `https://shopwise-plus.avanidpoojary.tech`).
 4. Update `CLIENT_URL` in Vercel **Production** env vars if the assigned domain differs, then redeploy once.
 5. Run non-destructive production QA, Lighthouse audits, and capture screenshots under `docs/screenshots/vercel/production/`.
 6. **PWA Notice:** Existing PWA users who installed Shopwise+ from `https://shopwise-q9d2.onrender.com` must uninstall that shortcut and reinstall from the new Vercel origin.

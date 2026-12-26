@@ -1,6 +1,6 @@
 # Shopwise+ Project Status
 
-**Latest Released & Live Production Version:** **`v3.0.0`** (deployed on `main`, https://shopwise-plus.vercel.app)  
+**Latest Released & Live Production Version:** **`v3.1.0`** (deployed on `main`, https://shopwise-plus.avanidpoojary.tech)  
 **Hosting & Database:** Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`shopwise-prod`, `$0/month`)  
 **Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`
 

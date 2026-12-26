@@ -13,13 +13,13 @@ An AI-assisted e-commerce platform combining an editorial 3D product experience,
 <p>
   <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v3.1.0"><img src="https://img.shields.io/badge/Release-v3.1.0-101010?style=flat-square" alt="Release v3.1.0" /></a>
   <a href="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml"><img src="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI" /></a>
-  <a href="https://shopwise-plus.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel%20(bom1)-b85c39?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo on Vercel" /></a>
+  <a href="https://shopwise-plus.avanidpoojary.tech"><img src="https://img.shields.io/badge/Live%20Demo-avanidpoojary.tech-b85c39?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo on shopwise-plus.avanidpoojary.tech" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5c5852?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/PWA-Installable-101010?style=flat-square" alt="Installable PWA" />
 </p>
 
 <p>
-  <a href="https://shopwise-plus.vercel.app"><strong>Live Demo</strong></a> ·
+  <a href="https://shopwise-plus.avanidpoojary.tech"><strong>Live Demo</strong></a> ·
   <a href="#3d-experience">3D Experience</a> ·
   <a href="#core-features">Features</a> ·
   <a href="#system-architecture">Architecture</a> ·
@@ -43,7 +43,7 @@ Shoppers can inspect the featured **Studio Wireless Headphones** in interactive 
 
 ## Verified `v3.1.0` Achievements
 
-Measured live against [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app) (`bom1` Edge CDN) and local isolated test runs. Historical `v2.1.0` and `v3.0.0` results remain in [`docs/testing/VERCEL_QA_REPORT.md`](docs/testing/VERCEL_QA_REPORT.md) and [`docs/reports/V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md).
+Measured live against [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (`bom1` Edge CDN) and local isolated test runs. Historical `v2.1.0` and `v3.0.0` results remain in [`docs/testing/VERCEL_QA_REPORT.md`](docs/testing/VERCEL_QA_REPORT.md) and [`docs/reports/V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md).
 
 | Page / Metric | Live `v3.1.0` Result |
 |---|---|
@@ -60,7 +60,7 @@ Measured live against [shopwise-plus.vercel.app](https://shopwise-plus.vercel.ap
 
 ## Live Production Showcase
 
-Captured directly from [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app).
+Captured directly from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech).
 
 | 3D Hero — Light Mode | 3D Hero — Dark Mode |
 |---|---|
@@ -215,6 +215,6 @@ e-commerce-website/
 
 ## Author & License
 
-**Avani D Poojary** — GitHub: [@Avani02d](https://github.com/Avani02d) · Live: [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app)
+**Avani D Poojary** — GitHub: [@Avani02d](https://github.com/Avani02d) · Live: [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech)
 
 Licensed under the [MIT License](LICENSE).

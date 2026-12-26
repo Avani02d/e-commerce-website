@@ -22,7 +22,7 @@ What you expected to happen.
 What actually happened (include HTTP status codes or console messages if available, **without** pasting secrets or tokens).
 
 ## Environment
-- Location: [ ] Live demo (`shopwise-plus.vercel.app`) / [ ] Local development
+- Location: [ ] Live demo (`shopwise-plus.avanidpoojary.tech`) / [ ] Local development
 - Branch / Version: (e.g., `v2.1.0`)
 - OS & Browser: (e.g., Windows 11, Chrome 131)
 - Viewport: (e.g., Desktop 1440px / Mobile 375px)
