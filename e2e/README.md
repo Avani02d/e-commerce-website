@@ -1,25 +1,46 @@
-# End-to-End Browser Tests
+# End-to-End Browser & Lighthouse Tests
 
-Reproducible Playwright suite covering customer checkout, mock payment verification, order cancellation/restock, AI demo fallback, responsive viewports (`375`, `768`, `1366`, `1920`), and admin dashboard CRUD.
+Reproducible Playwright suites covering storefront shopping, hybrid search, recommendations, product comparison, multi-turn AI assistant, reviews, coupons, Google OAuth fallback, analytics, PDF order summaries, email outbox preview, image upload validation, PWA behavior, Razorpay test mode, responsive viewports (`375`, `768`, `1366`, `1920`), and admin CRUD.
+
+`playwright-core` and `lighthouse` are declared in the root `package.json` `devDependencies` — no temporary scratch installs required.
 
 ## Run Locally
 
-1. Start MongoDB, API (`http://localhost:5000`), and storefront (`http://localhost:5173`) with `PAYMENT_MODE=mock` and `VITE_ENABLE_PAYMENTS=true`.
-2. Ensure `playwright-core` is available (no repo lockfile pollution required):
-   ```powershell
-   npm install --no-save playwright-core
-   npm run test:e2e
+1. Install dependencies once from the repository root:
+   ```bash
+   npm ci
+   npm ci --prefix client
+   npm ci --prefix server
+   npx playwright-core install chromium
    ```
-   Or point to an existing `playwright-core` installation:
-   ```powershell
-   $env:PLAYWRIGHT_MODULE="C:\path\to\node_modules\playwright-core\index.mjs"
-   npm run test:e2e
-   ```
-3. Optional environment variables:
-   - `E2E_BASE_URL` (default `http://localhost:5173`)
-   - `E2E_API_URL` (default `http://localhost:5000/api`)
-   - `E2E_MONGO_URI` (default `mongodb://127.0.0.1:27017/shopwise`)
-   - `CHROME_PATH` (auto-detects Chrome/Edge on Windows and Linux)
-   - `E2E_SAVE_SCREENSHOTS=true` (saves screenshots to `e2e/screenshots/`, git-ignored)
+   *(On Windows, existing Chrome or Edge is auto-detected if `CHROME_PATH` is unset.)*
 
-The suite creates isolated `qa-*@shopwise.local` accounts with random passwords and deletes only those accounts, their orders/carts, and its temporary product in a `finally` block.
+2. Ensure a local MongoDB instance is running on `mongodb://127.0.0.1:27017` (isolated temporary databases `shopwise_e2e_*` are created and dropped automatically — production data is never touched).
+
+3. Build the client and run all 5 isolated suites:
+   ```bash
+   npm run build
+   npm run test:e2e:all
+   ```
+   *(In CI, the client is temporarily built with `VITE_ENABLE_PAYMENTS=true` to test the mock checkout UI, then rebuilt with `VITE_ENABLE_PAYMENTS=false`.)*
+
+4. Run a single suite with the isolated runner:
+   ```bash
+   node e2e/run-isolated.mjs e2e/shopwise.e2e.mjs
+   node e2e/run-isolated.mjs e2e/sprint1.e2e.mjs
+   node e2e/run-isolated.mjs e2e/sprint2.e2e.mjs
+   node e2e/run-isolated.mjs e2e/sprint3.e2e.mjs
+   node e2e/run-isolated.mjs e2e/sprint4.e2e.mjs
+   ```
+
+5. Run local production-build Lighthouse audits:
+   ```bash
+   npm run audit:lighthouse
+   ```
+
+## Optional Environment Variables
+
+- `E2E_MONGO_BASE` (default `mongodb://127.0.0.1:27017`) — base MongoDB URI for `run-isolated.mjs`
+- `E2E_BASE_URL` / `E2E_API_URL` / `E2E_MONGO_URI` — used when running a suite directly against an already-running server
+- `CHROME_PATH` — override auto-detected Chrome/Edge executable path
+- `E2E_SAVE_SCREENSHOTS=true` — saves captures to `e2e/screenshots/` (git-ignored)

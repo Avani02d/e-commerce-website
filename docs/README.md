@@ -1,0 +1,90 @@
+# Shopwise+ Documentation Hub
+
+Welcome to the central documentation index for **Shopwise+**.
+
+- **Latest Released & Live Production Version:** [`v2.1.0`](releases/v2.1.0.md) — [shopwise-plus.vercel.app](https://shopwise-plus.vercel.app) (Vercel Hobby `bom1` + MongoDB Atlas M0)
+- **In-Review Branch Work (Not Yet Merged/Tagged):** v3.0 frontend redesign preview (see [Design](#design--uiux) and [Testing](#testing--quality))
+- **Root Quick Start:** [../README.md](../README.md)
+
+---
+
+## Architecture & API
+
+| Document | Description |
+|---|---|
+| [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | System, frontend, backend, MongoDB schema, AI, payment, security, and 20 Mermaid diagrams |
+| [API_REFERENCE.md](api/API_REFERENCE.md) | Complete REST API endpoints, auth rules, payloads, and error codes |
+
+## Developer & Operations Guides
+
+| Document | Description |
+|---|---|
+| [SETUP.md](guides/SETUP.md) | Local development setup, MongoDB seeding, admin promotion, and environment variables |
+| [DEPLOYMENT.md](guides/DEPLOYMENT.md) | Single-project Vercel Hobby (`bom1`) deployment guide and required secrets |
+| [MAINTENANCE.md](guides/MAINTENANCE.md) | Health checks, dependency audits, backups, credential rotation, and Atlas monitoring |
+| [ROLLBACK.md](guides/ROLLBACK.md) | Vercel instant rollback and standby Render fallback procedures |
+| [e2e/README.md](../e2e/README.md) | Running isolated Playwright E2E regression suites and Lighthouse audits |
+
+## Design & UI/UX
+
+| Document | Description |
+|---|---|
+| [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) | Light/dark CSS custom property tokens, typography, motion, and breakpoints *(v3.0 preview branch)* |
+| [UI_UX_REDESIGN_PLAN.md](design/UI_UX_REDESIGN_PLAN.md) | Audit and planned UX improvements for the v3.0 storefront redesign *(v3.0 preview branch)* |
+| [PRODUCT_IMAGES.md](design/PRODUCT_IMAGES.md) | Original WebP studio photography inventory and safe idempotent DB image script *(v3.0 preview branch)* |
+| [FRONTEND_REDESIGN_REPORT.md](design/FRONTEND_REDESIGN_REPORT.md) | Summary of frontend redesign components, interactions, and accessibility fixes *(v3.0 preview branch)* |
+
+## Security
+
+| Document | Description |
+|---|---|
+| [SECURITY.md](../SECURITY.md) | Supported versions, responsible vulnerability reporting, and demo deployment limits |
+| [V2_SECURITY_REPORT.md](security/V2_SECURITY_REPORT.md) | Security hardening review covering auth, commerce, uploads, headers, and rate limiting |
+
+## Testing & Quality
+
+| Document | Description |
+|---|---|
+| [VERCEL_QA_REPORT.md](testing/VERCEL_QA_REPORT.md) | Live production QA (`17/17 PASS`) and Lighthouse results for **v2.1.0** on Vercel (`bom1`) |
+| [QA_REPORT.md](testing/QA_REPORT.md) | Automated (`63/63`), isolated E2E (`65/65`), visual QA, and local Lighthouse results for the **v3.0 preview branch** |
+
+## Current Reports & Status
+
+| Document | Description |
+|---|---|
+| [PROJECT_STATUS.md](reports/PROJECT_STATUS.md) | Current implementation status across live `v2.1.0` and pending external integrations |
+| [REPOSITORY_RESTRUCTURE_REPORT.md](reports/REPOSITORY_RESTRUCTURE_REPORT.md) | Complete before/after log of the repository organization, moves, link checks, and verification |
+
+## Portfolio & Career Resources
+
+| Document | Description |
+|---|---|
+| [CAREER_PORTFOLIO.md](portfolio/CAREER_PORTFOLIO.md) | Resume bullets, LinkedIn announcement draft, project descriptions, and skills summary |
+| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 88 technical interview questions & answers across React, Node, MongoDB, AI, security, and serverless |
+| [DEMO_SCRIPT.md](portfolio/DEMO_SCRIPT.md) | 30-second pitch through 10-minute walkthrough scripts and recording sequence |
+
+## Release History
+
+| Release | Date | Notes |
+|---|---|---|
+| [`v2.1.0`](releases/v2.1.0.md) | 2026-12-26 | **Live Production:** Serverless migration to Vercel Hobby (`bom1`), MongoDB rate-limit store, cron sweep |
+| [`v2.0.0`](releases/v2.0.0.md) | 2026-12-25 | AI search, recs, compare, reviews, coupons, Google OAuth, analytics, PDF, outbox, PWA (historical Render release) |
+| `v1.0.0` | 2026-12-24 | Initial hardened MVP (see [CHANGELOG.md](../CHANGELOG.md) and [archive/v1/](archive/README.md)) |
+
+## Screenshots
+
+| Directory | Contents | Status |
+|---|---|---|
+| [`screenshots/vercel/production/`](screenshots/vercel/production/) | 12 screenshots captured from live `https://shopwise-plus.vercel.app` | **Live (`v2.1.0`)** |
+| [`screenshots/v3/preview/`](screenshots/v3/preview/) | 12 screenshots from the unmerged v3.0 frontend redesign branch | **Preview (local)** |
+| [`screenshots/v2/production/`](screenshots/v2/production/) | 11 screenshots from historical Render `v2.0.0` deployment | Historical |
+| [`screenshots/v2/final/`](screenshots/v2/final/), `sprint2/`, `sprint3/` | Sprint verification screenshots | Historical |
+| [`screenshots/production/`](screenshots/production/) | 8 screenshots from historical Render `v1.0.0` deployment | Historical |
+
+## Historical Archive
+
+Superseded sprint reports, v1/v2 plans, and migration logs are preserved for engineering traceability under [archive/](archive/README.md):
+
+- [`archive/v1/`](archive/v1/) — Initial v1.0.0 implementation, QA, deployment, and portfolio docs
+- [`archive/v2/`](archive/v2/) — v2.0.0 sprint reports, implementation plans, checklists, and Render deployment report
+- [`archive/render-migration/`](archive/render-migration/) — Render-to-Vercel migration plan and completion report
