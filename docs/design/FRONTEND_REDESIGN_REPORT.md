@@ -7,15 +7,15 @@
 
 ## 1. Summary of Changes
 
-1. **Centralized Design System ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), [`client/src/styles.css`](client/src/styles.css)):**
+1. **Centralized Design System ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), [`client/src/styles.css`](../../client/src/styles.css)):**
    - Replaced scattered inline hex values with semantic CSS custom properties for Light (`#FAF9F6` / `#FFFFFF` / `#171717` / `#B85C39`) and Dark (`#0D0D0F` / `#18181B` / `#F5F5F5` / `#E88C65`) themes.
    - Added `Plus Jakarta Sans` UI/body typography paired with `Playfair Display` italic accent, self-contained inline SVG icon system (`Icons.jsx`), and motion tokens (`140ms`/`240ms`/`360ms`) honoring `prefers-reduced-motion`.
    - Upgraded `ThemeContext.jsx` to respect `prefers-color-scheme: dark` when no preference is stored.
    - Refreshed `client/public/offline.html` to match the v3.0 light/dark palette with zero inline JS (strict CSP compliance).
 
-2. **Original Product Photography ([`PRODUCT_IMAGE_ENHANCEMENT_REPORT.md`](PRODUCT_IMAGE_ENHANCEMENT_REPORT.md)):**
+2. **Original Product Photography ([`PRODUCT_IMAGES.md`](PRODUCT_IMAGES.md)):**
    - Generated **12 original, watermark-free photographs** (plus 1 clean macro crop for the mug detail angle) converted to **13 optimized WebP assets (`490.5 KB` total, `9.7–78.2 KB` each)** under `client/public/images/products/`.
-   - Added safe, idempotent [`server/scripts/attachProductImages.js`](server/scripts/attachProductImages.js) (image fields only) and [`client/src/utils/productMedia.js`](client/src/utils/productMedia.js) (preserves DB-uploaded assets first, falls back cleanly to bundled studio WebP).
+   - Added safe, idempotent [`server/scripts/attachProductImages.js`](../../server/scripts/attachProductImages.js) (image fields only) and [`client/src/utils/productMedia.js`](../../client/src/utils/productMedia.js) (preserves DB-uploaded assets first, falls back cleanly to bundled studio WebP).
 
 3. **Storefront, Navigation & Discovery Upgrades:**
    - **Sticky Scroll-Aware Header:** Backdrop blur, active route underline, quick search link, live wishlist/cart count badges, instant **Cart Drawer** icon trigger, theme toggle, and animated **Mobile Navigation Drawer**.
