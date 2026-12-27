@@ -292,12 +292,12 @@ flowchart TD
   Hero["Home Route (App.jsx)"] --> Poster["Eager Studio WebP Poster (LCP layer, CLS=0)"]
   Hero --> Check{"Desktop / Idle / Hover<br/>& Motion=Full?"}
   Check -->|"No (mobile / reduced)"| Poster
-  Check -->|"Yes"| Lazy["Lazy Chunk: ProductScene.jsx + buildHeadphones.js (142 kB gzip)"]
+  Check -->|"Yes"| Lazy["Lazy chunks: StageScene.jsx (GSAP) + studio (Three.js, model)"]
   Detail["ProductDetailsPage (Headphones only)"] --> Tab["User clicks '3D view' tab"]
   Tab --> Viewer["Lazy Chunk: ProductModelViewer.jsx + OrbitControls"]
   Lazy --> WGL{"WebGL Available &<br/>No Context Loss?"}
   Viewer --> WGL
   WGL -->|"No"| FB["SceneFallback.jsx (Static WebP)"]
-  WGL -->|"Yes"| Render["RoomEnvironment IBL + PBR Mesh + Baked Shadow<br/>(Paused via IntersectionObserver / visibilitychange)"]
+  WGL -->|"Yes"| Render["Soft-box studio + PBR model + contact shadow<br/>(Paused via IntersectionObserver / visibilitychange)"]
   Render --> Dispose["Unmount: disposeObject + envRT + pmrem + renderer"]
 ```

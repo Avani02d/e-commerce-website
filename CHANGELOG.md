@@ -1,5 +1,31 @@
 # Changelog
 
+## [Unreleased] — `feature/premium-3d-motion-experience` (in review)
+
+### Added
+- Cinematic hero: the product photograph hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
+- Desktop scroll story in one shared 3D scene: cushion, headband, microphone, then price and Add to cart. "Skip to products" and "Skip to main content" links.
+- 3D viewer: arrow keys, turn buttons, eased zoom and reset, two hotspots, and gestures that leave page scrolling alone. `?view=3d` opens it directly.
+- Motion for card photos, card-to-product navigation, gallery, filters, search, wishlist, add to cart, drawers, dialogs, compare, checkout, order tracking, messages and theme switching.
+- `e2e/motion.e2e.mjs`: 19 animation, interaction, fallback, focus and layout checks (`npm run test:e2e:motion`).
+- `gsap` and `@gsap/react`.
+
+### Changed
+- Headphones model rebuilt from the product photographs; a lighter version is used on touch devices.
+- New visual system: studio grey, graphite and espresso, with copper for active states only. Products are shown without card boxes.
+- Homepage headline is now "Headphones for studying and calls."
+- Manrope is self-hosted; no requests to Google Fonts.
+- Service worker cache is `shopwise-static-v4`.
+
+### Fixed
+- Homepage used two WebGL canvases at once on desktop and tablet; it now uses one.
+- Dialogs, the cart, the mobile menu and the full-size photo keep keyboard focus inside and return it on close.
+- Assistant button no longer covers the buy bar on phones; the compare tray no longer covers checkout.
+- Catalog toolbar and product page no longer move while loading on phones.
+
+### Removed
+- `ProductScene.jsx`, `StoryShowcase.jsx`, decorative numbering, uppercase labels, and shop copy that mentioned databases or environment variables.
+
 ## [v3.1.0] — Released & Live (2026-12-26)
 - **Improved:** Tightened hero spacing (`max-height: 440px`) so `Selected goods` starts naturally above the fold on `1366×768` and `1440×900` displays.
 - **Changed:** Removed duplicate `Cart 0` link from `<nav>` (single Cart Drawer button with badge count); search icon routes to `/products?focus=search`.

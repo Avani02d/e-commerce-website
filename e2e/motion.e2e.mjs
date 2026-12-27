@@ -15,7 +15,7 @@ const list = Array.isArray(body) ? body : body.products || body.items;
 const headphones = list.find((p) => /headphones/i.test(p.name));
 const pdp = `${BASE}/products/${headphones.id || headphones._id}`;
 
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }) });
 const results = [];
 
 async function open(options = {}, init) {

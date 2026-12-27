@@ -99,11 +99,16 @@ Captured directly from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.
 
 ## 3D Experience
 
-Only **Studio Wireless Headphones** includes a verified 3D model (`hasVerified3DModel()` in `client/src/utils/productMedia.js`). The remaining five products intentionally use the studio photography gallery rather than mismatched 3D placeholders.
+> This section describes the `feature/premium-3d-motion-experience` branch, which is **in review**. The live site and the screenshots above are still `v3.1.0`. Before and after images, videos and measurements are in the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
 
-- **Original Procedural PBR Model (`client/src/components/three/buildHeadphones.js`):** Seamless leather-wrapped headband arch, brushed gunmetal collars & flush fork yokes, `LatheGeometry` chamfered anodized shells, copper accent rings, procedural `CanvasTexture` leather bump map, baked radial contact shadow, and procedural `RoomEnvironment` IBL (zero external HDR/model downloads).
-- **Progressive Loading & Performance:** Eager WebP poster renders outside `React.lazy` for fast LCP. WebGL mounts only near-viewport after initial paint, pauses via `IntersectionObserver` and `visibilitychange`, skips hero auto-mount on narrow touch screens (`< 768px`), and disposes all GPU resources on unmount.
-- **Fallbacks & Accessibility:** Static photography fallback handles WebGL failure/context loss and OS `prefers-reduced-motion`; users can also switch **`Motion: Full / Reduced`** in the footer.
+Only **Studio Wireless Headphones** has a 3D model. It was built in code from the two product photographs (`buildHeadphones.js`), so there is no model file to download. The other products use photographs.
+
+- **Homepage:** the product photograph appears first, then hands over to the 3D model in the same pose. On desktop, one and a half screens of scrolling move the camera to the cushion, headband and microphone, ending at the price and Add to cart. Scrolling itself is never slowed or captured, and "Skip to products" is always there.
+- **Product page:** drag, swipe or use the arrow keys to turn; zoom, reset, full screen, and two hotspots that repeat what the catalog says.
+- **Loading:** Three.js and GSAP load after the page has finished loading. Phones do not download them on the homepage. One canvas per page, drawn only when something changes.
+- **Fallbacks:** photographs are used when WebGL is missing or lost, on low-powered devices, and on the homepage when reduced motion is on.
+
+Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system](docs/design/DESIGN_SYSTEM.md) · [3D assets](docs/design/3D_ASSET_GUIDE.md)
 
 ---
 
@@ -113,7 +118,7 @@ Only **Studio Wireless Headphones** includes a verified 3D model (`hasVerified3D
 - **Storefront:** 13 bundled WebP studio product photos (`490.5 KB` total), Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
 - **Admin Console:** Collapsible `AdminSidebar` across analytics (strict revenue separation, CSV export), catalog CRUD & image uploads, orders, reviews moderation, coupons, and notification outbox.
 - **Security & Reliability:** HS256 JWT + DB-backed RBAC, single-use SHA-256 password reset invalidation, integer-paise server pricing, atomic stock & coupon concurrency guards, MongoDB TTL distributed rate limiting (`RateLimitCounter`), Helmet 9 CSP, strict CORS, and `PAYMENT_MODE=disabled` safety.
-- **PWA & Serverless:** Installable manifest, `sw.js` (`shopwise-static-v3`, strict private-API exclusions, Three.js excluded from precache), CSP-clean `/offline.html`, single-project Vercel Hobby (`bom1`), and `CRON_SECRET`-protected daily maintenance sweep.
+- **PWA & Serverless:** Installable manifest, `sw.js` (`shopwise-static-v4`, strict private-API exclusions, Three.js excluded from precache), CSP-clean `/offline.html`, single-project Vercel Hobby (`bom1`), and `CRON_SECRET`-protected daily maintenance sweep.
 
 ---
 
@@ -165,6 +170,7 @@ npm test               # Client security & DB-outage (HTTP 503) tests
 npm run test:server    # 16 backend & Vercel serverless suites
 npm run test:e2e:all   # 5 isolated Playwright E2E suites (temp MongoDB DBs)
 npm run audit:lighthouse
+npm run test:e2e:motion   # animation, 3D viewer, fallback and layout checks
 ```
 
 Full setup instructions live in [`docs/guides/SETUP.md`](docs/guides/SETUP.md).

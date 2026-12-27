@@ -3,7 +3,7 @@
 Welcome to the central documentation index for **Shopwise+**.
 
 - **Latest Released & Live Production Version:** [`v3.1.0`](releases/v3.1.0.md) — [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (Vercel Hobby `bom1` + MongoDB Atlas M0)
-- **In-Review Branch Work (Not Yet Merged/Tagged):** v3.0 frontend redesign preview (see [Design](#design--uiux) and [Testing](#testing--quality))
+- **In review (not merged or tagged):** premium 3D motion experience, see the [implementation report](reports/PREMIUM_MOTION_REPORT.md)
 - **Root Quick Start:** [../README.md](../README.md)
 
 ---
@@ -58,6 +58,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [PROJECT_STATUS.md](reports/PROJECT_STATUS.md) | Current implementation status across live `v2.1.0` and pending external integrations |
+| [PREMIUM_MOTION_REPORT.md](reports/PREMIUM_MOTION_REPORT.md) | Implementation, performance, tests and before/after media for the premium 3D motion branch |
 | [V3.1_REFINEMENT_REPORT.md](reports/V3.1_REFINEMENT_REPORT.md) | Resolution matrix, recommendation tests, and screenshots for the `v3.1.0` refinement branch |
 | [V3_PRODUCTION_RELEASE_REPORT.md](reports/V3_PRODUCTION_RELEASE_REPORT.md) | Final production release report for `v3.0.0` |
 | [REPOSITORY_RESTRUCTURE_REPORT.md](reports/REPOSITORY_RESTRUCTURE_REPORT.md) | Complete before/after log of the repository organization, moves, link checks, and verification |

@@ -33,7 +33,13 @@ Reproducible Playwright suites covering storefront shopping, hybrid search, reco
    node e2e/run-isolated.mjs e2e/sprint4.e2e.mjs
    ```
 
-5. Run local production-build Lighthouse audits:
+5. Run the motion and interaction checks (scroll story, 3D viewer, reduced motion, WebGL fallback, focus, layout from 320 to 1920 px):
+   ```bash
+   npm run test:e2e:motion
+   ```
+   *(Set `MOTION_ONLY=viewer` to run only checks whose name contains a word. Build without payments first.)*
+
+6. Run local production-build Lighthouse audits:
    ```bash
    npm run audit:lighthouse
    ```

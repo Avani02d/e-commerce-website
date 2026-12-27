@@ -1,5 +1,7 @@
 # Shopwise+ — Creative Direction & AI Slop Removal
 
+> Superseded by "On the studio table" on `feature/premium-3d-motion-experience`; see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Kept as the record of the v3.0 direction.
+
 **Branch:** `feature/cinematic-3d-motion-redesign`  
 **Direction:** Swiss-inspired editorial commerce with restrained studio 3D product presentation
 

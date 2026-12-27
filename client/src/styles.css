@@ -1401,7 +1401,7 @@ main {
 .checkout-steps .step.active { color: var(--ink); font-weight: 600; }
 .checkout-steps .step.active::before { background: var(--accent); }
 .checkout-grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 2rem; align-items: start; }
-.checkout-grid > * { width: 100%; max-width: none; margin: 0; }
+.checkout-grid > *, .checkout-grid form { width: 100%; max-width: none; margin: 0; }
 .checkout-form-card, .checkout-review-card {
   padding: 1.5rem;
   background: var(--surface);
