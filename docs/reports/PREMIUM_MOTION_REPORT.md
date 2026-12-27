@@ -1,6 +1,6 @@
 # Premium 3D motion experience: implementation report
 
-Branch `feature/premium-3d-motion-experience`, 27 December 2026. Pushed for review as v4.0.0. Not merged, tagged or deployed to production.
+Branch `feature/premium-3d-motion-experience`, 27 December 2026. Merged in pull request #12 and live as v4.0.0.
 
 ## Result
 
@@ -43,7 +43,7 @@ See [the motion system](../design/MOTION_DESIGN_SYSTEM.md#inventory): every anim
 | Headphones, phone | 97 → **99** | 2.41 → **2.11 s** | 10 → 4 ms | 0 → 0 | 207 → 211 kB |
 | Headphones, desktop | 100 → 100 | 0.63 → **0.47 s** | 0 → 0 ms | 0.042 → **0** | 207 → 196 kB |
 
-Before is `7f84fc4` (v3.1.0). Both versions ran on one computer with the same data, one test at a time. Values are medians of three runs. Accessibility, best practices and SEO are 100 on every page, before and after. The home page on a phone varied most: 94, 98 and 99. These are local results, not live ones.
+Before is `7f84fc4` (v3.1.0). Both versions ran on one computer with the same data, one test at a time. Values are medians of three runs. Accessibility, best practices and SEO are 100 on every page, before and after. The home page on a phone varied most: 94, 98 and 99. These are local results; live results are below.
 
 ## Performance
 
@@ -103,6 +103,18 @@ The clean-up check leaves the homepage at different moments during 3D set-up and
 
 Each target runs hero, story, viewer, navigation, cart, checkout with a mock payment, and a check for page errors.
 
+## Live site
+
+| Page | Performance, phone | Performance, desktop | Largest paint, phone | Largest paint, desktop | Layout shift |
+|---|---|---|---|---|---|
+| Home | 99 | 100 | 1.96 s | 0.41 s | 0 |
+| Catalog | 99 | 100 | 1.98 s | 0.43 s | 0 |
+| Headphones | 100 | 100 | 1.81 s | 0.43 s | 0 |
+
+Measured on the live site on 27 December 2026, median of three runs. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 24 ms on phones and 0 on desktop.
+
+The homepage, story, catalog, viewer and offline page passed read-only browser checks with no console errors. No order was placed and no account was used.
+
 ## Vercel preview
 
 Checked on 27 December 2026 at commit `5f8cc1b`, with read-only requests. The preview has no database connection (`MONGO_URI` exists for production only), so it shows three built-in demo products and cannot reach real records.
@@ -128,7 +140,7 @@ The demo products do not include the headphones. For the catalog, story and view
 | Canvas tote, phone | 99 | 2.20 s | 0 ms | 0 |
 | Canvas tote, desktop | 100 | 0.54 s | 0 ms | 0 |
 
-Accessibility is 100. Best practices is 96 and SEO 58 on the preview, against 100 for both locally. Vercel marks previews as "do not index", which accounts for part of the SEO score. The `robots.txt` and console-error findings are probably caused by the preview's login page, but this was not confirmed. Both need checking on the live site after a release.
+Accessibility is 100. Best practices is 96 and SEO 58 on the preview, against 100 for both locally. Vercel marks previews as "do not index", which accounts for part of the SEO score. Neither finding appears on the live site, where both scores are 100.
 
 Screenshots are in [`preview/`](../screenshots/premium-3d-motion/preview).
 

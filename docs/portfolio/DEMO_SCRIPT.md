@@ -1,6 +1,6 @@
 # Shopwise+ v3.0.0 — Demonstration Scripts
 
-## v4.0.0 walkthrough, two minutes (in review; use after release)
+## v4.0.0 walkthrough, two minutes
 
 Use a laptop with a mouse. Load the homepage once beforehand.
 

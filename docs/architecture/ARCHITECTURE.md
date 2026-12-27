@@ -285,7 +285,7 @@ flowchart LR
   GH -->|"Auto-deploy"| Fn
 ```
 
-## 22. 3D Rendering Pipeline & Progressive Enhancement (`v4.0.0`, in review)
+## 22. 3D Rendering Pipeline & Progressive Enhancement (`v4.0.0`)
 
 ```mermaid
 flowchart TD

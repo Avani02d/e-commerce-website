@@ -147,7 +147,7 @@ Every answer below is grounded strictly in the **actual codebase**. Questions 1 
 102. **How did you verify 3D visuals and contrast during QA?** Headless Playwright Chromium rendered live WebGL via SwiftShader across `320–1920px`, confirming flush yoke geometry, zero console/page errors, and zero overflows. Live Lighthouse JSON audits then caught and fixed inactive `.story-step` contrast (`opacity: 0.62` → `1` with left accent bar) and footer heading order (`h3` → `h2`).
 103. **Why exclude Three.js chunks from the PWA precache list?** Precache manifests bloat initial service-worker installs for users who never open 3D views. `client/public/sw.js` (`shopwise-static-v3`) keeps the install shell tiny and continues excluding all `/api/`, `/admin`, `/orders`, and token routes.
 
-### Cinematic 3D, Performance & Testing (`v4.0.0`, in review)
+### Cinematic 3D, Performance & Testing (`v4.0.0`)
 
 These replace the 3D details in 89 to 103: `ProductScene` and `StoryShowcase` no longer exist, and the lighting is no longer `RoomEnvironment`.
 
