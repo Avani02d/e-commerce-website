@@ -4,12 +4,12 @@
 
 ## New images for v4.1.0
 
-26 new products with three images each: studio, detail, lifestyle. 9 of 78 are ready.
+26 new products with three images each: studio, detail, lifestyle. 15 of 78 are ready.
 
 | Part | Products | State |
 |---|---|---|
 | Pilot | Insulated Travel Tumbler, Commuter Backpack, Trail Grip Sneakers | Imported, approved as the standard |
-| [Batch 1](../../assets/product-images/PROMPTS-BATCH-1.md) to [4](../../assets/product-images/PROMPTS-BATCH-4.md) | The other 23 | Prompts ready |
+| [Batch 1](../../assets/product-images/PROMPTS-BATCH-1.md) to [4](../../assets/product-images/PROMPTS-BATCH-4.md) | The other 23 | Prompts ready. From batch 1, Palm Bluetooth Speaker and Pocket Wireless Earbuds are imported |
 
 **Standard:** product 70 to 75% of the picture along its longer side, neutral grey-white background without a tint, soft light from the upper left, natural shadow, square, at least 1024 px, no writing or logos.
 

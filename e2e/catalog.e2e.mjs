@@ -310,6 +310,16 @@ const tests = {
     assert.equal(await page.getByRole("tab", { name: "3D view" }).count(), 0, "no 3D tab without a model");
     await done();
   },
+  "3D: a hotspot inside the closed earbud case opens the case": async () => {
+    const { page, done } = await open({ reducedMotion: "reduce" });
+    await page.goto(`${BASE}/products/${id("pocket-wireless-earbuds")}?view=3d`);
+    await page.locator(".viewer-canvas[data-ready]").waitFor();
+    await page.getByRole("button", { name: "Close case" }).click();
+    await page.getByRole("button", { name: /^Ear tips:/ }).click();
+    await page.getByRole("button", { name: "Close case" }).waitFor();
+    assert.equal(await page.locator(".viewer-note").textContent(), "Three sizes of ear tip");
+    await done();
+  },
   "homepage showcase: buttons, dots and last click win; it never moves by itself": async () => {
     const { page, done } = await open();
     await page.goto(BASE);

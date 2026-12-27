@@ -93,7 +93,7 @@ New in `v4.0.0`. See the [release notes](docs/releases/v4.0.0.md) and the [imple
 
 Videos: [image to 3D](docs/media/premium-3d-motion/cinematic-hero.mp4), [scroll story](docs/media/premium-3d-motion/scroll-story.mp4), [product viewer](docs/media/premium-3d-motion/product-viewer.mp4)
 
-**Studio Wireless Headphones** has a 3D model, built in code from the two product images (`buildHeadphones.js`), so there is no model file to download. The v4.1.0 branch adds the ceramic mug, travel tumbler and desk lamp. The other products use images.
+**Studio Wireless Headphones** has a 3D model, built in code from the two product images (`buildHeadphones.js`), so there is no model file to download. The v4.1.0 branch adds the ceramic mug, travel tumbler, desk lamp, palm speaker and pocket earbuds. The other products use images.
 
 - **Homepage:** the product image appears first, then hands over to the 3D model in the same pose. On desktop, one and a half screens of scrolling move the camera to the cushion, headband and microphone, ending at the price and Add to cart. Scrolling itself is never slowed or captured, and "Skip to products" is always there.
 - **Product page:** drag, swipe or use the arrow keys to turn; zoom, reset, full screen, and two hotspots that repeat what the catalog says.

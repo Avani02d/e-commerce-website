@@ -12,6 +12,25 @@ export const MODELS = {
       { id: "microphone", label: "Microphone", match: /microphone/i, position: [0.713, -0.917, 0.45], normal: [0.1, -0.3, 0.95], view: { theta: 0.5, phi: 1.55, radius: 2.7, target: [0.7, -0.82, 0.38] } }
     ]
   },
+  "pocket-wireless-earbuds": {
+    load: () => import("./buildEarbuds.js"),
+    home: { theta: 0.16, phi: 1.06, radius: 6, target: [0, 0.3, -0.15] },
+    limits: { near: 2.2, far: 7.8, top: Math.PI * 0.1, bottom: Math.PI * 0.53 },
+    spots: [
+      { id: "tips", label: "Ear tips", match: /ear tip/i, needs: "lid", position: [-0.84, 0.2, 0.06], normal: [-0.3, 0.75, 0.6], view: { theta: -0.35, phi: 0.95, radius: 2.9, target: [-0.35, 0.12, 0] } },
+      { id: "case", label: "Case", match: /charging case/i, position: [0.42, -0.2, 0.67], normal: [0.15, 0, 0.99], view: { theta: 0.3, phi: 1.3, radius: 3.6, target: [0.1, -0.1, 0] } }
+    ],
+    parts: [{ id: "lid", start: 1, whenOn: "Close case", whenOff: "Open case" }]
+  },
+  "palm-bluetooth-speaker": {
+    load: () => import("./buildSpeaker.js"),
+    home: { theta: 0.4, phi: 1.34, radius: 6.2, target: [0.16, -0.03, 0] },
+    limits: { near: 2.4, far: 7.8, top: Math.PI * 0.1, bottom: Math.PI * 0.53 },
+    spots: [
+      { id: "buttons", label: "Buttons", match: /buttons/i, position: [0, 1.03, 0.03], normal: [0, 0.94, 0.34], view: { theta: 0.35, phi: 0.82, radius: 2.9, target: [0, 0.8, 0.05] } },
+      { id: "cord", label: "Cord loop", match: /cord loop/i, position: [1.4, -0.05, 0.07], normal: [0.45, 0.1, 0.89], view: { theta: 0.42, phi: 1.36, radius: 3, target: [1.05, 0.05, 0] } }
+    ]
+  },
   "ceramic-pour-over-mug": {
     load: () => import("./buildMug.js"),
     home: { theta: -0.12, phi: 1.36, radius: 6.2, target: [0.26, -0.03, 0] },

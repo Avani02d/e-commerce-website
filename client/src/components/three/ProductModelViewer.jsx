@@ -300,7 +300,9 @@ export default function ProductModelViewer({ modelKey, fallbackSrc, productName,
       reset();
       return;
     }
-    act((v) => v?.moveTo({ ...spec.spots.find((spot) => spot.id === id).view, absolute: true }, 800));
+    const { view, needs } = spec.spots.find((spot) => spot.id === id);
+    if (needs && !parts[needs]) togglePart(needs); // for example, the ear tips are inside the case
+    act((v) => v?.moveTo({ ...view, absolute: true }, 800));
     setActive(id);
   }
 
