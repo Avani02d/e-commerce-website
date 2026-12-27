@@ -53,7 +53,8 @@ await suite("admin operations", async ({ open, signIn, step, shot, toast, watch,
     await page.getByLabel("Days to show").selectOption("7");
     await page.waitForURL(/days=7/);
     await page.getByText("Show as table").click();
-    assert.equal(await page.locator(".trend-table tbody tr").count(), 7);
+    // The old period stays on screen until the new one arrives.
+    await page.waitForFunction(() => document.querySelectorAll(".trend-table tbody tr").length === 7, null, { timeout: 8000 });
   });
 
   await step("orders are found, moved on and cancelled", async () => {
