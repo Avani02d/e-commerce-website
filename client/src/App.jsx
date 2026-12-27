@@ -44,6 +44,7 @@ import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
 const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout.jsx"));
+const AdminInventoryPage = lazy(() => import("./components/admin/AdminInventoryPage.jsx"));
 const AdminCustomerPage = lazy(() => import("./components/admin/AdminCustomerPage.jsx"));
 const AdminCustomersPage = lazy(() => import("./components/admin/AdminCustomersPage.jsx"));
 const AdminDashboardPage = lazy(() => import("./components/admin/AdminDashboardPage.jsx"));
@@ -1703,6 +1704,7 @@ export default function App() {
             <Route path="catalog" element={<AdminCatalogPage />} />
             <Route path="catalog/new" element={<AdminProductFormPage key="new" />} />
             <Route path="catalog/:id" element={<AdminProductFormPage />} />
+            <Route path="inventory" element={<AdminInventoryPage />} />
             <Route path="customers/:id" element={<AdminCustomerPage />} />
             <Route path="customers" element={<AdminCustomersPage />} />
           </Route>

@@ -103,7 +103,7 @@ async function alertLowStock(changes, reference) {
 }
 
 /** Puts a cancelled order's items back. An option that no longer exists has nowhere to go; the history says so. */
-export async function restockOrderItems(order) {
+export async function restockOrderItems(order, actor = null) {
   if (mongoose.connection.readyState !== 1) return;
   const entries = [];
   for (const item of order.items) {
@@ -112,13 +112,13 @@ export async function restockOrderItems(order) {
     const [filter, update] = stockWrite({ product: item.product, variant }, item.quantity, { soldCount: -item.quantity });
     const product = await Product.findOneAndUpdate(filter, update, { returnDocument: "after" }).lean();
     if (product) {
-      entries.push(movement(product, variant, item.quantity, { type: "cancellation", order: order._id }));
+      entries.push(movement(product, variant, item.quantity, { type: "cancellation", order: order._id, actor: actor?.id || null, actorEmail: actor?.email || "" }));
       continue;
     }
     const changed = await Product.findByIdAndUpdate(item.product, { $inc: { soldCount: -item.quantity } }, { returnDocument: "after" }).lean();
     if (changed) {
       entries.push({
-        ...movement(changed, null, 0, { type: "cancellation", order: order._id }),
+        ...movement(changed, null, 0, { type: "cancellation", order: order._id, actor: actor?.id || null, actorEmail: actor?.email || "" }),
         variantName: item.variantName || "",
         note: `${item.quantity} not returned: the product's options changed after the order`
       });
