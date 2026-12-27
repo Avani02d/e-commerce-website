@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
 import { useCompare } from "./context/CompareContext.jsx";
@@ -44,6 +44,7 @@ import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
 const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout.jsx"));
+const AdminDashboardPage = lazy(() => import("./components/admin/AdminDashboardPage.jsx"));
 const AdminProductFormPage = lazy(() => import("./components/admin/AdminProductFormPage.jsx"));
 const AdminOrders = lazy(() => import("./components/admin/AdminOrders.jsx"));
 const AdminAnalyticsPage = lazy(() => import("./components/admin/AdminAnalyticsPage.jsx"));
@@ -1696,7 +1697,7 @@ export default function App() {
           <Route path="/orders" element={<OrderHistory />} />
           <Route path="/orders/:id" element={<OrderDetailsPage />} />
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Navigate to="/admin/catalog" replace />} />
+            <Route index element={<AdminDashboardPage />} />
             <Route path="catalog" element={<AdminCatalogPage />} />
             <Route path="catalog/new" element={<AdminProductFormPage key="new" />} />
             <Route path="catalog/:id" element={<AdminProductFormPage />} />

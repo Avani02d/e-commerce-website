@@ -5,6 +5,9 @@
 
 /* The shopping assistant would cover row actions here */
 body:has(.admin-shell) .chatbot { display: none; }
+/* Messages appear below the work, not over the filters */
+body:has(.admin-shell) .toast-stack { top: auto; bottom: 1.5rem; }
+body:has(.admin-savebar) .toast-stack { bottom: 5rem; }
 
 /* Navigation */
 .admin-sidebar { position: sticky; top: var(--topbar-h); width: 212px; max-height: calc(100vh - var(--topbar-h)); overflow-y: auto; margin: 0; padding: 2rem 1rem 1rem 0; background: none; border: 0; border-right: 1px solid var(--border); border-radius: 0; transition: none; display: grid; gap: 1rem; }
@@ -58,7 +61,8 @@ body:has(.admin-shell) .chatbot { display: none; }
 .admin-search input, .admin-select, .admin-field input:not([type="checkbox"]), .admin-field select, .admin-field textarea, .admin-date input, .admin-image-list input, .admin-line input {
   width: 100%; min-height: 40px; padding: 0.45rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-elevated); color: var(--ink); font-size: 0.88rem;
 }
-.admin-search input { padding-left: 2.25rem; }
+.admin-search input[type="search"] { padding-left: 2.25rem; }
+.admin-dates { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .admin-select { width: auto; max-width: 220px; }
 .admin-date { display: flex; align-items: center; gap: 0.45rem; color: var(--muted); font-size: 0.84rem; }
 .admin-date input { width: auto; }
@@ -67,7 +71,7 @@ body:has(.admin-shell) .chatbot { display: none; }
 .admin-bulk .text-button { margin-left: auto; }
 
 /* Tables */
-.admin-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.admin-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .admin-table-wrap[aria-busy] tbody { opacity: 0.6; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
 .admin-table th { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; font-weight: 500; text-align: left; white-space: nowrap; }
@@ -97,7 +101,8 @@ body:has(.admin-shell) .chatbot { display: none; }
 .admin-loading .skeleton-block { height: 52px; border-radius: var(--radius-sm); }
 
 /* Panels and short lists */
-.admin-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+.admin-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
+.admin-stack { align-content: start; }
 .admin-grid > * { grid-column: span 6; min-width: 0; }
 .admin-grid > .is-full { grid-column: 1 / -1; }
 .admin-grid > .is-two-thirds { grid-column: span 8; }
@@ -208,7 +213,7 @@ body:has(.admin-shell) .chatbot { display: none; }
 
 /* Trend chart */
 .trend-plot { position: relative; }
-.trend-plot svg { display: block; touch-action: pan-y; border-radius: var(--radius-xs); }
+.trend-plot svg { display: block; max-width: 100%; touch-action: pan-y; border-radius: var(--radius-xs); }
 .trend-grid { stroke: var(--border); }
 .trend-base { stroke: var(--border-strong); }
 .trend-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -273,6 +278,6 @@ body:has(.admin-shell) .chatbot { display: none; }
   .admin-bulk .text-button { margin-left: 0; }
 }
 @media (max-width: 420px) {
-  .admin-figures { grid-template-columns: minmax(0, 1fr); }
-  .admin-figures > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  .admin-figures > div { padding: 0.85rem 0.9rem; }
+  .admin-figures dd { font-size: 1.25rem; }
 }

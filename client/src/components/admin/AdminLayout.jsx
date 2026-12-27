@@ -2,14 +2,14 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import {
-  IconBell, IconChart, IconChevronLeft, IconChevronRight, IconPackage, IconStar, IconTag, IconTruck
+  IconBell, IconChart, IconChevronLeft, IconChevronRight, IconGrid, IconPackage, IconStar, IconTag, IconTruck
 } from "../common/Icons.jsx";
 import { AdminContext, useAdminApi } from "./adminHooks.js";
 import { Dialog, Loading } from "./ui.jsx";
 import "../../styles/admin.css";
 
 const GROUPS = [
-  ["Overview", [["/admin/analytics", "Analytics", IconChart]]],
+  ["Overview", [["/admin", "Dashboard", IconGrid], ["/admin/analytics", "Analytics", IconChart]]],
   ["Shop", [
     ["/admin/orders", "Orders", IconTruck, "orders"], ["/admin/catalog", "Catalog", IconPackage],
     ["/admin/coupons", "Coupons", IconTag]
