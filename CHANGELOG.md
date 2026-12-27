@@ -1,5 +1,39 @@
 # Changelog
 
+## [v4.0.0] Cinematic Commerce Experience — in review, not released (`feature/premium-3d-motion-experience`)
+
+### Added
+- Cinematic hero: the product photograph hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
+- Desktop scroll story in one shared 3D scene: cushion, headband, microphone, then price and Add to cart. "Skip to products" and "Skip to main content" links.
+- 3D viewer: arrow keys, turn buttons, eased zoom and reset, two hotspots, and gestures that leave page scrolling alone. `?view=3d` opens it directly.
+- Motion for card photos, card-to-product navigation, gallery, filters, search, wishlist, add to cart, drawers, dialogs, compare, checkout, order tracking, messages and theme switching.
+- `e2e/motion.e2e.mjs`: 21 animation, interaction, fallback, clean-up, focus and layout checks (`npm run test:e2e:motion`).
+- `e2e/browsers.e2e.mjs`: the shopping journey in Chromium, Firefox and WebKit, plus an emulated Pixel 7 and iPhone 14 (`npm run test:e2e:browsers`).
+- Both suites run in GitHub Actions, and failures appear as annotations on the run.
+- `gsap` and `@gsap/react`.
+
+### Changed
+- Headphones model rebuilt from the product photographs; a lighter version is used on touch devices.
+- New visual system: studio grey, graphite and espresso, with copper for active states only. Products are shown without card boxes.
+- Homepage headline is now "Headphones for studying and calls."
+- Manrope is self-hosted; no requests to Google Fonts.
+- Service worker cache is `shopwise-static-v4`.
+- The 3D scene is built in short steps and its shaders compile in parallel, so the page stays responsive meanwhile.
+- The homepage times the 3D scene before showing it. Slow devices get fewer pixels and no moving shadow, or keep the photograph.
+- Page titles are plain labels, and search explains matches in everyday words.
+- The compare tray only appears on pages where products are browsed.
+
+### Fixed
+- Homepage used two WebGL canvases at once on desktop and tablet; it now uses one.
+- Dialogs, the cart, the mobile menu and the full-size photo keep keyboard focus inside and return it on close.
+- Assistant button no longer covers the buy bar on phones; the compare tray no longer covers checkout.
+- Catalog toolbar and product page no longer move while loading on phones.
+- Leaving a page while 3D is still being set up releases everything it had created.
+- The service worker finishes saving a file before it goes to sleep.
+
+### Removed
+- `ProductScene.jsx`, `StoryShowcase.jsx`, decorative numbering, uppercase labels, and shop copy that mentioned databases or environment variables.
+
 ## [v3.1.0] — Released & Live (2026-12-26)
 - **Improved:** Tightened hero spacing (`max-height: 440px`) so `Selected goods` starts naturally above the fold on `1366×768` and `1440×900` displays.
 - **Changed:** Removed duplicate `Cart 0` link from `<nav>` (single Cart Drawer button with badge count); search icon routes to `/products?focus=search`.

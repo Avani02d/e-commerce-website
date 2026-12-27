@@ -47,6 +47,8 @@ jobs:
         env:
           E2E_SAVE_SCREENSHOTS: "false"
         run: npm run test:e2e:all
+      - name: Motion, 3D, focus and layout suite
+        run: npm run test:e2e:motion
       - name: Rebuild client with production-safe defaults (payments disabled)
         env:
           VITE_ENABLE_PAYMENTS: "false"
@@ -78,3 +80,37 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --omit=dev --audit-level=high --prefix client
       - run: npm audit --omit=dev --audit-level=high --prefix server
+
+  browsers:
+    name: Chromium, Firefox and WebKit
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix client
+      - run: npm ci --prefix server
+      - run: npx playwright-core install --with-deps chromium firefox webkit
+      - name: Build client with mock payments enabled for isolated E2E suites
+        env:
+          VITE_ENABLE_PAYMENTS: "true"
+        run: npm run build
+      - name: Shopping journey in every engine
+        run: npm run test:e2e:browsers

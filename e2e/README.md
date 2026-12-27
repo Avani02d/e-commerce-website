@@ -33,7 +33,22 @@ Reproducible Playwright suites covering storefront shopping, hybrid search, reco
    node e2e/run-isolated.mjs e2e/sprint4.e2e.mjs
    ```
 
-5. Run local production-build Lighthouse audits:
+5. Run the motion and interaction checks (scroll story, 3D viewer, reduced motion, WebGL fallback, focus, layout from 320 to 1920 px):
+   ```bash
+   npm run test:e2e:motion
+   ```
+   *(Set `MOTION_ONLY=viewer` to run only checks whose name contains a word.)*
+
+6. Run the shopping journey in Chromium, Firefox and WebKit, plus an emulated Pixel 7 and iPhone 14. Build with `VITE_ENABLE_PAYMENTS=true` first, because it places a mock order:
+   ```bash
+   npx playwright-core install chromium firefox webkit
+   npm run test:e2e:browsers
+   ```
+   *(Set `BROWSERS=webkit` to run one engine. Emulation is not a test on a real phone.)*
+
+Both suites run in GitHub Actions. Its machines have no graphics card, so the output says where a photograph was shown instead of 3D.
+
+6. Run local production-build Lighthouse audits:
    ```bash
    npm run audit:lighthouse
    ```

@@ -196,7 +196,7 @@ export default function ReviewSection({ productId, onSummaryChange }) {
                 {message && <p className="success-message">{message}</p>}
                 <div className="admin-links">
                   <button className="button" type="submit" disabled={saving}>
-                    {saving ? "Saving…" : editingId ? "Update review" : "Submit review"} <span>→</span>
+                    {saving ? "Saving…" : editingId ? "Update review" : "Submit review"}
                   </button>
                   {editingId && (
                     <button type="button" className="text-button" onClick={() => { setEditingId(null); setForm({ rating: 5, title: "", body: "" }); }}>
@@ -270,9 +270,9 @@ export default function ReviewSection({ productId, onSummaryChange }) {
               })}
               {pagination.totalPages > 1 && (
                 <div className="admin-links">
-                  <button className="text-button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>← Previous</button>
+                  <button className="text-button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
                   <span>Page {pagination.page} of {pagination.totalPages}</span>
-                  <button className="text-button" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>Next →</button>
+                  <button className="text-button" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
                 </div>
               )}
             </div>

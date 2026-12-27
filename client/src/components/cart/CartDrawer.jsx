@@ -1,7 +1,8 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
+import useDialogFocus from "../../hooks/useDialogFocus.js";
+import usePresence from "../../hooks/usePresence.js";
 import { getPrimaryImage, getProductTone } from "../../utils/productMedia.js";
 import { IconArrowRight, IconBag, IconClose, IconTrash } from "../common/Icons.jsx";
 
@@ -9,27 +10,18 @@ export default function CartDrawer({ open, onClose }) {
   const { items, count, cartError, updateQuantity, remove } = useCart();
   const toast = useToast();
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
+  const dialogRef = useDialogFocus(open, onClose);
 
-  if (!open) return null;
+  const { mounted, layer } = usePresence(open, 200);
+
+  if (!mounted) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <div className="drawer-backdrop" role="presentation" onClick={onClose}>
+    <div className="drawer-backdrop" {...layer} role="presentation" onClick={onClose}>
       <aside
+        ref={dialogRef}
         className="cart-drawer"
         role="dialog"
         aria-modal="true"
@@ -52,7 +44,7 @@ export default function CartDrawer({ open, onClose }) {
           <div className="drawer-empty">
             <div className="empty-icon-circle"><IconBag size={28} /></div>
             <h3>Your cart is empty</h3>
-            <p>Explore thoughtfully curated essentials and add something you love.</p>
+            <p>Anything you add will wait for you here.</p>
             <Link className="button" to="/products" onClick={onClose}>
               Explore Products <IconArrowRight size={16} />
             </Link>
@@ -117,7 +109,7 @@ export default function CartDrawer({ open, onClose }) {
                 <span>Subtotal</span>
                 <strong>₹{subtotal.toLocaleString("en-IN")}</strong>
               </div>
-              <p className="drawer-note">Final totals & coupons are verified securely on the server at checkout.</p>
+              <p className="drawer-note">Add a coupon at checkout. We confirm the final total there.</p>
               <div className="drawer-actions">
                 <Link className="button w-full" to="/checkout" onClick={onClose}>
                   Proceed to Checkout <IconArrowRight size={16} />

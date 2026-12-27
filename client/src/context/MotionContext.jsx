@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
 
 const MotionContext = createContext({
   reduced: false,
@@ -33,7 +33,7 @@ export function MotionProvider({ children }) {
 
   const reduced = preference === "reduced" || (preference === "system" && systemReduced);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.motion = reduced ? "reduced" : "full";
   }, [reduced]);
 

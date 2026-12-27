@@ -39,7 +39,7 @@ In **Project Settings → Environment Variables**, configure **Production** vari
 | `NODE_ENV` | Production | `production` | Enforces security checks & disables `mock` payments |
 | `MONGO_URI` | Production | Atlas `shopwise-prod` URI | URL-encode special password characters; never commit |
 | `JWT_SECRET` | Production | 32+ char random secret | Preserve existing Render secret if keeping active sessions, or rotate |
-| `CLIENT_URL` | Production | `https://<your-project>.vercel.app` | Exact final Vercel origin (no trailing slash) |
+| `CLIENT_URL` | Production | `https://shopwise-plus.avanidpoojary.tech` | The site's exact address, without a trailing slash. Use your own for a fork |
 | `CRON_SECRET` | Production | 32+ char random secret | Protects `/api/internal/maintenance/sweep` (Vercel Cron sends Bearer token automatically) |
 | `PAYMENT_MODE` | Production | `disabled` | Returns HTTP `503` on online payment endpoints |
 | `VITE_ENABLE_PAYMENTS` | Production | `false` | Build-time flag keeping online checkout disabled |

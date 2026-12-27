@@ -26,7 +26,6 @@ export function ForgotPasswordPage() {
 
   return (
     <main className="page auth-page">
-      <p className="eyebrow">Account recovery</p>
       <h1>Reset your password.</h1>
       <p className="lede">Enter your email address. If an account exists and email delivery is enabled, we will queue a single-use reset link.</p>
       <form onSubmit={submit}>
@@ -37,10 +36,10 @@ export function ForgotPasswordPage() {
         {message && <p className="success-message">{message}</p>}
         {error && <p className="form-error">{error}</p>}
         <button className="button" type="submit" disabled={saving}>
-          {saving ? "Requesting…" : "Request reset link"} <span>→</span>
+          {saving ? "Requesting…" : "Request reset link"}
         </button>
       </form>
-      <Link className="text-button" to="/account">← Back to sign in</Link>
+      <Link className="text-button" to="/account">Back to sign in</Link>
     </main>
   );
 }
@@ -72,7 +71,6 @@ export function ResetPasswordPage() {
 
   return (
     <main className="page auth-page">
-      <p className="eyebrow">Account recovery</p>
       <h1>Choose a new password.</h1>
       <form onSubmit={submit}>
         {!params.get("token") && (
@@ -94,10 +92,10 @@ export function ResetPasswordPage() {
         {message && <p className="success-message">{message}</p>}
         {error && <p className="form-error">{error}</p>}
         <button className="button" type="submit" disabled={saving}>
-          {saving ? "Updating…" : "Update password"} <span>→</span>
+          {saving ? "Updating…" : "Update password"}
         </button>
       </form>
-      <Link className="text-button" to="/account">← Back to sign in</Link>
+      <Link className="text-button" to="/account">Back to sign in</Link>
     </main>
   );
 }

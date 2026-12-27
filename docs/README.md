@@ -3,7 +3,7 @@
 Welcome to the central documentation index for **Shopwise+**.
 
 - **Latest Released & Live Production Version:** [`v3.1.0`](releases/v3.1.0.md) — [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (Vercel Hobby `bom1` + MongoDB Atlas M0)
-- **In-Review Branch Work (Not Yet Merged/Tagged):** v3.0 frontend redesign preview (see [Design](#design--uiux) and [Testing](#testing--quality))
+- **In review (not merged or tagged):** v4.0.0, Cinematic Commerce Experience. See the [draft release notes](releases/v4.0.0.md) and [implementation report](reports/PREMIUM_MOTION_REPORT.md)
 - **Root Quick Start:** [../README.md](../README.md)
 
 ---
@@ -22,16 +22,16 @@ Welcome to the central documentation index for **Shopwise+**.
 | [SETUP.md](guides/SETUP.md) | Local development setup, MongoDB seeding, admin promotion, and environment variables |
 | [DEPLOYMENT.md](guides/DEPLOYMENT.md) | Single-project Vercel Hobby (`bom1`) deployment guide and required secrets |
 | [MAINTENANCE.md](guides/MAINTENANCE.md) | Health checks, dependency audits, backups, credential rotation, and Atlas monitoring |
-| [ROLLBACK.md](guides/ROLLBACK.md) | Vercel instant rollback and standby Render fallback procedures |
+| [ROLLBACK.md](guides/ROLLBACK.md) | Going back from v4.0.0, and the earlier Render to Vercel fallback |
 | [e2e/README.md](../e2e/README.md) | Running isolated Playwright E2E regression suites and Lighthouse audits |
 
 ## Design & UI/UX
 
 | Document | Description |
 |---|---|
-| [CREATIVE_DIRECTION.md](design/CREATIVE_DIRECTION.md) | Editorial art direction, palette, typography, and AI slop removal summary *(3D redesign branch)* |
-| [MOTION_DESIGN_SYSTEM.md](design/MOTION_DESIGN_SYSTEM.md) | Motion tokens, scroll storytelling, card tilt, and reduced-motion guards *(3D redesign branch)* |
-| [3D_ASSET_GUIDE.md](design/3D_ASSET_GUIDE.md) | Procedural Three.js pipeline, verified model scope, and lazy bundle budget *(3D redesign branch)* |
+| [CREATIVE_DIRECTION.md](design/CREATIVE_DIRECTION.md) | "On the studio table" (v4.0.0), with the v3.0 direction kept for reference |
+| [MOTION_DESIGN_SYSTEM.md](design/MOTION_DESIGN_SYSTEM.md) | Motion rules, inventory of every animation, scroll story and reduced motion |
+| [3D_ASSET_GUIDE.md](design/3D_ASSET_GUIDE.md) | How the headphones model is built, lit, loaded, timed and released |
 | [ASSET_LICENSES.md](design/ASSET_LICENSES.md) | Licensing & attribution for photography, procedural 3D, fonts, and libraries |
 | [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) | Light/dark CSS custom property tokens, typography, motion, and breakpoints |
 | [UI_UX_REDESIGN_PLAN.md](design/UI_UX_REDESIGN_PLAN.md) | Audit and planned UX improvements for the v3.0 storefront redesign *(v3.0 preview branch)* |
@@ -58,6 +58,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [PROJECT_STATUS.md](reports/PROJECT_STATUS.md) | Current implementation status across live `v2.1.0` and pending external integrations |
+| [PREMIUM_MOTION_REPORT.md](reports/PREMIUM_MOTION_REPORT.md) | Implementation, performance, tests and before/after media for the premium 3D motion branch |
 | [V3.1_REFINEMENT_REPORT.md](reports/V3.1_REFINEMENT_REPORT.md) | Resolution matrix, recommendation tests, and screenshots for the `v3.1.0` refinement branch |
 | [V3_PRODUCTION_RELEASE_REPORT.md](reports/V3_PRODUCTION_RELEASE_REPORT.md) | Final production release report for `v3.0.0` |
 | [REPOSITORY_RESTRUCTURE_REPORT.md](reports/REPOSITORY_RESTRUCTURE_REPORT.md) | Complete before/after log of the repository organization, moves, link checks, and verification |
@@ -67,13 +68,14 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [CAREER_PORTFOLIO.md](portfolio/CAREER_PORTFOLIO.md) | Resume bullets, LinkedIn announcement draft, project descriptions, and skills summary |
-| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 88 technical interview questions & answers across React, Node, MongoDB, AI, security, and serverless |
+| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 115 technical interview questions and answers across React, Node, MongoDB, AI, security, serverless, 3D and testing |
 | [DEMO_SCRIPT.md](portfolio/DEMO_SCRIPT.md) | 30-second pitch through 10-minute walkthrough scripts and recording sequence |
 
 ## Release History
 
 | Release | Date | Notes |
 |---|---|---|
+| [`v4.0.0`](releases/v4.0.0.md) | Not released | **Draft:** photograph-to-3D hero, scroll story, new viewer, one motion system, three-browser tests |
 | [`v3.1.0`](releases/v3.1.0.md) | 2026-12-26 | **Live Production:** Refined fold, single nav cart, recommendation threshold, WebGL compat, `100/100/100` A11y/BP/SEO |
 | [`v3.0.0`](releases/v3.0.0.md) | 2026-12-26 | Editorial 3D Hero, procedural Three.js headphones, 360° viewer, scroll storytelling, AI slop removal |
 | [`v2.1.0`](releases/v2.1.0.md) | 2026-12-26 | Serverless migration to Vercel Hobby (`bom1`), MongoDB rate-limit store, cron sweep |

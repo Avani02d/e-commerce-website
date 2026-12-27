@@ -1,4 +1,4 @@
-const CACHE_VERSION = "shopwise-static-v3";
+const CACHE_VERSION = "shopwise-static-v4";
 const SHELL_ASSETS = [
   "/offline.html",
   "/manifest.webmanifest",
@@ -101,7 +101,8 @@ self.addEventListener("fetch", (event) => {
             !contentType.includes("application/json")
           ) {
             const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+            // Keep the worker alive until the copy is stored.
+            event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)).catch(() => {}));
           }
           return response;
         });

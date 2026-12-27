@@ -15,8 +15,8 @@
    - Removed global `hero-editorial.webp` `<link rel="preload">` from `client/index.html` to stop competing with non-home routes on Slow 4G.
 2. **Original Procedural 3D Hero, Scroll Storytelling & 360° Viewer** ([`3D_ASSET_GUIDE.md`](3D_ASSET_GUIDE.md))
    - Built [`buildHeadphones.js`](../../client/src/components/three/buildHeadphones.js) matching Shopwise+'s actual studio photographs (`LatheGeometry` chamfered shells, flush gunmetal collars & yokes, copper accent rings, procedural leather micro-grain bump map, baked contact shadow, `RoomEnvironment` IBL).
-   - Progressive lazy-loaded [`ProductScene.jsx`](../../client/src/components/three/ProductScene.jsx) renders static WebP eagerly at `t=0` and fades in WebGL once ready.
-   - Scroll-driven [`StoryShowcase.jsx`](../../client/src/components/three/StoryShowcase.jsx) reads real catalog specs with natural scroll progress (no hijacking).
+   - Progressive lazy-loaded `ProductScene.jsx` (removed in v4.0.0) renders static WebP eagerly at `t=0` and fades in WebGL once ready.
+   - Scroll-driven `StoryShowcase.jsx` (removed in v4.0.0) reads real catalog specs with natural scroll progress (no hijacking).
    - Interactive [`ProductModelViewer.jsx`](../../client/src/components/three/ProductModelViewer.jsx) (`Studio photos | 3D view` switcher) supports drag/touch rotate, zoom `+/−`, pause/play, reset, fullscreen, and graceful WebGL failure fallback.
 3. **Motion System & Accessibility** ([`MOTION_DESIGN_SYSTEM.md`](MOTION_DESIGN_SYSTEM.md))
    - Added [`MotionContext.jsx`](../../client/src/context/MotionContext.jsx) honoring `prefers-reduced-motion` plus a persistent footer `Motion: Full / Reduced` toggle.

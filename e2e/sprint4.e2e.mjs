@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { visit } from "./lib/visit.mjs";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
 const API_URL = process.env.E2E_API_URL || "http://localhost:5000/api";
@@ -62,7 +63,7 @@ try {
   });
 
   // 1. Homepage light & dark + manifest
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await visit(page, BASE_URL);
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   await shot(page, "01-home-light.png");
   const manifestRes = await fetch(`${BASE_URL}/manifest.webmanifest`);
@@ -91,7 +92,7 @@ try {
   record("2. Service worker active & excludes private APIs", swInfo.supported && swInfo.active && !leaksApi, `${swInfo.cachedUrls?.length || 0} static cached`);
 
   // 3. Offline fallback page
-  await page.goto(`${BASE_URL}/offline.html`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/offline.html`);
   const offlineVisible = await page.getByText(/offline right now/i).isVisible();
   record("3. Offline fallback page renders cleanly", offlineVisible);
 
@@ -113,7 +114,7 @@ try {
   );
 
   // Natural-language search screenshot
-  await page.goto(`${BASE_URL}/products`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/products`);
   await page.getByLabel("Search products").fill("headphones for studying under 2000");
   await page.locator(".search-meta").waitFor({ timeout: 8000 });
   await shot(page, "03-semantic-search.png");
@@ -126,12 +127,12 @@ try {
   await compareButtons.nth(0).click();
   await compareButtons.nth(1).click();
   await page.getByRole("link", { name: /Compare now/i }).click();
-  await page.getByRole("heading", { name: "Compare." }).waitFor({ timeout: 8000 });
+  await page.getByRole("heading", { name: "Compare" }).waitFor({ timeout: 8000 });
   await shot(page, "04-compare.png");
   record("5. Lazy-loaded product comparison page works", true);
 
   // AI assistant screenshot
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await visit(page, BASE_URL);
   await page.getByLabel("Open AI shopping assistant").click();
   await page.getByLabel("Ask the AI assistant").fill("gifts under 1500");
   await page.getByLabel("Send message").click();
@@ -141,7 +142,7 @@ try {
   await page.getByLabel("Close AI shopping assistant").click();
 
   // Login screen (shows Google fallback)
-  await page.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/account`);
   await shot(page, "06-login-oauth.png");
   await page.getByLabel("Email").fill(CUST_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
@@ -172,7 +173,7 @@ try {
     if (r.status() >= 400) failedRequests.push({ status: r.status(), url: r.url() });
   });
 
-  await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(adminPage, `${BASE_URL}/account`);
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
   await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
@@ -190,14 +191,14 @@ try {
     { name: "desktop", width: 1920, height: 1080 }
   ]) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto(BASE_URL, { waitUntil: "networkidle" });
+    await visit(page, BASE_URL);
     const home = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     if (vp.name === "mobile") await shot(page, "09-mobile-home.png");
     record(`9. Responsive home ${vp.name} (${vp.width}x${vp.height})`, home.sw <= home.iw, `${home.sw}/${home.iw}`);
   }
 
   await adminPage.setViewportSize({ width: 375, height: 812 });
-  await adminPage.goto(`${BASE_URL}/admin/analytics`, { waitUntil: "networkidle" });
+  await visit(adminPage, `${BASE_URL}/admin/analytics`);
   await adminPage.getByText("Razorpay test mode").waitFor({ timeout: 8000 });
   const adminMob = await adminPage.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   await shot(adminPage, "10-mobile-admin-analytics.png");

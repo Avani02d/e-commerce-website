@@ -152,7 +152,7 @@ export default function AdminAnalyticsPage() {
       <main className="page empty">
         <p className="eyebrow">Admin</p>
         <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home <span>→</span></Link>
+        <Link className="button" to="/">Back home</Link>
       </main>
     );
   }
@@ -182,13 +182,13 @@ export default function AdminAnalyticsPage() {
       <AdminSidebar />
       <main className="page analytics-page">
       <p className="eyebrow">Business intelligence</p>
-      <h1>Analytics.</h1>
+      <h1>Analytics</h1>
       <div className="admin-links mobile-only-links">
-        <Link className="text-button" to="/admin/catalog">Products →</Link>
-        <Link className="text-button" to="/admin/orders">Orders →</Link>
-        <Link className="text-button" to="/admin/coupons">Coupons →</Link>
-        <Link className="text-button" to="/admin/reviews">Reviews →</Link>
-        <Link className="text-button" to="/admin/notifications">Notifications →</Link>
+        <Link className="text-button" to="/admin/catalog">Products</Link>
+        <Link className="text-button" to="/admin/orders">Orders</Link>
+        <Link className="text-button" to="/admin/coupons">Coupons</Link>
+        <Link className="text-button" to="/admin/reviews">Reviews</Link>
+        <Link className="text-button" to="/admin/notifications">Notifications</Link>
       </div>
 
       <section className="analytics-toolbar" aria-label="Date range and export controls">
@@ -335,7 +335,7 @@ export default function AdminAnalyticsPage() {
             <section className="analytics-card">
               <div className="section-head compact">
                 <h2>Low-stock alerts</h2>
-                <Link className="text-button" to="/admin/catalog">Manage →</Link>
+                <Link className="text-button" to="/admin/catalog">Manage</Link>
               </div>
               {data.products?.lowStockAlerts?.length ? (
                 <div className="cart-list">
@@ -388,7 +388,7 @@ export default function AdminAnalyticsPage() {
           <section className="analytics-card">
             <div className="section-head compact">
               <h2>Coupon performance</h2>
-              <Link className="text-button" to="/admin/coupons">Manage coupons →</Link>
+              <Link className="text-button" to="/admin/coupons">Manage coupons</Link>
             </div>
             {data.coupons?.length ? (
               <div className="cart-list">

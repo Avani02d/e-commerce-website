@@ -21,7 +21,7 @@ export default function AdminReviewsPage() {
       <main className="page empty">
         <p className="eyebrow">Admin</p>
         <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home <span>→</span></Link>
+        <Link className="button" to="/">Back home</Link>
       </main>
     );
   }
@@ -55,13 +55,13 @@ export default function AdminReviewsPage() {
       <AdminSidebar />
       <main className="page">
         <p className="eyebrow">Admin moderation</p>
-        <h1>Reviews.</h1>
+        <h1>Reviews</h1>
       <div className="admin-links">
-        <Link className="text-button" to="/admin/analytics">Analytics →</Link>
-        <Link className="text-button" to="/admin/catalog">Products →</Link>
-        <Link className="text-button" to="/admin/orders">Orders →</Link>
-        <Link className="text-button" to="/admin/coupons">Coupons →</Link>
-        <Link className="text-button" to="/admin/notifications">Notifications →</Link>
+        <Link className="text-button" to="/admin/analytics">Analytics</Link>
+        <Link className="text-button" to="/admin/catalog">Products</Link>
+        <Link className="text-button" to="/admin/orders">Orders</Link>
+        <Link className="text-button" to="/admin/coupons">Coupons</Link>
+        <Link className="text-button" to="/admin/notifications">Notifications</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
       {message && <p className="success-message">{message}</p>}

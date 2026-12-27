@@ -27,7 +27,7 @@ export default function AdminOrders() {
         <p className="eyebrow">Admin</p>
         <h1>Admin access required.</h1>
         <Link className="button" to="/">
-          Back home <span>→</span>
+          Back home
         </Link>
       </main>
     );
@@ -75,25 +75,25 @@ export default function AdminOrders() {
       <AdminSidebar />
       <main className="page">
         <p className="eyebrow">Admin operations</p>
-        <h1>Orders.</h1>
+        <h1>Orders</h1>
         <div className="admin-links">
         <Link className="text-button" to="/admin/analytics">
-          Analytics →
+          Analytics
         </Link>
         <Link className="text-button" to="/admin/catalog">
-          Manage products →
+          Manage products
         </Link>
         <Link className="text-button" to="/admin">
-          Add product →
+          Add product
         </Link>
         <Link className="text-button" to="/admin/coupons">
-          Coupons →
+          Coupons
         </Link>
         <Link className="text-button" to="/admin/reviews">
-          Reviews →
+          Reviews
         </Link>
         <Link className="text-button" to="/admin/notifications">
-          Notifications →
+          Notifications
         </Link>
       </div>
       {message && <p className="form-error">{message}</p>}
@@ -161,7 +161,7 @@ export default function AdminOrders() {
           <div className="section-head">
             <div>
               <p className="eyebrow">Order #{selectedOrder._id.slice(-8)}</p>
-              <h2 id="admin-order-detail-title">Customer order.</h2>
+              <h2 id="admin-order-detail-title">Customer order</h2>
             </div>
             <button className="text-button" onClick={() => setSelectedOrder(null)}>
               Close
