@@ -65,6 +65,7 @@ async function run(label, engine, options) {
   await page.goto(`${BASE}/robots.txt`);
   const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
 
+  let tooSlow = false;
   await step("hero", async () => {
     await visit(page, BASE);
     await page.getByRole("heading", { level: 1, name: "Headphones for studying and calls." }).waitFor();
@@ -76,8 +77,14 @@ async function run(label, engine, options) {
       assert.equal(await page.locator("canvas").count(), 0);
       return "photo, no 3D by design";
     }
-    await page.locator(webgl ? '.stage[data-scene="model"]' : '.stage[data-scene="photo"]').waitFor();
-    return webgl ? "3D" : "photo (no WebGL here)";
+    // 3D has to appear, unless the shop itself found this machine too slow for it and said so.
+    const outcome = await page.waitForFunction((has3d) => {
+      if (!has3d) return "photo (no WebGL here)";
+      if (document.querySelector('.stage[data-scene="model"]')) return "3D";
+      return sessionStorage.getItem("shopwise-3d-too-slow") ? "photo (graphics too slow here)" : "";
+    }, webgl);
+    tooSlow = /too slow/.test(await outcome.jsonValue());
+    return outcome.jsonValue();
   });
   await step("scroll story", async () => {
     if (await page.locator('.stage[data-story="on"]').count()) {
@@ -88,7 +95,7 @@ async function run(label, engine, options) {
       }
       return "five scenes, both directions";
     }
-    assert.ok(phone || !webgl, "the story runs where 3D runs");
+    assert.ok(phone || !webgl || tooSlow, "the story runs where 3D runs");
     for (const panel of ["cushion", "band", "mic", "buy"]) assert.equal(await opacity(panel), 1);
     return "plain sections";
   });
@@ -167,7 +174,11 @@ async function run(label, engine, options) {
     await page.locator(".success-check-circle").waitFor();
     return "mock payment, temporary database";
   });
-  await step("no page errors", () => assert.equal(errors.length, 0, [...new Set(errors)].join(" || ")));
+  await step("no page errors", () => {
+    // three.js reports a missing WebGL itself; the shop then shows the photograph, which is checked above.
+    const real = webgl ? errors : errors.filter((e) => !/WebGL/.test(e));
+    assert.equal(real.length, 0, [...new Set(real)].join(" || "));
+  });
   await browser.close();
 }
 
