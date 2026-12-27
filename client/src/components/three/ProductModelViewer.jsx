@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildStudioHeadphones, disposeObject } from "./buildHeadphones.js";
+import { configureRenderer, createStudio } from "./studio.js";
 import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 import SceneFallback from "./SceneFallback.jsx";
@@ -34,8 +34,7 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
     if (!container) return undefined;
 
     let renderer;
-    let pmrem;
-    let envRT;
+    let studio;
     let rafId = 0;
     let disposed = false;
     let contextLost = false;
@@ -58,9 +57,7 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
     const isCoarse = window.matchMedia?.("(pointer: coarse)")?.matches;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarse ? 1.5 : 2));
     renderer.setSize(container.clientWidth || 520, container.clientHeight || 520);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    configureRenderer(renderer);
     renderer.domElement.className = "viewer-canvas";
     container.appendChild(renderer.domElement);
 
@@ -74,18 +71,7 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
     camera.position.set(1.6, 0.7, 5.5);
     cameraRef.current = camera;
 
-    pmrem = new THREE.PMREMGenerator(renderer);
-    envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envRT.texture;
-
-    const hemi = new THREE.HemisphereLight(0xfffaf2, 0x3b3530, 0.85);
-    const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.25);
-    keyLight.position.set(4.5, 5.2, 5.5);
-    const fillLight = new THREE.DirectionalLight(0xd9e1ec, 0.75);
-    fillLight.position.set(-5.0, 2.0, 3.0);
-    const rimLight = new THREE.DirectionalLight(0xe09670, 1.0);
-    rimLight.position.set(-1.8, 3.2, -5.0);
-    scene.add(hemi, keyLight, fillLight, rimLight);
+    studio = createStudio(renderer, scene, { shadows: !isCoarse });
 
     const model = buildStudioHeadphones();
     model.rotation.set(0, 0, 0);
@@ -142,7 +128,7 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
       if (shadowMesh?.material) {
         shadowMesh.material.opacity = darkRef.current ? 0.52 : 0.85;
       }
-      rimLight.intensity = darkRef.current ? 1.35 : 0.9;
+      studio.setMood(darkRef.current ? 1 : 0);
       controls.update();
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(tick);
@@ -158,8 +144,7 @@ export default function ProductModelViewer({ fallbackSrc, productName }) {
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       controls.dispose();
       disposeObject(model);
-      envRT?.dispose();
-      pmrem?.dispose();
+      studio?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildStudioHeadphones, disposeObject } from "./buildHeadphones.js";
+import { configureRenderer, createStudio } from "./studio.js";
 import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 
@@ -108,8 +108,7 @@ export default function ProductScene({
     const container = containerRef.current;
     const isCoarse = window.matchMedia?.("(pointer: coarse)")?.matches;
     let renderer;
-    let pmrem;
-    let envRT;
+    let studio;
     let rafId = 0;
     let disposed = false;
     let inView = true;
@@ -137,9 +136,7 @@ export default function ProductScene({
     const dprCap = isCoarse ? 1.5 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
     renderer.setSize(container.clientWidth || 480, container.clientHeight || 480);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    configureRenderer(renderer);
     renderer.domElement.className = "scene-webgl-canvas";
     renderer.domElement.setAttribute("aria-hidden", "true");
     container.appendChild(renderer.domElement);
@@ -153,18 +150,7 @@ export default function ProductScene({
     );
     camera.position.set(0, 0.16, 5.95);
 
-    pmrem = new THREE.PMREMGenerator(renderer);
-    envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envRT.texture;
-
-    const hemi = new THREE.HemisphereLight(0xfffaf2, 0x3b3530, 0.85);
-    const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.2);
-    keyLight.position.set(4.5, 5.2, 5.5);
-    const fillLight = new THREE.DirectionalLight(0xd9e1ec, 0.72);
-    fillLight.position.set(-5.0, 2.0, 3.0);
-    const rimLight = new THREE.DirectionalLight(0xe09670, 0.95);
-    rimLight.position.set(-1.8, 3.2, -5.0);
-    scene.add(hemi, keyLight, fillLight, rimLight);
+    studio = createStudio(renderer, scene, { shadows: !isCoarse });
 
     const model = buildStudioHeadphones();
     scene.add(model);
@@ -236,8 +222,7 @@ export default function ProductScene({
       const t = (now - startTime) * 0.001;
       const isDark = darkRef.current;
 
-      keyLight.intensity = isDark ? 2.45 : 2.15;
-      rimLight.intensity = isDark ? 1.35 : 0.85;
+      studio.setMood(isDark ? 1 : 0);
       if (shadowMesh?.material) {
         shadowMesh.material.opacity = isDark ? 0.55 : 0.88;
       }
@@ -285,8 +270,7 @@ export default function ProductScene({
       container.removeEventListener("pointerleave", onPointerLeave);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       disposeObject(model);
-      envRT?.dispose();
-      pmrem?.dispose();
+      studio?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
