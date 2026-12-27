@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
 import { useCompare } from "../../context/CompareContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { useWishlist } from "../../context/WishlistContext.jsx";
+import useDialogFocus from "../../hooks/useDialogFocus.js";
 import { getProductGallery, getProductTone } from "../../utils/productMedia.js";
 import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "../common/Icons.jsx";
 
@@ -14,28 +15,12 @@ export default function QuickViewModal({ product, onClose }) {
   const toast = useToast();
   const [qty, setQty] = useState(1);
   const [activeIdx, setActiveIdx] = useState(0);
-  const closeRef = useRef(null);
-  const previousFocusRef = useRef(null);
+  const dialogRef = useDialogFocus(Boolean(product), onClose);
 
   useEffect(() => {
-    if (!product) return;
-    previousFocusRef.current = document.activeElement;
     setQty(1);
     setActiveIdx(0);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    setTimeout(() => closeRef.current?.focus(), 0);
-
-    function onKeyDown(e) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [product, onClose]);
+  }, [product]);
 
   if (!product) return null;
 
@@ -56,6 +41,7 @@ export default function QuickViewModal({ product, onClose }) {
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div
+        ref={dialogRef}
         className="quickview-dialog"
         role="dialog"
         aria-modal="true"
@@ -63,7 +49,6 @@ export default function QuickViewModal({ product, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <button
-          ref={closeRef}
           type="button"
           className="modal-close-btn"
           onClick={onClose}

@@ -9,6 +9,7 @@ import { useToast } from "./context/ToastContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
 import AdminSidebar from "./components/admin/AdminSidebar.jsx";
 import CartDrawer from "./components/cart/CartDrawer.jsx";
+import useDialogFocus from "./hooks/useDialogFocus.js";
 import Chatbot from "./components/assistant/Chatbot.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 import SceneFallback from "./components/three/SceneFallback.jsx";
@@ -181,19 +182,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [mobileMenuOpen]);
+  const mobileNavRef = useDialogFocus(mobileMenuOpen, () => setMobileMenuOpen(false));
 
   return (
     <>
@@ -248,7 +237,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
 
       {mobileMenuOpen && (
         <div className="drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
-          <aside className="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" onClick={(e) => e.stopPropagation()}>
+          <aside ref={mobileNavRef} className="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
               <span className="brand">shopwise<span>+</span></span>
               <button type="button" className="icon-btn" onClick={() => setMobileMenuOpen(false)} aria-label="Close navigation menu">

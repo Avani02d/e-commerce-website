@@ -1,7 +1,7 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
+import useDialogFocus from "../../hooks/useDialogFocus.js";
 import { getPrimaryImage, getProductTone } from "../../utils/productMedia.js";
 import { IconArrowRight, IconBag, IconClose, IconTrash } from "../common/Icons.jsx";
 
@@ -9,19 +9,7 @@ export default function CartDrawer({ open, onClose }) {
   const { items, count, cartError, updateQuantity, remove } = useCart();
   const toast = useToast();
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
+  const dialogRef = useDialogFocus(open, onClose);
 
   if (!open) return null;
 
@@ -30,6 +18,7 @@ export default function CartDrawer({ open, onClose }) {
   return (
     <div className="drawer-backdrop" role="presentation" onClick={onClose}>
       <aside
+        ref={dialogRef}
         className="cart-drawer"
         role="dialog"
         aria-modal="true"
