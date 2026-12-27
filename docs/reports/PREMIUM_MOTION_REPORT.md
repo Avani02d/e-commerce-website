@@ -103,6 +103,35 @@ The clean-up check leaves the homepage at different moments during 3D set-up and
 
 Each target runs hero, story, viewer, navigation, cart, checkout with a mock payment, and a check for page errors.
 
+## Vercel preview
+
+Checked on 27 December 2026 at commit `5f8cc1b`, with read-only requests. The preview has no database connection (`MONGO_URI` exists for production only), so it shows three built-in demo products and cannot reach real records.
+
+| Check | Result |
+|---|---|
+| Homepage, story, catalog, viewer in light, dark and emulated phone | Pass, no console errors, no requests to other sites |
+| `/api/health` | 200, `database: not-configured`, as expected here |
+| Orders, payments, admin analytics and notifications without sign-in | 401 |
+| Unknown API address | 404 as JSON |
+| Installed app | Manifest, service worker `shopwise-static-v4` and offline page work |
+| Security headers | HSTS, nosniff, frame and referrer rules on pages and API; Content-Security-Policy on the API only |
+| Payments | No payment code in the scripts sent to the browser |
+
+The demo products do not include the headphones. For the catalog, story and viewer screenshots the test browser used the live site's public product list.
+
+| Preview page (median of 3) | Performance | Largest paint | Blocking time | Layout shift |
+|---|---|---|---|---|
+| Home, phone | 98 | 2.23 s | 108 ms | 0 |
+| Home, desktop | 100 | 0.69 s | 0 ms | 0 |
+| Catalog, phone | 97 | 2.27 s | 76 ms | 0 |
+| Catalog, desktop | 100 | 0.54 s | 0 ms | 0 |
+| Canvas tote, phone | 99 | 2.20 s | 0 ms | 0 |
+| Canvas tote, desktop | 100 | 0.54 s | 0 ms | 0 |
+
+Accessibility is 100. Best practices is 96 and SEO 58 on the preview, against 100 for both locally. Vercel marks previews as "do not index", which accounts for part of the SEO score. The `robots.txt` and console-error findings are probably caused by the preview's login page, but this was not confirmed. Both need checking on the live site after a release.
+
+Screenshots are in [`preview/`](../screenshots/premium-3d-motion/preview).
+
 ## Found and fixed during validation
 
 - The scroll story drew every other frame (30 per second). It now draws every frame, with a test.
@@ -120,3 +149,4 @@ Each target runs hero, story, viewer, navigation, cart, checkout with a mock pay
 - One browser test timed out once while three suites shared the processor. It never happened again in 15 traced runs and 114 quick navigations, so the cause is unknown. No retries were added; the tests now name the request that hangs.
 - GitHub's test machines have no graphics card, so Firefox and WebKit may check the photograph there instead of 3D. Locally all three show 3D.
 - Pages served by Vercel have no Content-Security-Policy header; only API answers do. This is also true of v3.1.0 and was not changed.
+- The offline page still has the cream background of the old design.
