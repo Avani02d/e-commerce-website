@@ -6,12 +6,12 @@
 
 # Shopwise+
 
-**Discover something worth keeping.**
+**Headphones for studying and calls, and a shop built around them.**
 
 An AI-assisted e-commerce platform combining an editorial 3D product experience, natural-language search, personalized recommendations, secure commerce workflows, admin analytics, and serverless deployment on Vercel.
 
 <p>
-  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v3.1.0"><img src="https://img.shields.io/badge/Release-v3.1.0-101010?style=flat-square" alt="Release v3.1.0" /></a>
+  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v4.0.0"><img src="https://img.shields.io/badge/Release-v4.0.0-101010?style=flat-square" alt="Release v4.0.0" /></a>
   <a href="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml"><img src="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI" /></a>
   <a href="https://shopwise-plus.avanidpoojary.tech"><img src="https://img.shields.io/badge/Live%20Demo-avanidpoojary.tech-b85c39?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo on shopwise-plus.avanidpoojary.tech" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5c5852?style=flat-square" alt="MIT License" /></a>
@@ -29,7 +29,7 @@ An AI-assisted e-commerce platform combining an editorial 3D product experience,
 
 </div>
 
-> **Public Demo Notice:** Live production runs **`v3.1.0`** on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`). Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls remain intentionally disabled. Demonstration COD orders do not collect money or ship physical goods.
+> **Public Demo Notice:** Live production runs **`v4.0.0`** on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`). Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls remain intentionally disabled. Demonstration COD orders do not collect money or ship physical goods.
 
 ---
 
@@ -41,65 +41,51 @@ Shoppers can inspect the featured **Studio Wireless Headphones** in interactive 
 
 ---
 
-## Verified `v3.1.0` Achievements
+## Verified `v4.0.0` Results
 
-Measured live against [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (`bom1` Edge CDN) and local isolated test runs. Historical `v2.1.0` and `v3.0.0` results remain in [`docs/testing/VERCEL_QA_REPORT.md`](docs/testing/VERCEL_QA_REPORT.md) and [`docs/reports/V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md).
+| Page | Performance, phone | Performance, desktop | Largest paint, phone | Largest paint, desktop | Layout shift |
+|---|---|---|---|---|---|
+| Home | 99 | 100 | 1.96 s | 0.41 s | 0 |
+| Catalog | 99 | 100 | 1.98 s | 0.43 s | 0 |
+| Headphones | 100 | 100 | 1.81 s | 0.43 s | 0 |
 
-| Page / Metric | Live `v3.1.0` Result |
+Measured on the live site on 27 December 2026, median of three runs. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 24 ms on phones and 0 on desktop. Earlier results are in the [v3.1.0 release notes](docs/releases/v3.1.0.md).
+
+| Check | Result |
 |---|---|
-| **Homepage Desktop Lighthouse** | **95** Perf · **100** A11y · **100** BP · **100** SEO (`1.1 s` LCP · `0 ms` TBT · `0.006` CLS · `30 ms` TTFB) |
-| **Homepage Mobile Lighthouse** | **97** Perf · **100** A11y · **100** BP · **100** SEO (`2.4 s` LCP · `0 ms` TBT · `0` CLS · `40 ms` TTFB) |
-| **Product Catalog Mobile Lighthouse** | **96** Perf · **100** A11y · **100** BP · **100** SEO (`2.6 s` LCP · `0 ms` TBT · `0` CLS · `30 ms` TTFB) |
-| **Product Details (Mug) Mobile** | **97** Perf · **100** A11y · **100** BP · **100** SEO (`2.4 s` LCP · `0 ms` TBT · `0` CLS · `30 ms` TTFB) |
-| **Product Details (3D Headphones) Mobile** | **96** Perf · **100** A11y · **100** BP · **100** SEO (`2.5 s` LCP · `0 ms` TBT · `0.072` CLS · `30 ms` TTFB) |
-| **Automated & Browser Checks** | **128 / 128** local (`63` unit/server + `65` isolated E2E) + live non-destructive QA |
-| **Production Vulnerabilities** | **0 high/critical** across root, `client`, and `server` (`npm audit --omit=dev`) |
-| **Bundle Discipline** | `106.96 kB` gzip initial JS · Three.js isolated in async chunk (`142.36 kB` gzip) |
+| Automated checks | 184 pass: 63 server and client, 65 shopping, 21 motion and 3D, 35 in Chromium, Firefox and WebKit |
+| Package vulnerabilities | 0 known (`npm audit`) |
+| First script, compressed | 110 kB. 3D code loads after the page, or when the 3D view is opened |
 
 ---
 
-## Live Production Showcase
+## Live Showcase
 
-Captured directly from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech).
+Captured from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech). Phone images come from an emulated phone.
 
-| 3D Hero — Light Mode | 3D Hero — Dark Mode |
+| Homepage, light | Homepage, dark |
 |---|---|
-| <img src="docs/screenshots/3d-redesign/production/01-home-light.png" alt="Shopwise+ v3.0.0 live homepage with 3D headphones in light mode" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/02-home-dark.png" alt="Shopwise+ v3.0.0 live homepage with 3D headphones in dark mode" width="100%" /> |
+| <img src="docs/screenshots/v4/production/desktop-hero.webp" alt="Homepage with the headphones in 3D, light theme" width="100%" /> | <img src="docs/screenshots/v4/production/dark-hero.webp" alt="Homepage with the headphones in 3D, dark theme" width="100%" /> |
 
-| Scroll-Driven Product Storytelling | Interactive 360° 3D Product Viewer |
+| Scroll story | Product viewer |
 |---|---|
-| <img src="docs/screenshots/3d-redesign/production/03-story-showcase.png" alt="Scroll-driven storytelling showcase with live catalog specifications" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/06-product-3d-viewer.png" alt="Interactive 3D viewer with zoom, pause, reset, and expand controls" width="100%" /> |
+| <img src="docs/screenshots/v4/production/desktop-story.webp" alt="Scroll story showing the ear cushion up close" width="100%" /> | <img src="docs/screenshots/v4/production/desktop-viewer.webp" alt="Product page with the 3D view open" width="100%" /> |
 
-| Product Catalog (WebP Studio Photos) | Shopping Assistant (Demo Fallback) |
+| Catalog | Product viewer, dark |
 |---|---|
-| <img src="docs/screenshots/3d-redesign/production/04-products.png" alt="Shopwise+ product catalog with studio WebP photography" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/09-assistant.png" alt="Refined catalog-grounded shopping assistant panel" width="100%" /> |
+| <img src="docs/screenshots/v4/production/desktop-products.webp" alt="Product catalog" width="100%" /> | <img src="docs/screenshots/v4/production/dark-viewer.webp" alt="Product page with the 3D view open, dark theme" width="100%" /> |
 
-<details>
-<summary><strong>More live v3.0.0 screenshots (Gallery, Search, Compare, Wishlist, Cart, Account, Mobile, Reduced Motion)</strong></summary>
+| Phone homepage | Phone catalog | Phone viewer |
+|---|---|---|
+| <img src="docs/screenshots/v4/production/phone-emulated-hero.webp" alt="Homepage on a phone" width="100%" /> | <img src="docs/screenshots/v4/production/phone-emulated-products.webp" alt="Catalog on a phone" width="100%" /> | <img src="docs/screenshots/v4/production/phone-emulated-viewer.webp" alt="3D view on a phone" width="100%" /> |
 
-| Studio Photo Gallery | Natural-Language Search |
-|---|---|
-| <img src="docs/screenshots/3d-redesign/production/05-product-gallery.png" alt="Product details studio photography gallery" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/07-semantic-search.png" alt="Natural-language budget search" width="100%" /> |
-
-| Product Comparison | Account & OAuth Fallback |
-|---|---|
-| <img src="docs/screenshots/3d-redesign/production/08-compare.png" alt="Side-by-side comparison page" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/12-account.png" alt="Split-screen account authentication" width="100%" /> |
-
-| Wishlist | Shopping Cart |
-|---|---|
-| <img src="docs/screenshots/3d-redesign/production/10-wishlist.png" alt="Wishlist view" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/11-cart.png" alt="Shopping cart view" width="100%" /> |
-
-| Mobile Homepage (`375×812`) | Mobile Product Details (`375×812`) |
-|---|---|
-| <img src="docs/screenshots/3d-redesign/production/13-mobile-home.png" alt="Mobile homepage layout" width="100%" /> | <img src="docs/screenshots/3d-redesign/production/15-mobile-product-detail.png" alt="Mobile product details layout" width="100%" /> |
-
-</details>
+Screenshots of [v3.0.0](docs/screenshots/3d-redesign/production) are kept for reference.
 
 ---
 
 ## 3D Experience
 
-> **Coming in v4.0.0 (in review):** this section describes the next version. The live site and the screenshots above are `v3.1.0`. See the [draft release notes](docs/releases/v4.0.0.md) and the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
+New in `v4.0.0`. See the [release notes](docs/releases/v4.0.0.md) and the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
 
 | Homepage, before and after | Scroll story, before and after |
 |---|---|
@@ -212,7 +198,7 @@ e-commerce-website/
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · [`docs/security/V2_SECURITY_REPORT.md`](docs/security/V2_SECURITY_REPORT.md)
 - **Full Documentation Hub:** [`docs/README.md`](docs/README.md)
 - **Design & 3D Docs:** [`CREATIVE_DIRECTION.md`](docs/design/CREATIVE_DIRECTION.md) · [`MOTION_DESIGN_SYSTEM.md`](docs/design/MOTION_DESIGN_SYSTEM.md) · [`3D_ASSET_GUIDE.md`](docs/design/3D_ASSET_GUIDE.md) · [`ASSET_LICENSES.md`](docs/design/ASSET_LICENSES.md)
-- **Release & Reports:** [`v4.0.0.md` (draft)](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
+- **Release & Reports:** [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
 - **Career Resources:** [`CAREER_PORTFOLIO.md`](docs/portfolio/CAREER_PORTFOLIO.md) · [`INTERVIEW_PREPARATION.md`](docs/portfolio/INTERVIEW_PREPARATION.md) · [`DEMO_SCRIPT.md`](docs/portfolio/DEMO_SCRIPT.md)
 
 ---

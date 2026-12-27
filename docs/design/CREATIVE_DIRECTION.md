@@ -1,6 +1,6 @@
 # Shopwise+: Creative Direction
 
-## On the studio table (v4.0.0, in review)
+## On the studio table (v4.0.0)
 
 The shop looks like the photo set its products were shot in. A product stands on a grey table under soft boxes; the visitor walks around it.
 

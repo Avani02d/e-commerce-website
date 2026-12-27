@@ -1,6 +1,6 @@
 # Changelog
 
-## [v4.0.0] Cinematic Commerce Experience — in review, not released (`feature/premium-3d-motion-experience`)
+## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 
 ### Added
 - Cinematic hero: the product photograph hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
@@ -34,7 +34,10 @@
 ### Removed
 - `ProductScene.jsx`, `StoryShowcase.jsx`, decorative numbering, uppercase labels, and shop copy that mentioned databases or environment variables.
 
-## [v3.1.0] — Released & Live (2026-12-26)
+### Verified
+- Live Lighthouse: performance 99 to 100 on phones and 100 on desktop; accessibility, best practices and SEO 100; no layout shift.
+
+## [v3.1.0] — Released (2026-12-26)
 - **Improved:** Tightened hero spacing (`max-height: 440px`) so `Selected goods` starts naturally above the fold on `1366×768` and `1440×900` displays.
 - **Changed:** Removed duplicate `Cart 0` link from `<nav>` (single Cart Drawer button with badge count); search icon routes to `/products?focus=search`.
 - **Fixed:** Rewrote recommendation scoring (`0.50` category + `0.30` tags + `0.20` text; `0.08` price only when overlap exists) with `SIMILAR_THRESHOLD = 0.22` — Headphones returns `0` unrelated items, Canvas Tote returns `Compact Laptop Sleeve (0.641)`.

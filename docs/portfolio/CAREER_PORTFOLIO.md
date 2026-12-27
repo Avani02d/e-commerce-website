@@ -6,7 +6,7 @@
 
 ---
 
-## v4.0.0, Cinematic Commerce Experience (in review; use after release)
+## v4.0.0, Cinematic Commerce Experience
 
 **Title:** Shopwise+: full-stack shop with a cinematic 3D product experience
 
@@ -16,10 +16,10 @@
 
 - Built a photograph-to-3D product hero and scroll story with Three.js and GSAP that never takes over page scrolling and falls back to photographs on phones, slow graphics, reduced motion or missing WebGL.
 - Cut main-thread blocking during 3D start-up from about 150 ms to about 10 ms in fresh-browser traces by finding a synchronous shader wait inside three.js, compiling in parallel and building the scene in short steps. The rendered image stayed identical.
-- Raised local Lighthouse performance on phones (91 to 98 in the catalog) and brought layout shift to zero on all measured pages, with accessibility, best practices and SEO at 100.
+- Reached live Lighthouse performance of 99 to 100 on phones and 100 on desktop, raised the catalog from 91 to 98 on phones in like-for-like local tests, and brought layout shift to zero on all measured pages, with accessibility, best practices and SEO at 100.
 - Added browser tests for motion, 3D clean-up, fallbacks and keyboard use, and ran the shopping journey in Chromium, Firefox and WebKit in GitHub Actions.
 
-**LinkedIn draft (do not publish before the release)**
+**LinkedIn draft**
 
 > I rebuilt the front of Shopwise+, my full-stack shop. The headphones start as a photograph, then become a 3D model you can walk around by scrolling.
 >

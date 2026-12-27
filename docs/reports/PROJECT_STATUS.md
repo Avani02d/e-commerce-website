@@ -1,12 +1,22 @@
 # Shopwise+ Project Status
 
-**Latest Released & Live Production Version:** **`v3.1.0`** (deployed on `main`, https://shopwise-plus.avanidpoojary.tech)  
+**Latest Released & Live Production Version:** **`v4.0.0`** (deployed on `main`, https://shopwise-plus.avanidpoojary.tech)  
 **Hosting & Database:** Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`shopwise-prod`, `$0/month`)  
-**Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`
+**Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`, `v3.0.0`, `v3.1.0`
 
 ---
 
-## Live Production (`v3.0.0`)
+## Live Production (`v4.0.0`)
+
+| Page | Performance, phone | Performance, desktop | Largest paint, phone | Largest paint, desktop | Layout shift |
+|---|---|---|---|---|---|
+| Home | 99 | 100 | 1.96 s | 0.41 s | 0 |
+| Catalog | 99 | 100 | 1.98 s | 0.43 s | 0 |
+| Headphones | 100 | 100 | 1.81 s | 0.43 s | 0 |
+
+Measured on the live site on 27 December 2026, median of three runs. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 24 ms on phones and 0 on desktop. Details: [release notes](../releases/v4.0.0.md).
+
+## Earlier production (`v3.0.0`)
 
 - **Editorial 3D Storefront:** Single `Manrope` typeface, restrained warm-ivory / terracotta and deep-charcoal / copper palettes, 13 bundled WebP studio product images (`490.5 KB`), original procedural Three.js `StudioWirelessHeadphones` hero, scroll-driven `StoryShowcase`, interactive 360° viewer (`Studio photos | 3D view`), and `MotionContext` reduced-motion toggle.
 - **Serverless Backend:** Express 5 (`api/index.js`), cached Mongoose pooling, atomic TTL distributed rate limiting (`RateLimitCounter`), `CRON_SECRET` daily sweep, Helmet `9.0.0` CSP, and `sw.js` (`shopwise-static-v3`).
