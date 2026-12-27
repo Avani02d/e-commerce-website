@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { ANCHORS, buildStudioHeadphones, disposeObject } from "./buildHeadphones.js";
-import { configureRenderer, createStudio } from "./studio.js";
+import { ANCHORS } from "./buildHeadphones.js";
+import { cancellable, prepareProduct } from "./prepareProduct.js";
 import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 import { isCoarsePointer } from "../../utils/device.js";
@@ -20,21 +20,31 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Three.js side of the viewer. Renders only while something moves. */
-function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
-  const coarse = isCoarsePointer();
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
-  configureRenderer(renderer);
-  const canvas = renderer.domElement;
-  canvas.className = "viewer-canvas";
-  canvas.setAttribute("aria-hidden", "true");
-  box.prepend(canvas);
+function createViewer(options) {
+  return cancellable((status, cleanups) => build(options, status, cleanups));
+}
 
-  const scene = new THREE.Scene();
+async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status, cleanups) {
+  const stopped = () => status.disposed || status.lost;
+  const coarse = isCoarsePointer();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-  const studio = createStudio(renderer, scene, { shadows: !coarse });
-  const model = buildStudioHeadphones({ detail: coarse ? "low" : "high" });
-  scene.add(model);
+  const prepared = await prepareProduct({
+    attach: (el) => {
+      el.className = "viewer-canvas";
+      box.prepend(el);
+    },
+    camera,
+    coarse,
+    cleanups,
+    stopped,
+    onLost: () => {
+      status.lost = true;
+      onLost();
+    }
+  });
+  if (!prepared) return null;
+  const { renderer, scene, studio, model, canvas } = prepared;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
   const contact = model.getObjectByName("ContactShadow");
 
   const controls = new OrbitControls(camera, canvas);
@@ -53,8 +63,6 @@ function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
 
   let raf = 0;
   let visible = true;
-  let disposed = false;
-  let lost = false;
   let tween = null;
   let mood = dark ? 1 : 0;
   let moodGoal = mood;
@@ -88,7 +96,7 @@ function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
 
   function tick(now) {
     raf = 0;
-    if (disposed || lost || !visible || document.hidden) return;
+    if (stopped() || !visible || document.hidden) return;
     let moving = controls.autoRotate;
     if (tween) {
       const t = clamp((now - tween.start) / tween.duration, 0, 1);
@@ -112,10 +120,11 @@ function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
     if (contact) contact.material.opacity = 0.88 - mood * 0.25;
     renderer.render(scene, camera);
     placeHotspots();
+    canvas.dataset.ready = "yes";
     if (moving) invalidate();
   }
   function invalidate() {
-    if (!raf && !disposed && !lost && visible) raf = requestAnimationFrame(tick);
+    if (!raf && !stopped() && visible) raf = requestAnimationFrame(tick);
   }
 
   /** Eased camera move that takes the short way round and can be interrupted at any moment. */
@@ -149,12 +158,6 @@ function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
   };
   box.addEventListener("wheel", onWheel, { capture: true, passive: true });
 
-  const onContextLost = (event) => {
-    event.preventDefault();
-    lost = true;
-    onLost();
-  };
-  canvas.addEventListener("webglcontextlost", onContextLost);
   document.addEventListener("visibilitychange", invalidate);
   const resize = new ResizeObserver(() => {
     const w = Math.max(box.clientWidth, 1);
@@ -171,6 +174,14 @@ function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
     invalidate();
   });
   seen.observe(box);
+  cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    resize.disconnect();
+    seen.disconnect();
+    document.removeEventListener("visibilitychange", invalidate);
+    box.removeEventListener("wheel", onWheel, { capture: true });
+    controls.dispose();
+  });
   place(HOME);
   controls.update();
 
@@ -192,21 +203,6 @@ function createViewer({ box, reduced, dark, hotspots, onLost, onSpinEnd }) {
       moodGoal = on ? 1 : 0;
       if (reduced) mood = moodGoal;
       invalidate();
-    },
-    dispose() {
-      disposed = true;
-      cancelAnimationFrame(raf);
-      resize.disconnect();
-      seen.disconnect();
-      document.removeEventListener("visibilitychange", invalidate);
-      box.removeEventListener("wheel", onWheel, { capture: true });
-      canvas.removeEventListener("webglcontextlost", onContextLost);
-      controls.dispose();
-      disposeObject(model);
-      studio.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
     }
   };
 }
@@ -224,6 +220,8 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
   const [active, setActive] = useState("");
   const darkRef = useRef(dark);
   darkRef.current = dark;
+  const spinningRef = useRef(spinning);
+  spinningRef.current = spinning;
 
   // Hotspots repeat what the catalog says about the product; nothing is claimed that is not listed there.
   const spots = [
@@ -232,22 +230,26 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
   ].filter((spot) => spot.note);
 
   useEffect(() => {
-    let viewer;
-    try {
-      viewer = createViewer({
-        box: stageRef.current,
-        reduced,
-        dark: darkRef.current,
-        hotspots: hotspotRefs,
-        onLost: () => setFailed(true),
-        onSpinEnd: () => setSpinning(false)
-      });
-    } catch {
-      setFailed(true);
-      return undefined;
-    }
-    viewerRef.current = viewer;
+    let alive = true;
+    const viewer = createViewer({
+      box: stageRef.current,
+      reduced,
+      dark: darkRef.current,
+      hotspots: hotspotRefs,
+      onLost: () => alive && setFailed(true),
+      onSpinEnd: () => setSpinning(false)
+    });
+    viewer.ready
+      .then((controls) => {
+        if (!alive || !controls) return;
+        viewerRef.current = controls;
+        // The buttons work while the scene is being built; catch up with what was chosen.
+        controls.setDark(darkRef.current);
+        controls.spin(spinningRef.current);
+      })
+      .catch(() => alive && setFailed(true));
     return () => {
+      alive = false;
       viewerRef.current = null;
       viewer.dispose();
     };

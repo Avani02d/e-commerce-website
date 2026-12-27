@@ -1840,3 +1840,6 @@ body:has(.modal-backdrop) .toast-stack { top: auto; bottom: 1.5rem; }
   .catalog-tools select { width: 100%; min-width: 0; }
   .catalog-tools .filter-check-chip { justify-self: start; }
 }
+
+/* Sits on the account page's own edge, unlike full-width homepage sections. */
+.account-section { margin-top: 3rem; }

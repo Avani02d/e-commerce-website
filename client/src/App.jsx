@@ -86,7 +86,8 @@ function readJsonStorage(key, fallback = []) {
 function CompareTray() {
   const { items, notice, remove, clear } = useCompare();
   const location = useLocation();
-  const { mounted, layer } = usePresence(!["/compare", "/checkout"].includes(location.pathname) && Boolean(items.length || notice), 180);
+  const browsing = !/^\/(compare|cart|checkout|orders|account|admin)(\/|$)/.test(location.pathname);
+  const { mounted, layer } = usePresence(browsing && Boolean(items.length || notice), 180);
   if (!mounted) return null;
   return (
     <aside className="compare-tray" {...layer} aria-label="Product comparison tray">
@@ -307,6 +308,10 @@ function Layout({ children, chatOpen, setChatOpen }) {
   );
 }
 
+/** Search explains itself in engine terms; shoppers get plain words. */
+const PLAIN_REASONS = { "Typo-tolerant match": "Close to your search", "Semantic intent match": "Related to your search" };
+const plainReason = (text) => PLAIN_REASONS[text] || text;
+
 function ProductCard({ product, reason, onQuickView, priority = false }) {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
@@ -322,7 +327,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
 
   const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
   const lowStock = !outOfStock && Number.isFinite(product.stock) && product.stock <= 5;
-  const displayReason = reason || product.reason || product.matchReasons?.[0] || "";
+  const displayReason = reason ?? plainReason(product.reason || product.matchReasons?.[0] || "");
   const primaryImg = getPrimaryImage(product);
   const secondaryImg = getSecondaryImage(product);
   const saved = has(product.id);
@@ -729,7 +734,7 @@ function Products({ onQuickView }) {
         <div>
           <h1>Products</h1>
           <p className="lede">
-            Search by product, category, or budget — for example, “headphones under ₹2,000”.
+            Search by product, category, or budget, for example “headphones under ₹2,000”.
           </p>
         </div>
         <span className="result-count" aria-live="polite" data-busy={searching ? "yes" : "no"}>
@@ -761,7 +766,7 @@ function Products({ onQuickView }) {
           ))}
         </select>
         <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort products">
-          <option value="featured">Relevance / Featured</option>
+          <option value="featured">Featured</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="name">Name: A to Z</option>
@@ -876,7 +881,7 @@ function Cart() {
         </div>
       ) : (
         <>
-          <h1>Your cart.</h1>
+          <h1>Your cart</h1>
           {cartError && <p className="form-error">{cartError}</p>}
           <div className="cart-layout">
             <div className="cart-list">
@@ -952,12 +957,12 @@ function Wishlist({ onQuickView }) {
   const toast = useToast();
   return (
     <main className="page">
-      <h1>Wishlist.</h1>
+      <h1>Wishlist</h1>
       {items.length ? (
         <section className="product-grid">
           {items.map((product) => (
             <div className="wishlist-tile-wrap" key={product.id}>
-              <ProductCard product={product} onQuickView={onQuickView} />
+              <ProductCard product={product} reason="" onQuickView={onQuickView} />
               <div className="wishlist-actions-row">
                 <button
                   type="button"
@@ -1160,7 +1165,7 @@ function Checkout() {
 
   return (
     <main className="page auth-page">
-      <h1>Checkout.</h1>
+      <h1>Checkout</h1>
 
       <ol className="checkout-steps" aria-label="Checkout progress" style={{ "--progress": (step - 1) / 2 }}>
         {["Shipping", "Review and coupon", "Confirmation"].map((label, i) => (
@@ -1332,7 +1337,7 @@ function OrderHistory() {
 
   return (
     <main className="page">
-      <h1>Orders.</h1>
+      <h1>Orders</h1>
       {loading && <p className="lede">Loading orders…</p>}
       {error && <p className="form-error">{error}</p>}
       {!loading && !error && !orders.length && (
@@ -1397,7 +1402,7 @@ function Admin() {
       <AdminSidebar />
       <main className="page auth-page">
         <p className="eyebrow">Catalog management</p>
-        <h1>Add a product.</h1>
+        <h1>Add a product</h1>
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -1468,7 +1473,7 @@ function Account() {
           <div>
             <h1>Hello, {session.user.name}.</h1>
             <p className="lede" style={{ marginBottom: 0 }}>
-              {session.user.email} · Sign-in: {session.user.authProvider || "local"} · Role: {session.user.role}
+              {session.user.email}{session.user.authProvider === "google" && ", signed in with Google"}{session.user.role === "admin" && " (administrator)"}
             </p>
           </div>
           <button
@@ -1493,10 +1498,10 @@ function Account() {
           )}
         </div>
 
-        <section className="home-section">
+        <section className="account-section">
           <div className="section-head">
             <div>
-              <h2>My reviews ({myReviews.length}).</h2>
+              <h2>My reviews ({myReviews.length})</h2>
             </div>
           </div>
           {!myReviews.length ? (

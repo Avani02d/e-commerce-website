@@ -38,7 +38,7 @@ export default function AdminCouponsPage() {
       <main className="page empty">
         <p className="eyebrow">Admin</p>
         <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home <span>→</span></Link>
+        <Link className="button" to="/">Back home</Link>
       </main>
     );
   }
@@ -116,13 +116,13 @@ export default function AdminCouponsPage() {
       <AdminSidebar />
       <main className="page">
         <p className="eyebrow">Admin promotions</p>
-        <h1>Coupons.</h1>
+        <h1>Coupons</h1>
       <div className="admin-links">
-        <Link className="text-button" to="/admin/analytics">Analytics →</Link>
-        <Link className="text-button" to="/admin/catalog">Products →</Link>
-        <Link className="text-button" to="/admin/orders">Orders →</Link>
-        <Link className="text-button" to="/admin/reviews">Reviews →</Link>
-        <Link className="text-button" to="/admin/notifications">Notifications →</Link>
+        <Link className="text-button" to="/admin/analytics">Analytics</Link>
+        <Link className="text-button" to="/admin/catalog">Products</Link>
+        <Link className="text-button" to="/admin/orders">Orders</Link>
+        <Link className="text-button" to="/admin/reviews">Reviews</Link>
+        <Link className="text-button" to="/admin/notifications">Notifications</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
       {message && <p className="success-message">{message}</p>}
@@ -146,7 +146,7 @@ export default function AdminCouponsPage() {
         <label>Per-user limit<input type="number" min="1" value={form.perUserUsageLimit} onChange={(e) => setForm({ ...form, perUserUsageLimit: e.target.value })} /></label>
         <label>Categories (comma-separated, optional)<input value={form.applicableCategories} onChange={(e) => setForm({ ...form, applicableCategories: e.target.value })} placeholder="Footwear, Accessories" /></label>
         <div className="admin-links">
-          <button className="button" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save coupon" : "Create coupon"} <span>→</span></button>
+          <button className="button" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save coupon" : "Create coupon"}</button>
           {editingId && <button className="text-button" type="button" onClick={() => { setEditingId(null); setForm(initialForm); }}>Cancel</button>}
         </div>
       </form>

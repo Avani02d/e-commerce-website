@@ -35,13 +35,53 @@ export function configureRenderer(renderer) {
   renderer.toneMappingExposure = 1;
 }
 
-/** Adds the studio to a scene. `shadows` is off on low-powered devices. */
-export function createStudio(renderer, scene, { shadows = true } = {}) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
+const SOFTEN = 0.03;
+
+/**
+ * Turns the soft boxes into reflections without holding up the page. PMREMGenerator compiles its shaders on first use
+ * and waits for them (over 100 ms). Here a first pass only notes what it would draw, those shaders
+ * compile in parallel, and the second pass draws with programs that are ready.
+ */
+export async function bakeEnvironmentAsync(renderer) {
+  const noted = new Map();
+  let noting = true;
+  const recorder = new Proxy(renderer, {
+    get(target, key) {
+      if (key === "render" && noting) {
+        return (scene, camera) => scene.traverse((o) => {
+          if (o.material && !noted.has(o.material)) noted.set(o.material, { mesh: new THREE.Mesh(o.geometry, o.material), camera, into: renderer.getRenderTarget() });
+        });
+      }
+      const value = target[key];
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+    set(target, key, value) {
+      target[key] = value;
+      return true;
+    }
+  });
+  const pmrem = new THREE.PMREMGenerator(recorder);
   const boxes = softboxScene();
-  const env = pmrem.fromScene(boxes.scene, 0.03);
-  boxes.dispose();
-  pmrem.dispose();
+  try {
+    const trial = pmrem.fromScene(boxes.scene, SOFTEN);
+    noting = false;
+    const before = renderer.getRenderTarget();
+    const compiling = [...noted.values()].map(({ mesh, camera, into }) => {
+      renderer.setRenderTarget(into); // output settings are part of the shader
+      return renderer.compileAsync(mesh, camera);
+    });
+    renderer.setRenderTarget(before);
+    trial.dispose(); // only now: selecting a disposed target would allocate it again
+    await Promise.all(compiling);
+    return pmrem.fromScene(boxes.scene, SOFTEN);
+  } finally {
+    boxes.dispose();
+    pmrem.dispose();
+  }
+}
+
+/** Adds the studio to a scene. `shadows` is off on low-powered devices. */
+export function createStudio(scene, env, { renderer, shadows = true }) {
   scene.environment = env.texture;
 
   const key = new THREE.DirectionalLight(0xfffaf4, 1.5);
@@ -75,7 +115,6 @@ export function createStudio(renderer, scene, { shadows = true } = {}) {
     setMood,
     dispose() {
       scene.environment = null;
-      env.dispose();
       key.dispose();
       fill.dispose();
     }

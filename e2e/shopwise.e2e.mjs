@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { visit } from "./lib/visit.mjs";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
 const API_URL = process.env.E2E_API_URL || "http://localhost:5000/api";
@@ -88,7 +89,7 @@ try {
   });
 
   // 1. Home page
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await visit(page, BASE_URL);
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 8000 });
   const heroTitle = await page.locator(".hero h1").innerText();
   const cardCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
@@ -141,7 +142,7 @@ try {
   await page.getByRole("button", { name: /Save to wishlist/ }).click();
   await page.getByRole("button", { name: /Saved/ }).waitFor({ timeout: 5000 });
   await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /Wishlist/ }).click();
-  await page.getByRole("heading", { name: "Wishlist." }).waitFor({ timeout: 5000 });
+  await page.getByRole("heading", { name: "Wishlist" }).waitFor({ timeout: 5000 });
   const wishCount = await page.locator(".product-tile").count();
   record("5. Wishlist persistence", wishCount === 1, `${wishCount} saved item`);
 
@@ -153,7 +154,7 @@ try {
   await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Create account/i }).click();
   await page.getByRole("heading", { name: /Hello, QA Customer/i }).waitFor({ timeout: 8000 });
-  await page.reload({ waitUntil: "networkidle" });
+  await visit(page, null);
   const persistedHeading = await page
     .getByRole("heading", { name: /Hello, QA Customer/i })
     .waitFor({ timeout: 8000 })
@@ -175,7 +176,7 @@ try {
   await page.locator(".product-tile:not(.skeleton-tile)", { hasText: "Minimal Desk Lamp" }).getByRole("button", { name: "Add" }).click();
   await page.getByRole("button", { name: /Open cart/i }).click();
   await page.getByRole("link", { name: /View full cart/i }).click();
-  await page.getByRole("heading", { name: "Your cart." }).waitFor({ timeout: 5000 });
+  await page.getByRole("heading", { name: "Your cart" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Increase quantity for Cloud Knit Sneakers" }).click();
   const afterInc = await page.locator(".cart-total strong").innerText();
   await page.getByRole("button", { name: "Decrease quantity for Cloud Knit Sneakers" }).click();
@@ -218,7 +219,7 @@ try {
   const beforeCancelProducts = await fetch(`${API_URL}/products`).then((r) => r.json());
   const sneakersBeforeCancel = beforeCancelProducts.find((p) => p.name === "Cloud Knit Sneakers");
   await page.locator(".cart-row").first().click();
-  await page.getByRole("heading", { name: "Order details." }).waitFor({ timeout: 8000 });
+  await page.getByRole("heading", { name: "Order details" }).waitFor({ timeout: 8000 });
   await page.getByRole("button", { name: "Cancel order" }).waitFor({ timeout: 8000 });
   await page.getByRole("button", { name: "Cancel order" }).click();
   await page.getByText("Order cancelled").waitFor({ timeout: 8000 });
@@ -243,9 +244,9 @@ try {
   record("11. AI shopping assistant (catalog-aware demo mode)", true, "returned Cloud Knit Sneakers");
 
   // 12. Normal user blocked from admin UI
-  await page.goto(`${BASE_URL}/admin/orders`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/admin/orders`);
   const blockedOrders = await page.getByText("Admin access required.").isVisible();
-  await page.goto(`${BASE_URL}/admin/catalog`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/admin/catalog`);
   const blockedCatalog = await page.getByText("Admin access required.").isVisible();
   record("12. Normal user blocked from admin UI", blockedOrders && blockedCatalog);
 
@@ -258,19 +259,19 @@ try {
   ];
   for (const vp of viewports) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto(BASE_URL, { waitUntil: "networkidle" });
+    await visit(page, BASE_URL);
     const homeMetrics = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth
     }));
-    await page.goto(`${BASE_URL}/products`, { waitUntil: "networkidle" });
+    await visit(page, `${BASE_URL}/products`);
     const prodMetrics = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth
     }));
     const ok = homeMetrics.scrollWidth <= homeMetrics.innerWidth && prodMetrics.scrollWidth <= prodMetrics.innerWidth;
     if (vp.name === "mobile" || vp.name === "tablet") {
-      await page.goto(BASE_URL, { waitUntil: "networkidle" });
+      await visit(page, BASE_URL);
       await shot(page, `09-${vp.name}-home.png`);
     }
     record(
@@ -305,7 +306,7 @@ try {
     await dialog.accept();
   });
 
-  await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(adminPage, `${BASE_URL}/account`);
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
   await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();

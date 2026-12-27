@@ -88,7 +88,7 @@ export default function OrderDetailsPage() {
   const currentStep = statusSteps.indexOf(order.status);
   return (
     <main className="page">
-      <h1>Order details.</h1>
+      <h1>Order details</h1>
       <p className="lede">
         Order #{order._id.slice(-8)}, placed {new Date(order.createdAt).toLocaleDateString()} · {order.status}
         {order.paymentStatus ? ` · Payment: ${order.paymentStatus}` : ""}

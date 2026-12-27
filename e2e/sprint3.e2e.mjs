@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { visit } from "./lib/visit.mjs";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
 const API_URL = process.env.E2E_API_URL || "http://localhost:5000/api";
@@ -114,20 +115,20 @@ try {
     if (r.status() >= 400) failedRequests.push({ status: r.status(), url: r.url() });
   });
 
-  await page.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/account`);
   await page.getByLabel("Email").fill(CUST_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(CUST_PASS);
   await page.getByRole("button", { name: /Sign in/i }).click();
   await page.getByRole("link", { name: /^Orders\s/i }).first().waitFor({ timeout: 8000 });
 
-  await page.goto(`${BASE_URL}/admin/analytics`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/admin/analytics`);
   const blockedAnalytics = await page.getByText("Admin access required.").isVisible();
-  await page.goto(`${BASE_URL}/admin/notifications`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/admin/notifications`);
   const blockedNotifs = await page.getByText("Admin access required.").isVisible();
   record("1. Normal user blocked from analytics & notifications", blockedAnalytics && blockedNotifs);
 
   // Order Details + PDF summary download
-  await page.goto(`${BASE_URL}/orders/${orderData._id}`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/orders/${orderData._id}`);
   await page.getByRole("button", { name: /Download PDF summary/i }).waitFor({ timeout: 8000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -148,7 +149,7 @@ try {
   });
   adminPage.on("dialog", async (d) => d.accept());
 
-  await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(adminPage, `${BASE_URL}/account`);
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
   await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
@@ -176,7 +177,7 @@ try {
 
   // Admin Notifications page & preview modal
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Notifications" }).click();
-  await adminPage.getByRole("heading", { name: "Notifications." }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("heading", { name: "Notifications" }).waitFor({ timeout: 8000 });
   await adminPage.locator(".notification-row").first().waitFor({ timeout: 8000 });
   await adminPage.locator(".notification-row").first().getByRole("button", { name: "Preview" }).click();
   await adminPage.locator(".notification-preview-text").waitFor({ timeout: 8000 });
@@ -194,7 +195,7 @@ try {
   // Product details gallery displays uploaded image
   const updatedProd = await (await fetch(`${API_URL}/products`)).json();
   const withImg = updatedProd.find((p) => p.images?.length > 0);
-  await page.goto(`${BASE_URL}/products/${withImg._id || withImg.id}`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/products/${withImg._id || withImg.id}`);
   const imgVisible = await page.locator(".detail-image.has-photo img").isVisible();
   await shot(page, "06-product-gallery.png");
   record("8. Product details gallery renders uploaded image", imgVisible);
@@ -202,7 +203,7 @@ try {
   // Forgot password UI (logged out context)
   const guestCtx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const guestPage = await guestCtx.newPage();
-  await guestPage.goto(`${BASE_URL}/forgot-password`, { waitUntil: "networkidle" });
+  await visit(guestPage, `${BASE_URL}/forgot-password`);
   await guestPage.getByLabel("Email").fill("unknown-user@test.local");
   await guestPage.getByRole("button", { name: /Request reset link/i }).click();
   await guestPage.getByText(/If an account exists/i).waitFor({ timeout: 8000 });
@@ -217,14 +218,14 @@ try {
     { name: "desktop", width: 1920, height: 1080 }
   ]) {
     await adminPage.setViewportSize({ width: vp.width, height: vp.height });
-    await adminPage.goto(`${BASE_URL}/admin/analytics`, { waitUntil: "networkidle" });
+    await visit(adminPage, `${BASE_URL}/admin/analytics`);
     const m = await adminPage.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     if (vp.name === "mobile") await shot(adminPage, "07-mobile-analytics.png");
     record(`10. Responsive analytics ${vp.name} (${vp.width}x${vp.height})`, m.sw <= m.iw, `${m.sw}/${m.iw}`);
   }
 
   // Delete uploaded QA image cleanly so server/uploads stays tidy
-  await adminPage.goto(`${BASE_URL}/admin/catalog`, { waitUntil: "networkidle" });
+  await visit(adminPage, `${BASE_URL}/admin/catalog`);
   await adminPage.locator(".cart-row", { hasText: withImg.name }).getByRole("button", { name: "Edit" }).click();
   await adminPage.locator(".admin-image-card").first().getByRole("button", { name: "Remove" }).click();
   await adminPage.getByText("Image removed successfully.").waitFor({ timeout: 8000 });

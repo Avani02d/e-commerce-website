@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { visit } from "./lib/visit.mjs";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
 const SAVE_SCREENSHOTS = process.env.E2E_SAVE_SCREENSHOTS === "true";
@@ -57,7 +58,7 @@ try {
   });
 
   // 1. Home recommendations cold-start
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await visit(page, BASE_URL);
   await page.locator(".product-tile:not(.skeleton-tile)").first().waitFor({ timeout: 10000 });
   const hasRecHeading = await page.getByRole("heading", { name: /Popular right now|Popular products|Recommended for you/i }).isVisible();
   record("1. Home renders recommendations section", hasRecHeading);
@@ -131,7 +132,7 @@ try {
   await page.waitForFunction((t) => document.documentElement.dataset.theme === t, "dark", { timeout: 2000 }).catch(() => {});
   const darkOk = (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark";
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto(`${BASE_URL}/products`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/products`);
   const metrics = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   record("9. Dark mode & mobile 375px layout", darkOk && metrics.sw <= metrics.iw, `${metrics.sw}/${metrics.iw}`);
 

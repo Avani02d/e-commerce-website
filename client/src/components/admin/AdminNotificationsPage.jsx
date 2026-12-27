@@ -36,7 +36,7 @@ export default function AdminNotificationsPage() {
       <main className="page empty">
         <p className="eyebrow">Admin</p>
         <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home <span>→</span></Link>
+        <Link className="button" to="/">Back home</Link>
       </main>
     );
   }
@@ -67,13 +67,13 @@ export default function AdminNotificationsPage() {
       <AdminSidebar />
       <main className="page">
         <p className="eyebrow">Outbox &amp; delivery</p>
-        <h1>Notifications.</h1>
+        <h1>Notifications</h1>
       <div className="admin-links">
-        <Link className="text-button" to="/admin/analytics">Analytics →</Link>
-        <Link className="text-button" to="/admin/orders">Orders →</Link>
-        <Link className="text-button" to="/admin/catalog">Products →</Link>
-        <Link className="text-button" to="/admin/coupons">Coupons →</Link>
-        <Link className="text-button" to="/admin/reviews">Reviews →</Link>
+        <Link className="text-button" to="/admin/analytics">Analytics</Link>
+        <Link className="text-button" to="/admin/orders">Orders</Link>
+        <Link className="text-button" to="/admin/catalog">Products</Link>
+        <Link className="text-button" to="/admin/coupons">Coupons</Link>
+        <Link className="text-button" to="/admin/reviews">Reviews</Link>
       </div>
 
       {data && (

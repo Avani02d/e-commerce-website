@@ -30,24 +30,17 @@ export default function StageScene({ stageRef, photoRef, story, dark, onReady, o
   useEffect(() => {
     let alive = true;
     let entrance;
-    let scene;
-    try {
-      scene = createStageScene({
-        host: hostRef.current,
-        photo: photoRef.current,
-        state: stateRef.current,
-        coarse: isCoarsePointer(),
-        onLost: () => callbacks.current.onLost()
-      });
-    } catch {
-      callbacks.current.onLost();
-      return undefined;
-    }
-    sceneRef.current = scene;
-    scene
-      .prepare()
-      .then((ok) => {
-        if (!alive || !ok) return;
+    const scene = createStageScene({
+      host: hostRef.current,
+      photo: photoRef.current,
+      state: stateRef.current,
+      coarse: isCoarsePointer(),
+      onLost: () => alive && callbacks.current.onLost()
+    });
+    scene.ready
+      .then((controls) => {
+        if (!alive || !controls) return;
+        sceneRef.current = controls;
         callbacks.current.onReady();
         const scrolledPast = window.scrollY > window.innerHeight * 0.15;
         // Entrance: the photograph dissolves into the model, which turns while the key light sweeps in.

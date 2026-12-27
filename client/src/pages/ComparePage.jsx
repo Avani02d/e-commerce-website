@@ -58,7 +58,7 @@ export default function ComparePage() {
 
   return (
     <main className="page">
-      <h1>Compare.</h1>
+      <h1>Compare</h1>
       <div className="admin-links">
         <Link className="text-button" to="/products">Add more products</Link>
         <button className="text-button" onClick={clear}>Clear comparison</button>
@@ -69,7 +69,7 @@ export default function ComparePage() {
         <>
           <div className="compare-summary">
             <span className="match-chip">
-              {comparison.mode === "openai-grounded" ? "AI-grounded summary" : "Catalog-grounded summary"}
+              {comparison.mode === "openai-grounded" ? "AI summary of these products" : "Summary from the catalog"}
             </span>
             <p>{comparison.summary}</p>
           </div>

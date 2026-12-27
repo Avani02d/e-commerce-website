@@ -1,6 +1,5 @@
 import * as THREE from "three";
-import { buildStudioHeadphones, disposeObject } from "./buildHeadphones.js";
-import { configureRenderer, createStudio } from "./studio.js";
+import { cancellable, prepareProduct } from "./prepareProduct.js";
 
 const FOV = 17; // long lens, like the catalog photographs
 const MAX_PIXELS = 2_600_000; // drawing-buffer budget, so 4K screens do not melt the GPU
@@ -15,19 +14,29 @@ const KEY_WARM = new THREE.Color(0xffd9b4);
  * state: yaw, pitch, dist, tx/ty/tz (point looked at, in product space),
  *        sx/sy (where that point sits on screen, as a fraction from the centre),
  *        warm, mood (0..1), intro (0 = photograph's pose, 1 = state's pose)
+ *
+ * `ready` resolves once the first frame is drawn, or to null when the scene was left on the way.
  */
-export function createStageScene({ host, photo, state, coarse, onLost }) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
-  configureRenderer(renderer);
-  const canvas = renderer.domElement;
-  canvas.setAttribute("aria-hidden", "true");
-  host.appendChild(canvas);
+export function createStageScene(options) {
+  return cancellable((status, cleanups) => build(options, status, cleanups));
+}
 
-  const scene = new THREE.Scene();
+async function build({ host, photo, state, coarse, onLost }, status, cleanups) {
+  const stopped = () => status.disposed || status.lost;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
-  const studio = createStudio(renderer, scene, { shadows: !coarse });
-  const model = buildStudioHeadphones({ detail: coarse ? "low" : "high" });
-  scene.add(model);
+  const prepared = await prepareProduct({
+    attach: (canvas) => host.appendChild(canvas),
+    camera,
+    coarse,
+    cleanups,
+    stopped,
+    onLost: () => {
+      status.lost = true;
+      onLost();
+    }
+  });
+  if (!prepared) return null;
+  const { renderer, scene, studio, model } = prepared;
   const contact = model.getObjectByName("ContactShadow");
   const keyHome = studio.key.position.clone();
   const keyColor = studio.key.color.clone();
@@ -39,8 +48,7 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
   let raf = 0;
   let dirty = false;
   let visible = true;
-  let lost = false;
-  let disposed = false;
+  let started = false;
   let last = 0;
 
   function measure() {
@@ -86,7 +94,7 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
 
   function tick(now) {
     raf = 0;
-    if (disposed || lost || !visible || document.hidden || !dirty) return;
+    if (stopped() || !visible || document.hidden || !dirty) return;
     dirty = false;
     const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
     last = now;
@@ -101,7 +109,7 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
 
   function invalidate() {
     dirty = true;
-    if (!raf && !disposed && !lost && visible) raf = requestAnimationFrame(tick);
+    if (started && !raf && !stopped() && visible) raf = requestAnimationFrame(tick);
   }
 
   const onPointer = (event) => {
@@ -119,12 +127,6 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
     stage.addEventListener("pointermove", onPointer, { passive: true });
     stage.addEventListener("pointerleave", onLeave, { passive: true });
   }
-  const onContextLost = (event) => {
-    event.preventDefault();
-    lost = true;
-    onLost();
-  };
-  canvas.addEventListener("webglcontextlost", onContextLost);
   document.addEventListener("visibilitychange", invalidate);
   const resize = new ResizeObserver(measure);
   resize.observe(host);
@@ -133,31 +135,17 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
     invalidate();
   });
   seen.observe(host);
-  measure();
+  cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    resize.disconnect();
+    seen.disconnect();
+    document.removeEventListener("visibilitychange", invalidate);
+    stage.removeEventListener("pointermove", onPointer);
+    stage.removeEventListener("pointerleave", onLeave);
+  });
 
-  return {
-    invalidate,
-    info: renderer.info,
-    /** Compiles shaders off the main path, then draws the first frame. */
-    async prepare() {
-      await renderer.compileAsync(scene, camera);
-      if (!disposed && !lost) draw();
-      return !disposed && !lost;
-    },
-    dispose() {
-      disposed = true;
-      cancelAnimationFrame(raf);
-      resize.disconnect();
-      seen.disconnect();
-      document.removeEventListener("visibilitychange", invalidate);
-      stage.removeEventListener("pointermove", onPointer);
-      stage.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("webglcontextlost", onContextLost);
-      disposeObject(model);
-      studio.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
-    }
-  };
+  measure();
+  draw();
+  started = true;
+  return { invalidate };
 }

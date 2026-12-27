@@ -32,7 +32,7 @@ export default function AdminCatalogPage() {
         <p className="eyebrow">Admin</p>
         <h1>Admin access required.</h1>
         <Link className="button" to="/">
-          Back home <span>→</span>
+          Back home
         </Link>
       </main>
     );
@@ -151,25 +151,25 @@ export default function AdminCatalogPage() {
       <AdminSidebar />
       <main className="page">
         <p className="eyebrow">Catalog management</p>
-        <h1>Products.</h1>
+        <h1>Products</h1>
         <div className="admin-links">
         <Link className="button" to="/admin">
-          Add product <span>→</span>
+          Add product
         </Link>
         <Link className="text-button" to="/admin/analytics">
-          Analytics →
+          Analytics
         </Link>
         <Link className="text-button" to="/admin/orders">
-          Manage orders →
+          Manage orders
         </Link>
         <Link className="text-button" to="/admin/coupons">
-          Coupons →
+          Coupons
         </Link>
         <Link className="text-button" to="/admin/reviews">
-          Reviews →
+          Reviews
         </Link>
         <Link className="text-button" to="/admin/notifications">
-          Notifications →
+          Notifications
         </Link>
       </div>
       {message && (
@@ -226,7 +226,7 @@ export default function AdminCatalogPage() {
             />
           </label>
           <button className="button" type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save changes"} <span>→</span>
+            {saving ? "Saving…" : "Save changes"}
           </button>
           <button className="text-button" type="button" onClick={() => setEditing(null)}>
             Cancel

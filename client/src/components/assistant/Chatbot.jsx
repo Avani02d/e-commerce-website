@@ -85,7 +85,7 @@ export default function Chatbot({ open: controlledOpen, setOpen: setControlledOp
               <div className="chat-brand">
                 <div>
                   <strong>Shopping Assistant</strong>
-                  <span>Catalog-grounded demo helper</span>
+                  <span>Answers from our catalog</span>
                 </div>
               </div>
               <div className="chat-header-actions">

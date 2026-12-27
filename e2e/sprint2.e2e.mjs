@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { visit } from "./lib/visit.mjs";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
 const API_URL = process.env.E2E_API_URL || "http://localhost:5000/api";
@@ -89,14 +90,14 @@ try {
   adminPage.on("pageerror", (e) => pageErrors.push(e.message));
   adminPage.on("dialog", async (d) => d.accept());
 
-  await adminPage.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(adminPage, `${BASE_URL}/account`);
   await adminPage.getByLabel("Email").fill(ADMIN_EMAIL);
   await adminPage.getByLabel("Password", { exact: true }).fill(ADMIN_PASS);
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
   await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
   await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Coupons" }).click();
-  await adminPage.getByRole("heading", { name: "Coupons." }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("heading", { name: "Coupons" }).waitFor({ timeout: 8000 });
   await adminPage.getByLabel("Code").fill(COUPON_CODE);
   await adminPage.getByLabel("Description").fill("QA 15% off footwear");
   await adminPage.getByLabel("Percentage (1-100)").fill("15");
@@ -119,7 +120,7 @@ try {
   });
   page.on("dialog", async (d) => d.accept());
 
-  await page.goto(`${BASE_URL}/account`, { waitUntil: "networkidle" });
+  await visit(page, `${BASE_URL}/account`);
   const googleFallbackBtn = await page.getByRole("button", { name: /Continue with Google/i }).isDisabled();
   await shot(page, "02-login-google-fallback.png");
   record("2. Google OAuth button gracefully disabled when unconfigured", googleFallbackBtn);
@@ -185,7 +186,7 @@ try {
 
   // Admin review moderation: hide & verify deleted cleanly
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Reviews" }).click();
-  await adminPage.getByRole("heading", { name: "Reviews." }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("heading", { name: "Reviews" }).waitFor({ timeout: 8000 });
   await adminPage.getByLabel(/Moderation status for Updated comfort review/i).selectOption("hidden");
   await adminPage.getByText("Review marked hidden.").waitFor({ timeout: 8000 });
   await shot(adminPage, "07-admin-reviews.png");
@@ -199,7 +200,7 @@ try {
     { name: "desktop", width: 1920, height: 1080 }
   ]) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto(`${BASE_URL}/products`, { waitUntil: "networkidle" });
+    await visit(page, `${BASE_URL}/products`);
     const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     if (vp.name === "mobile") await shot(page, "08-mobile-products.png");
     record(`9. Responsive ${vp.name} (${vp.width}x${vp.height})`, m.sw <= m.iw, `${m.sw}/${m.iw}`);

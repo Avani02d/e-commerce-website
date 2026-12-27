@@ -94,23 +94,24 @@ function weldNormals(geometry, rows, cols) {
 }
 
 function gridGeometry(rows, cols, vertex, flip = false) {
-  const position = [];
-  const uv = [];
+  const position = new Float32Array(rows * cols * 3);
+  const uv = new Float32Array(rows * cols * 2);
   const index = [];
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
-      position.push(...vertex(r, c));
-      uv.push(c / (cols - 1), r / (rows - 1));
+      const i = r * cols + c;
+      position.set(vertex(r, c), i * 3);
+      uv[i * 2] = c / (cols - 1);
+      uv[i * 2 + 1] = r / (rows - 1);
       if (r < rows - 1 && c < cols - 1) {
-        const i = r * cols + c;
-        const quad = [i, i + 1, i + cols, i + 1, i + cols + 1, i + cols];
-        index.push(...(flip ? quad.reverse() : quad));
+        if (flip) index.push(i + cols, i + cols + 1, i + 1, i + cols, i + 1, i);
+        else index.push(i, i + 1, i + cols, i + 1, i + cols + 1, i + cols);
       }
     }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   g.setIndex(index);
   g.computeVertexNormals();
   weldNormals(g, rows, cols);
@@ -263,7 +264,8 @@ function cushionCreases(seed, q) {
     for (const c of creases) {
       if (v < c.from - 0.05 || v > c.to + 0.05) continue;
       let delta = a - c.a - c.lean * v;
-      delta = Math.atan2(Math.sin(delta), Math.cos(delta));
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      else if (delta < -Math.PI) delta += Math.PI * 2;
       if (Math.abs(delta) > c.width * 3) continue;
       const fade = THREE.MathUtils.smoothstep(v, c.from - 0.05, c.from + 0.05) * (1 - THREE.MathUtils.smoothstep(v, c.to - 0.08, c.to + 0.05));
       d -= c.depth * fade * Math.exp(-((delta / c.width) ** 2));
@@ -272,7 +274,7 @@ function cushionCreases(seed, q) {
   };
 }
 
-function buildCup(side, mats, yokeGeo, q) {
+function* buildCup(side, mats, yokeGeo, q) {
   const lathe = (profile, options) => ovalLathe(profile, side, { cols: q.lathe, ...options });
   const cup = new THREE.Group();
   cup.name = side > 0 ? "CupRight" : "CupLeft";
@@ -299,6 +301,7 @@ function buildCup(side, mats, yokeGeo, q) {
   const ring = new THREE.Mesh(lathe(seam), mats.copper);
   ring.name = "CopperSeam";
   cup.add(ring);
+  yield;
 
   // Deep over-ear cushion with creased leather.
   const cushionProfile = smoothProfile(
@@ -314,6 +317,7 @@ function buildCup(side, mats, yokeGeo, q) {
   );
   cushion.name = "Cushion";
   cup.add(cushion);
+  yield;
 
   const scrim = new THREE.Mesh(lathe([[0.34, -0.09], [0.2, -0.1], [0.0001, -0.104]], { oval: () => 1.27 }), mats.mesh);
   cup.add(scrim);
@@ -381,7 +385,7 @@ function contactShadow() {
 }
 
 /** Flattens the parts into one mesh per material: the product is rigid, so eight draws replace thirty. */
-function mergeByMaterial(parts) {
+function* mergeByMaterial(parts) {
   parts.updateMatrixWorld(true);
   const groups = new Map();
   parts.traverse((o) => {
@@ -402,13 +406,16 @@ function mergeByMaterial(parts) {
     groups.get(o.material).push(g);
   });
   parts.traverse((o) => o.geometry?.dispose());
-  return [...groups].map(([material, list]) => {
+  const meshes = [];
+  for (const [material, list] of groups) {
+    yield;
     const mesh = new THREE.Mesh(mergeGeometries(list), material);
     list.forEach((g) => g.dispose());
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    return mesh;
-  });
+    meshes.push(mesh);
+  }
+  return meshes;
 }
 
 /** Points on the product that hotspots attach to, with the direction each one faces. */
@@ -417,10 +424,12 @@ export const ANCHORS = {
   microphone: { position: [0.713, -0.917, 0.45], normal: [0.1, -0.3, 0.95] }
 };
 
-export function buildStudioHeadphones({ detail = "high" } = {}) {
+/** Builds the product in small steps, so a caller can let the page respond in between. */
+export function* headphoneSteps({ detail = "high" } = {}) {
   const q = DETAIL[detail] || DETAIL.high;
   const root = new THREE.Group();
   const mats = createMaterials(q);
+  yield;
   const curve = bandCurve();
 
   // The collars sit where the padded crown meets the rigid arms.
@@ -445,6 +454,7 @@ export function buildStudioHeadphones({ detail = "high" } = {}) {
     )
   );
 
+  yield;
   const yokeGeo = yokeGeometry();
   for (const side of [1, -1]) {
     const at = (t) => (side > 0 ? t : 1 - t);
@@ -478,15 +488,25 @@ export function buildStudioHeadphones({ detail = "high" } = {}) {
     recess.scale.x = 0.4;
     root.add(recess);
 
-    root.add(buildCup(side, mats, yokeGeo, q));
+    yield;
+    root.add(yield* buildCup(side, mats, yokeGeo, q));
+    yield;
   }
 
   const product = new THREE.Group();
   product.name = "StudioWirelessHeadphones";
-  product.add(...mergeByMaterial(root));
+  product.add(...(yield* mergeByMaterial(root)));
   const shadow = contactShadow();
   if (shadow) product.add(shadow);
   return product;
+}
+
+/** Builds the product in one go. */
+export function buildStudioHeadphones(options) {
+  const steps = headphoneSteps(options);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
 export function disposeObject(root) {

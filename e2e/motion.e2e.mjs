@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { visit } from "./lib/visit.mjs";
 
 const BASE = process.env.E2E_BASE_URL;
 const API = process.env.E2E_API_URL;
@@ -69,7 +70,7 @@ async function idle(page) {
 async function openViewer(page) {
   await page.goto(pdp);
   await page.getByRole("tab", { name: "3D view" }).click();
-  await page.locator(".viewer-canvas").waitFor();
+  await page.locator(".viewer-canvas[data-ready]").waitFor();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   assert.ok(await idle(page), "viewer stops drawing when paused");
 }
@@ -140,7 +141,7 @@ const tests = {
   },
   "phone: photograph only, normal scrolling, no 3D download": async () => {
     const { page, errors, scripts, close } = await open(PHONE);
-    await page.goto(BASE, { waitUntil: "networkidle" });
+    await visit(page, BASE);
     await scrollTo(page, 900);
     await page.waitForTimeout(1500);
     assert.equal(await page.locator("canvas").count(), 0);
@@ -152,7 +153,7 @@ const tests = {
   },
   "reduced motion: no 3D, no story, no running animations": async () => {
     const { page, scripts, errors, close } = await open({ reducedMotion: "reduce" });
-    await page.goto(BASE, { waitUntil: "networkidle" });
+    await visit(page, BASE);
     await scrollTo(page, 700);
     await page.waitForTimeout(1200);
     assert.equal(await page.locator(".stage").getAttribute("data-story"), "off");
@@ -190,6 +191,83 @@ const tests = {
     await page.locator('.stage[data-scene="photo"][data-story="off"]').waitFor();
     assert.equal(await page.locator("canvas").count(), 0);
     await page.waitForFunction(() => getComputedStyle(document.querySelector(".stage-photo img")).opacity === "1");
+    await close();
+  },
+  "clean-up: leaving at any moment releases WebGL, listeners and animations": async () => {
+    const { page, errors, close } = await open({}, () => {
+      // Count what is created and released. Anything the 3D views leave behind shows up as a remainder.
+      const live = (window.__live = { contexts: new Set(), gl: {}, listeners: 0 });
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        const context = getContext.call(this, type, ...rest);
+        if (/webgl/.test(type) && context) live.contexts.add(context);
+        return context;
+      };
+      for (const kind of ["Buffer", "Texture", "Program", "Framebuffer", "Renderbuffer", "VertexArray"]) {
+        const P = window.WebGL2RenderingContext.prototype;
+        const [create, remove] = [P[`create${kind}`], P[`delete${kind}`]];
+        const alive = (live.gl[kind] = new Set());
+        P[`create${kind}`] = function (...a) { const o = create.apply(this, a); alive.add(o); return o; };
+        P[`delete${kind}`] = function (o) { alive.delete(o); return remove.call(this, o); };
+      }
+      for (const target of [window, document]) {
+        const seen = new Set();
+        const [add, remove] = [target.addEventListener, target.removeEventListener];
+        const key = (type, fn, o) => { seen.ids ||= new WeakMap(); if (fn && !seen.ids.has(fn)) seen.ids.set(fn, Math.random()); return `${type}|${fn && seen.ids.get(fn)}|${Boolean(o?.capture ?? o)}`; };
+        target.addEventListener = function (type, fn, o) { if (!o?.once) seen.add(key(type, fn, o)); return add.call(this, type, fn, o); };
+        target.removeEventListener = function (type, fn, o) { seen.delete(key(type, fn, o)); return remove.call(this, type, fn, o); };
+        live[target === window ? "onWindow" : "onDocument"] = seen;
+      }
+    });
+    const remainder = () => page.evaluate(() => ({
+      contexts: [...window.__live.contexts].filter((c) => !c.isContextLost()).length,
+      ...Object.fromEntries(Object.entries(window.__live.gl).map(([k, v]) => [k, v.size])),
+      // three.js keeps these per renderer: scratch framebuffers, empty textures and its shadow shader.
+      // They go when the context is released, which is checked above.
+      ...Object.fromEntries(Object.entries({ Framebuffer: 3, Texture: 4, Program: 1 }).map(([k, own]) => [k, Math.max(0, window.__live.gl[k].size - own * window.__live.contexts.size)])),
+      listeners: window.__live.onWindow.size + window.__live.onDocument.size
+    }));
+    const nav = (name) => page.locator(".topbar").getByRole("link", { name, exact: true }).first().click();
+    const homeAndBack = async (wait) => {
+      await nav("Discover");
+      await page.locator(".stage").waitFor();
+      await wait();
+      await nav("Products");
+      await page.getByRole("heading", { name: "Products", exact: true, level: 1 }).waitFor();
+      await page.waitForFunction(() => !document.querySelector("canvas"));
+    };
+    await page.goto(`${BASE}/products`);
+    await homeAndBack(() => modelReady(page)); // libraries register their own page-wide listeners once
+    await page.waitForTimeout(400);
+    const first = await remainder();
+    assert.equal(first.contexts, 0, "context released");
+    // Leave while the scene is being built, at different moments, then after it is complete.
+    for (const ms of [0, 60, 120, 200, 320]) {
+      await homeAndBack(async () => {
+        await page.mouse.move(200 + ms, 300);
+        await page.locator(".stage-canvas canvas").waitFor({ state: "attached" });
+        await page.waitForTimeout(ms);
+      });
+    }
+    await homeAndBack(() => modelReady(page));
+    for (const ms of [0, 400]) {
+      await page.goto(`${pdp}#keep`).catch(() => {});
+      await page.getByRole("tab", { name: "3D view" }).click();
+      await page.locator(".viewer-canvas").waitFor({ state: "attached" });
+      await page.waitForTimeout(ms);
+      await page.getByRole("tab", { name: "Studio photos" }).click();
+      await page.waitForTimeout(500);
+      const now = await remainder();
+      assert.equal(now.contexts, 0, `viewer left after ${ms} ms releases its context`);
+    }
+    await page.goto(`${BASE}/products`);
+    await homeAndBack(() => modelReady(page));
+    const base = await remainder();
+    for (let i = 0; i < 3; i += 1) await homeAndBack(() => modelReady(page));
+    await page.waitForTimeout(400);
+    const end = await remainder();
+    assert.deepEqual(end, base, `nothing piles up: ${JSON.stringify({ base, end })}`);
+    assert.deepEqual(errors, []);
     await close();
   },
   "viewer: drag, keyboard, zoom, reset, hotspots and fullscreen": async () => {
@@ -341,7 +419,7 @@ for (const width of [320, 375, 768, 1024, 1366, 1920]) {
     // Answers arrive late, as on a real connection, so loading states are tested too.
     await page.route("**/api/**", async (route) => { await new Promise((done) => setTimeout(done, 500)); await route.continue().catch(() => {}); });
     for (const url of [BASE, `${BASE}/products`, pdp, `${BASE}/compare`, `${BASE}/cart`, `${BASE}/account`]) {
-      await page.goto(url, { waitUntil: "networkidle" });
+      await visit(page, url);
       const { extra, cls } = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - document.documentElement.clientWidth, cls: window.__cls }));
       assert.ok(extra <= 0, `${url.replace(BASE, "")} overflows by ${extra}px`);
       assert.ok(cls < 0.1, `${url.replace(BASE, "")} CLS ${cls.toFixed(3)}`);
