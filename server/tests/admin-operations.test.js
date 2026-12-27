@@ -4,8 +4,9 @@ import AuditLog from "../models/AuditLog.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import Review from "../models/Review.js";
+import StockMovement from "../models/StockMovement.js";
 import User from "../models/User.js";
-import { ADDRESS, PASSWORD, startAdminApp } from "./lib/adminHarness.js";
+import { ADDRESS, PASSWORD, startAdminApp, startServer } from "./lib/adminHarness.js";
 
 describe("Admin operations and access control", () => {
   let app, admin, second, user, product;
@@ -43,6 +44,18 @@ describe("Admin operations and access control", () => {
       assert.equal((await app.call(method, path, { body, token: user.token })).status, 403, `${method} ${path} as a shopper`);
     }));
     assert.ok(await Product.exists({ _id: id }));
+  });
+
+  it("limits admin requests everywhere, separately from the shop", async () => {
+    const small = await startServer({ api: 3, coupons: 3, admin: 6 });
+    const status = async (path) => (await fetch(`${small.root}${path}`, { headers: { Authorization: `Bearer ${admin.token}` } })).status;
+    const seen = [];
+    for (const path of ["/coupons/admin", "/admin/todo", "/orders/admin", "/COUPONS/admin", "/coupons/admin?x=1", "/Admin/todo"]) seen.push(await status(path));
+    assert.deepEqual(seen, [200, 200, 200, 200, 200, 200], "more than the shop's limit of three");
+    assert.equal(await status("/coupons/admin"), 429);
+    assert.equal(await status("/admin/todo"), 429);
+    assert.equal(await status("/products"), 200, "the shop is not affected");
+    await small.close();
   });
 
   it("follows the role in the database, not the one in the token", async () => {
@@ -112,6 +125,11 @@ describe("Admin operations and access control", () => {
     const before = (await Product.findById(product._id)).stock;
     assert.equal((await step(cod, "cancelled")).status, 409, "a delivered order is finished");
     assert.equal((await Product.findById(product._id)).stock, before);
+
+    const mine = await newOrder();
+    await step(mine, "cancelled");
+    const moved = await StockMovement.findOne({ order: mine._id }).lean();
+    assert.deepEqual([moved.type, moved.delta, moved.actorEmail], ["cancellation", 1, admin.email]);
 
     const unpaid = await newOrder({ paymentMethod: "online", paymentStatus: "pending" });
     assert.equal((await step(unpaid, "shipped")).status, 409, "nobody has paid");

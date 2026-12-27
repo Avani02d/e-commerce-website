@@ -92,9 +92,10 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false, ra
     });
 
   // Admin work makes many small requests (search, paging, stock counts), so it has a budget of its own.
-  const isAdminPath = (req) => /^\/admin(\/|$)/i.test(req.path);
+  // The admin area has its own, wider limit. The same test decides both, so no path escapes every limit.
+  const isAdminPath = (req) => /^\/api\/(coupons\/|orders\/|reviews\/)?admin(\/|\?|$)/i.test(req.originalUrl);
   const apiLimiter = makeLimiter("api", 300, undefined, { skip: isAdminPath });
-  const adminLimiter = makeLimiter("admin", 1200, "Too many admin requests. Please wait a few minutes.");
+  const adminLimiter = makeLimiter("admin", 1200, "Too many admin requests. Please wait a few minutes.", { skip: (req) => !isAdminPath(req) });
   // Each role change asks for a password, so guesses are limited like sign-in attempts.
   const roleLimiter = makeLimiter("roles", 20, "Too many role changes. Please try again later.");
   const authLimiter = makeLimiter("auth", 20, "Too many authentication attempts. Please try again later.");
@@ -103,7 +104,7 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false, ra
   const aiLimiter = makeLimiter("ai", 30, "Too many assistant requests. Please wait a moment and try again.");
   const orderLimiter = makeLimiter("orders", 20, "Too many order attempts. Please try again later.");
   const reviewLimiter = makeLimiter("reviews", 20, "Too many review requests. Please try again later.");
-  const couponLimiter = makeLimiter("coupons", 40, "Too many coupon attempts. Please try again later.");
+  const couponLimiter = makeLimiter("coupons", 40, "Too many coupon attempts. Please try again later.", { skip: isAdminPath });
   const uploadLimiter = makeLimiter("uploads", 120, "Too many upload attempts. Please try again later.");
   const passwordResetLimiter = makeLimiter("passwordReset", 10, "Too many password reset requests. Please try again later.");
 
@@ -111,7 +112,7 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false, ra
   app.use("/api/internal/maintenance", maintenanceRoutes);
 
   app.use("/api", apiLimiter);
-  app.use("/api/admin", adminLimiter);
+  app.use("/api", adminLimiter);
 
   // Razorpay webhook MUST receive the raw unparsed JSON body for HMAC verification.
   app.post(

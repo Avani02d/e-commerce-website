@@ -313,36 +313,37 @@ try {
   await adminPage.getByRole("link", { name: /Admin (orders|dashboard|suite)/i }).waitFor({ timeout: 8000 });
   await adminPage.getByRole("link", { name: /Admin (orders|dashboard|suite)/i }).click();
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Orders" }).click();
-  await adminPage.locator(".admin-summary").waitFor({ timeout: 8000 });
+  await adminPage.locator(".admin-table").waitFor({ timeout: 8000 });
 
-  const summaryText = await adminPage.locator(".admin-summary").innerText();
-  await adminPage.getByRole("button", { name: new RegExp(`View order ${placedOrderId.slice(-6)}`) }).click();
-  await adminPage.locator(".admin-order-detail").waitFor({ timeout: 8000 });
-  const adminOrderDetail = await adminPage.locator(".admin-order-detail").innerText();
+  const summaryText = await adminPage.locator(".admin-views").innerText();
+  await adminPage.getByRole("link", { name: `View order #${placedOrderId.slice(-8)}` }).click();
+  await adminPage.getByRole("heading", { name: `Order #${placedOrderId.slice(-8)}` }).waitFor({ timeout: 8000 });
+  const adminOrderDetail = await adminPage.locator("main").innerText();
   await shot(adminPage, "10-admin-orders.png");
   record(
     "14. Admin orders metrics & detail inspection",
-    /total orders/i.test(summaryText) && adminOrderDetail.includes(CUST_EMAIL) && adminOrderDetail.includes("refund_pending"),
+    /All\s*[1-9]/.test(summaryText) && adminOrderDetail.includes(CUST_EMAIL) && adminOrderDetail.includes("Refund pending"),
     `matched order #${placedOrderId.slice(-6)}`
   );
 
-  await adminPage.getByRole("link", { name: /Add product/i }).click();
-  await adminPage.getByLabel("Name").fill(QA_PRODUCT_NAME);
-  await adminPage.getByLabel("Category").fill("Home");
-  await adminPage.getByLabel("Price").fill("999");
-  await adminPage.getByLabel("Stock").fill("7");
-  await adminPage.getByLabel("Description").fill("Temporary QA product");
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Dashboard" }).click();
+  await adminPage.getByRole("link", { name: "Add product" }).click();
+  await adminPage.getByLabel("Name", { exact: true }).fill(QA_PRODUCT_NAME);
+  await adminPage.getByLabel("Category", { exact: true }).fill("Home");
+  await adminPage.getByLabel("Price (₹)").fill("999");
+  await adminPage.getByLabel("Stock", { exact: true }).fill("7");
+  await adminPage.getByLabel("Description (optional)", { exact: true }).fill("Temporary QA product");
   await adminPage.getByRole("button", { name: /Create product/i }).click();
-  await adminPage.getByText("Product created successfully.").waitFor({ timeout: 8000 });
+  await adminPage.getByText("Product created", { exact: true }).waitFor({ timeout: 8000 });
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Catalog" }).click();
-  await adminPage.locator(".cart-row", { hasText: QA_PRODUCT_NAME }).waitFor({ timeout: 8000 });
-  await adminPage.locator(".cart-row", { hasText: QA_PRODUCT_NAME }).getByRole("button", { name: "Edit" }).click();
-  await adminPage.locator(".admin-edit-form").getByLabel("Stock").fill("9");
-  await adminPage.locator(".admin-edit-form").getByRole("button", { name: /Save changes/i }).click();
-  await adminPage.getByText("Product updated successfully.").waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: `Edit ${QA_PRODUCT_NAME}` }).click();
+  await adminPage.getByLabel("Stock", { exact: true }).fill("9");
+  await adminPage.getByRole("button", { name: /Save changes/i }).click();
+  await adminPage.getByText("Product updated", { exact: true }).waitFor({ timeout: 8000 });
   await shot(adminPage, "11-admin-catalog.png");
-  await adminPage.locator(".cart-row", { hasText: QA_PRODUCT_NAME }).getByRole("button", { name: "Delete" }).click();
-  await adminPage.getByText("Product deleted successfully.").waitFor({ timeout: 8000 });
+  await adminPage.getByRole("button", { name: "Delete", exact: true }).click();
+  await adminPage.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await adminPage.getByText(`${QA_PRODUCT_NAME} deleted`).waitFor({ timeout: 8000 });
   record("15. Admin catalog CRUD (create, edit stock, delete)", true, QA_PRODUCT_NAME);
 
   await adminContext.close();

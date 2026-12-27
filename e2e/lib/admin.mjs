@@ -42,6 +42,7 @@ export async function register(name, admin = false) {
 export async function suite(title, body) {
   const results = [];
   const problems = [];
+  const expected = [];
   const browser = await chromium.launch({ executablePath: candidates.find((c) => c && fs.existsSync(c)), headless: true, args: ["--no-sandbox"] });
   if (SAVE) fs.mkdirSync(SHOTS, { recursive: true });
   let current;
@@ -51,8 +52,8 @@ export async function suite(title, body) {
     context.setDefaultTimeout(5000);
     const page = await context.newPage();
     page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
-    page.on("console", (m) => { if (m.type() === "error" && !/status of 4\d\d/.test(m.text())) problems.push(`console: ${m.text()}`); });
-    page.on("response", (r) => { if (r.status() >= 500) problems.push(`HTTP ${r.status()} ${r.url()}`); });
+    page.on("console", (m) => { if (m.type() === "error" && !/status of 4\d\d/.test(m.text()) && !expected.some((code) => m.text().includes(`status of ${code}`))) problems.push(`console: ${m.text()}`); });
+    page.on("response", (r) => { if (r.status() >= 500 && !expected.includes(r.status())) problems.push(`HTTP ${r.status()} ${r.url()}`); });
     return page;
   }
   async function signIn(page, person) {
@@ -73,11 +74,17 @@ export async function suite(title, body) {
       if (current) await current.screenshot({ path: path.join(process.env.TEMP || "/tmp", `fail-${title.replace(/\W+/g, "-")}-${results.length}.png`) }).catch(() => {});
     }
   }
-  const shot = (page, name, fullPage = true) => (SAVE ? page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage }) : undefined);
+  async function shot(page, name, fullPage = true) {
+    if (!SAVE) return;
+    await page.locator(".admin-loading").waitFor({ state: "detached" });
+    await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage });
+  }
   const toast = (page, text) => page.locator(".toast-text", { hasText: text }).first().waitFor();
+  /** A server error that a step causes on purpose. */
+  const expect = (status) => expected.push(status);
   const watch = (page) => { current = page; };
   try {
-    await body({ open, signIn, step, shot, toast, watch });
+    await body({ open, signIn, step, shot, toast, watch, expect });
   } catch (error) {
     results.push(false);
     console.log(`FAIL | setup: ${error.stack}`);

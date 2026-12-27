@@ -240,6 +240,26 @@ describe("Admin catalog and inventory", () => {
     assert.ok(!low.some((r) => r.productId === shoeId));
   });
 
+  it("works with products and orders saved before options, status and SKUs existed", async () => {
+    const { insertedId } = await Product.collection.insertOne({ name: "Old Vase", category: "Heritage", price: 500, stock: 6, description: "", image: "", createdAt: new Date(), updatedAt: new Date() });
+    const id = String(insertedId);
+    const listed = (await adminCall("GET", "/admin/products?category=Heritage&status=active")).data;
+    assert.deepEqual([listed.items[0]?._id, listed.items[0]?.status, listed.counts.active], [id, "active", 1]);
+    assert.ok((await app.call("GET", "/products")).data.some((p) => p._id === id));
+    assert.equal((await adminCall("GET", "/admin/inventory?category=Heritage")).data.items[0].state, "low");
+    const adjusted = await adminCall("POST", "/admin/inventory/adjust", { reason: "restock", items: [{ productId: id, mode: "add", value: 4 }] });
+    assert.equal(adjusted.data.results[0].after, 10);
+    const { default: Order } = await import("../models/Order.js");
+    await Order.updateMany({}, { $set: { status: "delivered" } });
+    const placed = await order([{ product: id, quantity: 1 }]);
+    assert.equal(placed.status, 201);
+    await Order.collection.updateOne({ _id: (await Order.findById(placed.data._id))._id }, { $unset: { "items.0.variant": "", "items.0.variantName": "", "items.0.sku": "" } });
+    assert.equal((await userCall("PATCH", `/orders/${placed.data._id}/cancel`)).status, 200);
+    assert.equal((await adminCall("PUT", `/products/${id}`, { name: "Older Vase" })).data.stock, 10);
+    assert.equal((await adminCall("PATCH", `/admin/products/${id}/status`, { status: "archived" })).data.status, "archived");
+    assert.equal((await app.call("GET", `/products/${id}`)).status, 404);
+  });
+
   it("alerts administrators once when a sale crosses the low-stock level", async () => {
     const { data } = await adminCall("POST", "/products", { name: "Alerting", category: "Home", price: 1, stock: 12, lowStockThreshold: 10 });
     const buy = (quantity) => order([{ product: data._id, quantity }]);

@@ -179,6 +179,7 @@ try {
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
   await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
   await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Analytics" }).click();
   await adminPage.getByText("Razorpay test mode").waitFor({ timeout: 8000 });
   await shot(adminPage, "08-admin-analytics.png");
   record("8. Lazy-loaded admin analytics shows Razorpay test bucket", true);
