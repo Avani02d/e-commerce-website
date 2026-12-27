@@ -320,9 +320,10 @@ export async function bulkReviews(req, res) {
     : (await Review.updateMany(filter, { $set: { status: action, moderatedAt: new Date(), moderatedBy: req.user.id } })).matchedCount;
   for (const product of products) await recalculateProductRating(product);
   if (count) {
+    const what = count === 1 ? "1 review" : `${count} reviews`;
     await recordAudit(req, {
       action: action === "delete" ? "review.delete" : "review.moderate", entityType: "review",
-      summary: action === "delete" ? `Deleted ${count} reviews` : `Marked ${count} reviews as ${action}`
+      summary: action === "delete" ? `Deleted ${what}` : `Marked ${what} as ${action}`
     });
   }
   res.json({ count });

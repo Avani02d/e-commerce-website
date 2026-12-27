@@ -139,14 +139,7 @@ export const reviewsApi = {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     }),
-  mine: (token) => request("/reviews/mine", { headers: { Authorization: `Bearer ${token}` } }),
-  adminList: (token) => request("/reviews/admin", { headers: { Authorization: `Bearer ${token}` } }),
-  moderate: (token, id, status) =>
-    request(`/reviews/admin/${id}/status`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status })
-    })
+  mine: (token) => request("/reviews/mine", { headers: { Authorization: `Bearer ${token}` } })
 };
 
 export const couponsApi = {
@@ -155,25 +148,6 @@ export const couponsApi = {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ code, items })
-    }),
-  adminList: (token) => request("/coupons/admin", { headers: { Authorization: `Bearer ${token}` } }),
-  create: (token, payload) =>
-    request("/coupons/admin", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload)
-    }),
-  update: (token, id, payload) =>
-    request(`/coupons/admin/${id}`, {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload)
-    }),
-  toggle: (token, id, isActive) =>
-    request(`/coupons/admin/${id}/toggle`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(typeof isActive === "boolean" ? { isActive } : {})
     })
 };
 
@@ -187,15 +161,7 @@ export const orderApi = {
     }),
   get: (token, id) => request(`/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
   cancel: (token, id) =>
-    request(`/orders/${id}/cancel`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } }),
-  adminList: (token) => request("/orders/admin", { headers: { Authorization: `Bearer ${token}` } }),
-  adminGet: (token, id) => request(`/orders/admin/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
-  updateStatus: (token, id, status) =>
-    request(`/orders/admin/${id}/status`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status })
-    })
+    request(`/orders/${id}/cancel`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } })
 };
 
 export const paymentApi = {
@@ -288,33 +254,4 @@ export const uploadsApi = {
         headers: { Authorization: `Bearer ${token}` }
       })
     )
-};
-
-export const analyticsApi = {
-  overview: (token, range = {}) =>
-    request(`/admin/analytics/overview${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  orders: (token, range = {}) =>
-    request(`/admin/analytics/orders${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  products: (token) =>
-    request("/admin/analytics/products", { headers: { Authorization: `Bearer ${token}` } }),
-  customers: (token, range = {}) =>
-    request(`/admin/analytics/customers${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  coupons: (token) =>
-    request("/admin/analytics/coupons", { headers: { Authorization: `Bearer ${token}` } }),
-  reviews: (token) =>
-    request("/admin/analytics/reviews", { headers: { Authorization: `Bearer ${token}` } }),
-  exportCsv: (token, report, range = {}) =>
-    fetchBlob(`/admin/analytics/export${buildQuery({ report, ...range })}`, token)
-};
-
-export const notificationsApi = {
-  list: (token, params = {}) =>
-    request(`/admin/notifications${buildQuery(params)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  preview: (token, id) =>
-    request(`/admin/notifications/${id}/preview`, { headers: { Authorization: `Bearer ${token}` } }),
-  retry: (token, id) =>
-    request(`/admin/notifications/${id}/retry`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` }
-    })
 };

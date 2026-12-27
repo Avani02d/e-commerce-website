@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import {
-  IconBell, IconChart, IconChevronLeft, IconChevronRight, IconGrid, IconLayers, IconPackage, IconStar, IconTag, IconTruck, IconUser
+  IconBell, IconChart, IconChevronLeft, IconChevronRight, IconClock, IconGrid, IconLayers, IconPackage, IconStar, IconTag, IconTruck, IconUser
 } from "../common/Icons.jsx";
 import { AdminContext, useAdminApi } from "./adminHooks.js";
 import { Dialog, Loading } from "./ui.jsx";
@@ -15,7 +15,7 @@ const GROUPS = [
     ["/admin/coupons", "Coupons", IconTag]
   ]],
   ["People", [["/admin/customers", "Customers", IconUser], ["/admin/reviews", "Reviews", IconStar, "reviews"]]],
-  ["System", [["/admin/notifications", "Notifications", IconBell]]]
+  ["System", [["/admin/notifications", "Notifications", IconBell], ["/admin/activity", "Activity log", IconClock]]]
 ];
 const WAITING_FOR = { orders: "to handle", inventory: "low or out of stock", reviews: "to check" };
 

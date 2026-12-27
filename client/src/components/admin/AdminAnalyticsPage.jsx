@@ -1,414 +1,158 @@
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import AdminSidebar from "./AdminSidebar.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { analyticsApi } from "../../services/api";
+import { useToast } from "../../context/ToastContext.jsx";
+import { useAdminApi, useAdminData, useFilters } from "./adminHooks.js";
+import { asDay, count, label, paise, plural } from "./format.js";
+import TrendChart, { shortMoney } from "./TrendChart.jsx";
+import { Failed, Loading, PageHead, Select, Status } from "./ui.jsx";
 
-function paiseToInr(paise) {
-  const num = Number(paise || 0) / 100;
-  return `₹${num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+const RANGES = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["90d", "90 days"], ["custom", "Other dates"]];
+const REPORTS = [["orders", "Orders of these days"], ["products", "Products"], ["inventory", "Stock"], ["coupons", "Coupons"]];
+const DAY = 86400_000;
 
-function triggerBlobDownload(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-const PRESETS = [
-  { key: "today", label: "Today" },
-  { key: "7d", label: "7 days" },
-  { key: "30d", label: "30 days" },
-  { key: "90d", label: "90 days" },
-  { key: "custom", label: "Custom" }
-];
-
-function TrendChart({ series }) {
-  if (!series?.length) {
-    return <p className="lede">No order trend data in this date range.</p>;
-  }
-  const maxOrders = Math.max(1, ...series.map((d) => d.orders || 0));
-  const barWidth = Math.min(48, Math.max(16, Math.floor(520 / Math.max(series.length, 1)) - 8));
-  const gap = series.length === 1 ? 0 : 10;
-  const chartInnerWidth = series.length * (barWidth + gap);
-  const svgWidth = Math.max(320, chartInnerWidth + 48);
-  const offsetX = Math.max(24, Math.floor((svgWidth - chartInnerWidth) / 2));
-  const svgHeight = 160;
-
+function Bars({ rows, empty }) {
+  const max = Math.max(...rows.map((r) => r.value), 0);
+  if (!max) return <p>{empty}</p>;
   return (
-    <div className="analytics-chart-scroll">
-      <svg
-        role="img"
-        aria-label={`Daily order trend across ${series.length} days`}
-        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className="analytics-svg"
-      >
-        <title>Daily order volume trend</title>
-        <line x1="16" y1="124" x2={svgWidth - 16} y2="124" className="chart-axis-line" />
-        {series.map((point, idx) => {
-          const h = Math.max(6, Math.round(((point.orders || 0) / maxOrders) * 96));
-          const x = offsetX + idx * (barWidth + gap);
-          const y = 124 - h;
-          return (
-            <g key={point.date}>
-              <rect
-                x={x}
-                y={y}
-                width={barWidth}
-                height={h}
-                rx="4"
-                className="chart-bar-primary"
-              >
-                <title>{`${point.date}: ${point.orders} order(s)`}</title>
-              </rect>
-              <text x={x + barWidth / 2} y={y - 5} textAnchor="middle" className="chart-label">
-                {point.orders}
-              </text>
-              <text x={x + barWidth / 2} y={144} textAnchor="middle" className="chart-axis-label">
-                {point.date.slice(5)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
-
-function BarList({ items, labelKey, valueKey, formatValue = (v) => v, tone = "primary" }) {
-  if (!items?.length) return <p className="lede">No data available yet.</p>;
-  const maxVal = Math.max(1, ...items.map((item) => Number(item[valueKey] || 0)));
-  return (
-    <ul className="analytics-bar-list">
-      {items.map((item, idx) => {
-        const val = Number(item[valueKey] || 0);
-        const pct = Math.min(100, Math.round((val / maxVal) * 100));
-        return (
-          <li key={`${item[labelKey]}-${idx}`}>
-            <div className="analytics-bar-meta">
-              <span>{item[labelKey]}</span>
-              <strong>{formatValue(val, item)}</strong>
-            </div>
-            <div className="analytics-bar-track" aria-hidden="true">
-              <div className={`analytics-bar-fill ${tone}`} style={{ width: `${pct}%` }} />
-            </div>
-          </li>
-        );
-      })}
+    <ul className="admin-bars">
+      {rows.map((r) => (
+        <li key={r.name}>
+          <div>{r.name}<span>{r.text}</span></div>
+          <div className="admin-bar" aria-hidden="true">{r.value > 0 && <i style={{ width: `${(r.value / max) * 100}%` }} />}</div>
+        </li>
+      ))}
     </ul>
   );
 }
+function Panel({ title, link, className, children }) {
+  const id = title.toLowerCase().replace(/\W+/g, "-");
+  return (
+    <section className={`admin-panel ${className || ""}`} aria-labelledby={id}>
+      <div className="admin-panel-head"><h2 id={id}>{title}</h2>{link && <Link className="text-button" to={link[0]}>{link[1]}</Link>}</div>
+      {children}
+    </section>
+  );
+}
+function Facts({ rows }) {
+  return <dl className="admin-facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
+}
+
+/** The server only answers with days that had orders; the chart shows every day of the range. */
+function everyDay(trend, { start, end }) {
+  const byDay = new Map(trend.map((d) => [d.date, d]));
+  const first = Math.floor(new Date(start).getTime() / DAY);
+  const last = Math.floor(new Date(end).getTime() / DAY);
+  return Array.from({ length: last - first + 1 }, (_, i) => {
+    const date = new Date((first + i) * DAY).toISOString().slice(0, 10);
+    const d = byDay.get(date);
+    return { date, orders: d ? d.orders - d.cancelled : 0, valuePaise: d?.valuePaise || 0 };
+  });
+}
 
 export default function AdminAnalyticsPage() {
-  const { session } = useAuth();
-  const [preset, setPreset] = useState("30d");
-  const [customStart, setCustomStart] = useState("");
-  const [customEnd, setCustomEnd] = useState("");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [exportMsg, setExportMsg] = useState("");
+  const api = useAdminApi();
+  const toast = useToast();
+  const { values, set } = useFilters({ range: "30d", start: "", end: "" });
+  const [metric, setMetric] = useState("orders");
+  const [report, setReport] = useState("orders");
+  const [busy, setBusy] = useState(false);
+  const custom = values.range === "custom";
+  const complete = custom && values.start && values.end;
+  const range = complete ? { range: "custom", start: values.start, end: values.end } : { range: custom ? "30d" : values.range };
 
-  const buildRangeParams = useCallback(() => {
-    if (preset === "custom" && customStart && customEnd) {
-      return { range: "custom", start: customStart, end: customEnd };
-    }
-    return { range: preset === "custom" ? "30d" : preset };
-  }, [preset, customStart, customEnd]);
+  const overview = useAdminData("/admin/analytics/overview", range);
+  const orders = useAdminData("/admin/analytics/orders", range);
+  const customers = useAdminData("/admin/analytics/customers", range);
+  const products = useAdminData("/admin/analytics/products");
+  const coupons = useAdminData("/admin/analytics/coupons");
+  const reviews = useAdminData("/admin/analytics/reviews");
+  const parts = [overview, orders, customers, products, coupons, reviews];
+  const error = parts.find((p) => p.error)?.error;
+  const reload = () => parts.forEach((p) => p.reload());
+  const trend = useMemo(() => (orders.data && overview.data ? everyDay(orders.data.dailyTrend, overview.data.dateRange) : []), [orders.data, overview.data]);
 
-  const loadAll = useCallback(async () => {
-    if (!session?.token || session.user?.role !== "admin") return;
-    setLoading(true);
-    setError("");
-    const range = buildRangeParams();
+  async function download() {
+    setBusy(true);
     try {
-      const [overview, orders, products, customers, coupons, reviews] = await Promise.all([
-        analyticsApi.overview(session.token, range),
-        analyticsApi.orders(session.token, range),
-        analyticsApi.products(session.token),
-        analyticsApi.customers(session.token, range),
-        analyticsApi.coupons(session.token),
-        analyticsApi.reviews(session.token)
-      ]);
-      setData({ overview, orders, products, customers, coupons, reviews });
+      await api.download("/admin/analytics/export", { report, ...range }, `shopwise-${report}.csv`);
+      toast.success(`Exported ${report} CSV`);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
-      setLoading(false);
-    }
-  }, [session, buildRangeParams]);
-
-  useEffect(() => {
-    loadAll();
-  }, [loadAll]);
-
-  if (!session || session.user?.role !== "admin") {
-    return (
-      <main className="page empty">
-        <p className="eyebrow">Admin</p>
-        <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home</Link>
-      </main>
-    );
-  }
-
-  async function handleExport(report) {
-    setExportMsg("");
-    try {
-      const blob = await analyticsApi.exportCsv(session.token, report, buildRangeParams());
-      triggerBlobDownload(blob, `shopwise-${report}.csv`);
-      setExportMsg(`Exported ${report} CSV.`);
-    } catch (err) {
-      setError(err.message);
+      setBusy(false);
     }
   }
 
-  const ov = data?.overview;
-  const kpis = ov?.kpis || {};
-  const fin = ov?.financials || {};
-  const statusRows = data?.orders?.byStatus || [];
-  const ratingRows = [5, 4, 3, 2, 1].map((star) => ({
-    star: `${star}★`,
-    count: data?.reviews?.ratingDistribution?.[star] || 0
-  }));
-
-  return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="page analytics-page">
-      <p className="eyebrow">Business intelligence</p>
-      <h1>Analytics</h1>
-      <div className="admin-links mobile-only-links">
-        <Link className="text-button" to="/admin/catalog">Products</Link>
-        <Link className="text-button" to="/admin/orders">Orders</Link>
-        <Link className="text-button" to="/admin/coupons">Coupons</Link>
-        <Link className="text-button" to="/admin/reviews">Reviews</Link>
-        <Link className="text-button" to="/admin/notifications">Notifications</Link>
+  const head = (
+    <>
+      <PageHead title="Analytics">
+        <Select label="Report to export" value={report} onChange={setReport} options={REPORTS} />
+        <button type="button" className="button-secondary" onClick={download} disabled={busy}>{busy ? "Exporting…" : "Export CSV"}</button>
+      </PageHead>
+      <div className="admin-filters" role="group" aria-label="Days to show">
+        {RANGES.map(([key, name]) => <button key={key} type="button" className={`preset-btn ${values.range === key ? "active" : ""}`} aria-pressed={values.range === key} onClick={() => set(key === "custom" ? { range: key } : { range: key, start: "", end: "" })}>{name}</button>)}
+        {custom && <>
+          <div className="admin-dates"><label className="admin-date">From <input type="date" value={values.start} max={values.end || undefined} onChange={(e) => set({ start: e.target.value })} /></label>
+          <label className="admin-date">To <input type="date" value={values.end} min={values.start || undefined} onChange={(e) => set({ end: e.target.value })} /></label></div>
+          {!complete && <span className="admin-hint">Choose both days. Showing the last 30 until then.</span>}
+        </>}
       </div>
+    </>
+  );
+  if (parts.some((p) => !p.data)) return <>{head}{error ? <Failed message={error} onRetry={reload} /> : <Loading label="Loading analytics" />}</>;
 
-      <section className="analytics-toolbar" aria-label="Date range and export controls">
-        <div className="analytics-presets" role="group" aria-label="Date range presets">
-          {PRESETS.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              className={`preset-btn ${preset === p.key ? "active" : ""}`}
-              onClick={() => setPreset(p.key)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        {preset === "custom" && (
-          <div className="analytics-custom-dates">
-            <label>
-              Start
-              <input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
-            </label>
-            <label>
-              End
-              <input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
-            </label>
+  const { kpis, financials: fin, dateRange } = overview.data;
+  const money = metric === "valuePaise";
+  const c = customers.data;
+  return (
+    <>
+      {head}
+      {error && <p className="form-error" role="alert">{error} <button type="button" className="text-button" onClick={reload}>Try again</button></p>}
+      <dl className="admin-figures">
+        <div><dt>Captured online revenue</dt><dd>{paise(fin.capturedOnlineRevenuePaise)}<small>Real payments confirmed by Razorpay</small></dd></div>
+        <div><dt>Order value</dt><dd>{paise(fin.orderValuePaise)}<small>All orders that were not cancelled</small></dd></div>
+        <div><dt>Orders</dt><dd>{count(kpis.totalOrders)}<small>{count(kpis.cancelledOrders)} cancelled, {kpis.cancellationRate}%</small></dd></div>
+        <div><dt>Discounts given</dt><dd>{paise(fin.totalDiscountPaise)}<small>{plural(kpis.totalCouponRedemptions, "coupon use")}</small></dd></div>
+      </dl>
+      <div className="admin-grid" aria-busy={parts.some((p) => p.loading) || undefined}>
+        <section className="admin-panel is-full" aria-labelledby="per-day">
+          <div className="admin-panel-head">
+            <div><h2 id="per-day">{money ? "Order value" : "Orders"} per day</h2><p>{asDay(dateRange.start.slice(0, 10))} to {asDay(dateRange.end.slice(0, 10))}, without cancelled orders</p></div>
+            <Select label="What to show" value={metric} onChange={setMetric} options={[["orders", "Orders"], ["valuePaise", "Order value"]]} />
           </div>
-        )}
-        <div className="analytics-actions">
-          <button type="button" className="text-button" onClick={loadAll} disabled={loading}>
-            {loading ? "Refreshing…" : "Refresh"}
-          </button>
-          <button type="button" className="preset-btn" onClick={() => handleExport("orders")}>
-            Export Orders CSV
-          </button>
-          <button type="button" className="preset-btn" onClick={() => handleExport("products")}>
-            Export Products CSV
-          </button>
-          <button type="button" className="preset-btn" onClick={() => handleExport("coupons")}>
-            Export Coupons CSV
-          </button>
-        </div>
-      </section>
-
-      {error && <p className="form-error">{error}</p>}
-      {exportMsg && <p className="success-message">{exportMsg}</p>}
-
-      {loading && !data ? (
-        <p className="lede">Loading live MongoDB analytics…</p>
-      ) : data ? (
-        <>
-          <div className="analytics-disclaimer">
-            <strong>Financial clarity:</strong> Simulated COD and mock payment order values are tracked separately and are <em>never</em> counted as genuine captured revenue. Pending refunds are awaiting manual reconciliation.
-          </div>
-
-          <section className="analytics-kpi-grid fin-grid" aria-label="Financial summary">
-            <div className="kpi-card highlight">
-              <span>Captured online revenue</span>
-              <strong>{paiseToInr(fin.capturedOnlineRevenuePaise)}</strong>
-              <small>Verified Razorpay paid only</small>
-            </div>
-            <div className="kpi-card">
-              <span>Simulated COD value</span>
-              <strong>{paiseToInr(fin.simulatedCodValuePaise)}</strong>
-              <small>Demonstration orders (no real cash)</small>
-            </div>
-            <div className="kpi-card">
-              <span>Mock payment value</span>
-              <strong>{paiseToInr(fin.mockPaymentValuePaise)}</strong>
-              <small>Dev/test mode only</small>
-            </div>
-            <div className="kpi-card">
-              <span>Razorpay test mode</span>
-              <strong>{paiseToInr(fin.razorpayTestValuePaise)}</strong>
-              <small>Sandbox only (not revenue)</small>
-            </div>
-            <div className="kpi-card">
-              <span>Pending online</span>
-              <strong>{paiseToInr(fin.pendingOnlineValuePaise)}</strong>
-              <small>Awaiting payment confirmation</small>
-            </div>
-            <div className="kpi-card">
-              <span>Cancelled order value</span>
-              <strong>{paiseToInr(fin.cancelledOrderValuePaise)}</strong>
-              <small>Released back to stock</small>
-            </div>
-            <div className="kpi-card">
-              <span>Refund pending</span>
-              <strong>{paiseToInr(fin.refundPendingValuePaise)}</strong>
-              <small>Manual reconciliation required</small>
-            </div>
-          </section>
-
-          <section className="analytics-kpi-grid ops-grid" aria-label="Operations summary">
-            <div className="kpi-card"><span>Customers</span><strong>{kpis.totalCustomers ?? 0}</strong></div>
-            <div className="kpi-card"><span>Total orders</span><strong>{kpis.totalOrders ?? 0}</strong></div>
-            <div className="kpi-card"><span>Pending orders</span><strong>{kpis.pendingOrders ?? 0}</strong></div>
-            <div className="kpi-card"><span>Completed orders</span><strong>{kpis.completedOrders ?? 0}</strong></div>
-            <div className="kpi-card"><span>Cancelled</span><strong>{kpis.cancelledOrders ?? 0}</strong><small>{kpis.cancellationRate ?? 0}% rate</small></div>
-            <div className="kpi-card"><span>Products</span><strong>{kpis.totalProducts ?? 0}</strong></div>
-            <div className="kpi-card"><span>Low stock alerts</span><strong>{kpis.lowStockProducts ?? 0}</strong></div>
-            <div className="kpi-card"><span>Out of stock</span><strong>{kpis.outOfStockProducts ?? 0}</strong></div>
-            <div className="kpi-card"><span>Avg rating</span><strong>{kpis.averageRating ?? 0}★</strong><small>{kpis.publishedReviews ?? 0} published</small></div>
-            <div className="kpi-card"><span>Coupon redemptions</span><strong>{kpis.totalCouponRedemptions ?? 0}</strong><small>{paiseToInr(fin.totalDiscountPaise)} off</small></div>
-          </section>
-
-          <div className="analytics-two-col">
-            <section className="analytics-card">
-              <h2>Order volume trend</h2>
-              <TrendChart series={data.orders?.dailyTrend} />
-            </section>
-            <section className="analytics-card">
-              <h2>Order status distribution</h2>
-              <BarList items={statusRows} labelKey="status" valueKey="count" />
-            </section>
-          </div>
-
-          <div className="analytics-two-col">
-            <section className="analytics-card">
-              <h2>Category performance</h2>
-              <BarList
-                items={data.products?.byCategory}
-                labelKey="category"
-                valueKey="totalSold"
-                formatValue={(v, row) => `${v} sold · ${row.totalStock} in stock`}
-              />
-            </section>
-            <section className="analytics-card">
-              <h2>Published rating distribution</h2>
-              <BarList items={ratingRows} labelKey="star" valueKey="count" tone="accent" />
-            </section>
-          </div>
-
-          <div className="analytics-two-col">
-            <section className="analytics-card">
-              <h2>Customer metrics</h2>
-              <dl className="spec-list">
-                <div><dt>New registrations (range)</dt><dd>{data.customers?.newRegistrations ?? 0}</dd></div>
-                <div><dt>Customers with orders</dt><dd>{data.customers?.customersWithOrders ?? 0}</dd></div>
-                <div><dt>Returning customers</dt><dd>{data.customers?.returningCustomers ?? 0}</dd></div>
-                <div><dt>Repeat order rate</dt><dd>{data.customers?.repeatOrderRate ?? 0}%</dd></div>
-                <div><dt>Avg order value (excl. cancelled)</dt><dd>{paiseToInr(data.customers?.averageOrderValuePaise)}</dd></div>
-              </dl>
-            </section>
-            <section className="analytics-card">
-              <div className="section-head compact">
-                <h2>Low-stock alerts</h2>
-                <Link className="text-button" to="/admin/catalog">Manage</Link>
-              </div>
-              {data.products?.lowStockAlerts?.length ? (
-                <div className="cart-list">
-                  {data.products.lowStockAlerts.map((p) => (
-                    <div className="cart-row compact-row" key={p._id || p.id}>
-                      <span>{p.name}</span>
-                      <span className="match-chip">{p.stock === 0 ? "Out of stock" : `${p.stock} left`}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="lede">All products are comfortably stocked.</p>
-              )}
-            </section>
-          </div>
-
-          <div className="analytics-two-col">
-            <section className="analytics-card">
-              <h2>Top-selling products</h2>
-              {data.products?.topSelling?.length ? (
-                <div className="cart-list">
-                  {data.products.topSelling.map((p) => (
-                    <div className="cart-row compact-row" key={p._id || p.id}>
-                      <Link to={`/products/${p._id || p.id}`}>{p.name}</Link>
-                      <strong>{p.soldCount} sold</strong>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="lede">No product sales recorded yet.</p>
-              )}
-            </section>
-            <section className="analytics-card">
-              <h2>Most-viewed products</h2>
-              {data.products?.mostViewed?.length ? (
-                <div className="cart-list">
-                  {data.products.mostViewed.map((p) => (
-                    <div className="cart-row compact-row" key={p._id || p.id}>
-                      <Link to={`/products/${p._id || p.id}`}>{p.name}</Link>
-                      <strong>{p.viewCount} views</strong>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="lede">No product views recorded yet.</p>
-              )}
-            </section>
-          </div>
-
-          <section className="analytics-card">
-            <div className="section-head compact">
-              <h2>Coupon performance</h2>
-              <Link className="text-button" to="/admin/coupons">Manage coupons</Link>
-            </div>
-            {data.coupons?.length ? (
-              <div className="cart-list">
-                {data.coupons.map((c) => (
-                  <div className="cart-row compact-row" key={c.code}>
-                    <span>
-                      <strong>{c.code}</strong> · {c.discountType === "fixed" ? paiseToInr(c.value) : `${c.value}%`} off
-                    </span>
-                    <span>{c.usedCount} / {c.totalUsageLimit ?? "∞"} used</span>
-                    <strong>{paiseToInr(c.totalDiscountPaise)} discounted</strong>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="lede">No coupons created yet.</p>
-            )}
-          </section>
-        </>
-      ) : null}
-      </main>
-    </div>
+          <TrendChart points={trend} metric={metric} whole={!money} label={money ? "Order value per day" : "Orders per day"} format={money ? paise : (n) => plural(n, "order")} axisFormat={money ? shortMoney : count}
+            detail={(p) => (money ? plural(p.orders, "order") : paise(p.valuePaise))} />
+        </section>
+        <Panel title="Where the order value comes from">
+          <Facts rows={[
+            ["Razorpay, paid", paise(fin.capturedOnlineRevenuePaise)], ["Cash on delivery", paise(fin.simulatedCodValuePaise)], ["Razorpay test mode", paise(fin.razorpayTestValuePaise)], ["Mock payments", paise(fin.mockPaymentValuePaise)],
+            ["Waiting for online payment", paise(fin.pendingOnlineValuePaise)], ["Cancelled", paise(fin.cancelledOrderValuePaise)], ["Refund pending", paise(fin.refundPendingValuePaise)]
+          ]} />
+          <p className="admin-hint" style={{ marginTop: "0.9rem" }}>Test and mock payments move no money, so they never count as revenue.</p>
+        </Panel>
+        <Panel title="Orders by status" link={["/admin/orders", "Orders"]}>
+          <Bars empty="No orders in these days." rows={orders.data.byStatus.map((s) => ({ name: label(s.status), value: s.count, text: `${count(s.count)}, ${paise(s.valuePaise)}` }))} />
+        </Panel>
+        <Panel title="Customers" link={["/admin/customers", "Customers"]}>
+          <Facts rows={[["New in these days", count(c.newRegistrations)], ["Registered", count(kpis.totalCustomers)], ["Have ordered", count(c.customersWithOrders)], ["Have ordered again", `${count(c.returningCustomers)} (${c.repeatOrderRate}%)`], ["Average order", paise(c.averageOrderValuePaise)]]} />
+        </Panel>
+        <Panel title="Ratings" link={["/admin/reviews", "Reviews"]}>
+          <Bars empty="No published reviews yet." rows={[5, 4, 3, 2, 1].map((n) => ({ name: n === 1 ? "1 star" : `${n} stars`, value: reviews.data.ratingDistribution[n], text: count(reviews.data.ratingDistribution[n]) }))} />
+        </Panel>
+        <Panel title="Sold by category">
+          <Bars empty="Nothing sold yet." rows={products.data.byCategory.map((r) => ({ name: r.category, value: r.totalSold, text: `${count(r.totalSold)} sold, ${count(r.totalStock)} in stock` }))} />
+        </Panel>
+        <Panel title="Low on stock" link={["/admin/inventory?state=low", "Inventory"]}>
+          {products.data.lowStockAlerts.length ? <ul className="admin-list">{products.data.lowStockAlerts.slice(0, 8).map((r) => <li key={`${r.productId}:${r.variantId}`}><div><Link to={`/admin/catalog/${r.productId}`}>{r.name}</Link>{r.variantName && <small>{r.variantName}</small>}</div><Status value={r.state}>{r.stock < 1 ? "Out of stock" : `${count(r.stock)} left`}</Status></li>)}</ul> : <p>Everything is well stocked.</p>}
+        </Panel>
+        {[["Best sellers", "topSelling", "soldCount", "sold", "Nothing sold yet."], ["Most viewed", "mostViewed", "viewCount", "views", "No product has been viewed yet."]].map(([title, key, field, unit, empty]) => {
+          const rows = products.data[key].filter((p) => p[field] > 0);
+          return <Panel key={key} title={title}>{rows.length ? <ul className="admin-list">{rows.map((p) => <li key={p._id}><div><Link to={`/admin/catalog/${p._id}`}>{p.name}</Link></div><span className="is-end">{count(p[field])} {unit}</span></li>)}</ul> : <p>{empty}</p>}</Panel>;
+        })}
+        <Panel title="Coupons" link={["/admin/coupons", "Coupons"]} className="is-full">
+          {coupons.data.length ? <ul className="admin-list">{coupons.data.map((k) => <li key={k.id}><div><strong>{k.code}</strong><small>{k.discountType === "fixed" ? paise(k.value) : `${k.value}%`} off</small></div><span>Used {count(k.usedCount)}{k.totalUsageLimit ? ` of ${count(k.totalUsageLimit)}` : ""}</span><span className="is-end">{paise(k.totalDiscountPaise)} given</span></li>)}</ul> : <p>No coupons yet.</p>}
+        </Panel>
+      </div>
+    </>
   );
 }

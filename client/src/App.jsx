@@ -44,10 +44,12 @@ import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
 const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout.jsx"));
-const AdminInventoryPage = lazy(() => import("./components/admin/AdminInventoryPage.jsx"));
-const AdminCustomerPage = lazy(() => import("./components/admin/AdminCustomerPage.jsx"));
-const AdminCustomersPage = lazy(() => import("./components/admin/AdminCustomersPage.jsx"));
 const AdminDashboardPage = lazy(() => import("./components/admin/AdminDashboardPage.jsx"));
+const AdminInventoryPage = lazy(() => import("./components/admin/AdminInventoryPage.jsx"));
+const AdminOrderPage = lazy(() => import("./components/admin/AdminOrderPage.jsx"));
+const AdminCustomersPage = lazy(() => import("./components/admin/AdminCustomersPage.jsx"));
+const AdminCustomerPage = lazy(() => import("./components/admin/AdminCustomerPage.jsx"));
+const AdminActivityPage = lazy(() => import("./components/admin/AdminActivityPage.jsx"));
 const AdminProductFormPage = lazy(() => import("./components/admin/AdminProductFormPage.jsx"));
 const AdminOrders = lazy(() => import("./components/admin/AdminOrders.jsx"));
 const AdminAnalyticsPage = lazy(() => import("./components/admin/AdminAnalyticsPage.jsx"));
@@ -1705,14 +1707,16 @@ export default function App() {
             <Route path="catalog/new" element={<AdminProductFormPage key="new" />} />
             <Route path="catalog/:id" element={<AdminProductFormPage />} />
             <Route path="inventory" element={<AdminInventoryPage />} />
-            <Route path="customers/:id" element={<AdminCustomerPage />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="orders/:id" element={<AdminOrderPage />} />
             <Route path="customers" element={<AdminCustomersPage />} />
+            <Route path="customers/:id" element={<AdminCustomerPage />} />
+            <Route path="coupons" element={<AdminCouponsPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
+            <Route path="notifications" element={<AdminNotificationsPage />} />
+            <Route path="analytics" element={<AdminAnalyticsPage />} />
+            <Route path="activity" element={<AdminActivityPage />} />
           </Route>
-          <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/coupons" element={<AdminCouponsPage />} />
-          <Route path="/admin/reviews" element={<AdminReviewsPage />} />
-          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-          <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account" element={<Account />} />

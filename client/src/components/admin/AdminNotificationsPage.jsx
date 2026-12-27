@@ -1,162 +1,82 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import AdminSidebar from "./AdminSidebar.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { notificationsApi } from "../../services/api";
+import { useState } from "react";
+import { useToast } from "../../context/ToastContext.jsx";
+import { useAdminApi, useAdminData, useFilters } from "./adminHooks.js";
+import { asDateTime, label } from "./format.js";
+import { Dialog, Empty, ListBody, PageHead, Select, Status, Views } from "./ui.jsx";
+
+const DEFAULTS = { status: "", type: "" };
+const VIEWS = [["", "All"], ["preview", "Preview only"], ["sent", "Sent"], ["pending", "Pending"], ["processing", "Sending"], ["failed", "Failed"], ["disabled", "Not sent"]];
+const TYPES = [["welcome", "Welcome"], ["order_confirmation", "Order confirmation"], ["order_status", "Order update"], ["order_cancelled", "Order cancelled"], ["payment_confirmed", "Payment received"], ["password_reset", "Password reset"], ["low_stock_alert", "Low stock alert"]];
+const typeName = (type) => TYPES.find(([key]) => key === type)?.[1] || label(type);
+const statusName = (status) => VIEWS.find(([key]) => key === status)?.[1] || label(status);
+const MODES = {
+  live: "Emails are sent for real.",
+  preview: "Emails are only written here and not sent. Set EMAIL_MODE to live to send them.",
+  disabled: "Emails are switched off on this server. They are listed here but not sent.",
+  invalid: "The email settings of this server are not valid, so nothing is sent."
+};
 
 export default function AdminNotificationsPage() {
-  const { session } = useAuth();
-  const [data, setData] = useState(null);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [preview, setPreview] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const api = useAdminApi();
+  const toast = useToast();
+  const { values, set, active, clear } = useFilters(DEFAULTS);
+  const loaded = useAdminData("/admin/notifications", values);
+  const [message, setMessage] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState("");
+  const { data } = loaded;
+  const list = { ...loaded, data: data && { items: data.items, pagination: { page: data.page, limit: data.limit, total: data.total, totalPages: data.pages } } };
+  const counts = data && { all: Object.values(data.summary).reduce((a, b) => a + b, 0), ...data.summary };
 
-  const load = useCallback(async () => {
-    if (!session?.token || session.user?.role !== "admin") return;
-    setLoading(true);
-    setError("");
+  async function run(id, work) {
+    setBusy(id);
     try {
-      const result = await notificationsApi.list(session.token, statusFilter ? { status: statusFilter } : {});
-      setData(result);
-    } catch (err) {
-      setError(err.message);
+      await work();
+    } catch (error) {
+      toast.error(error.message);
     } finally {
-      setLoading(false);
-    }
-  }, [session, statusFilter]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  if (!session || session.user?.role !== "admin") {
-    return (
-      <main className="page empty">
-        <p className="eyebrow">Admin</p>
-        <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home</Link>
-      </main>
-    );
-  }
-
-  async function openPreview(id) {
-    setError("");
-    try {
-      setPreview(await notificationsApi.preview(session.token, id));
-    } catch (err) {
-      setError(err.message);
+      setBusy("");
     }
   }
+  const read = (n) => run(n._id, async () => {
+    setMessage(await api.get(`/admin/notifications/${n._id}/preview`));
+    setOpen(true);
+  });
+  const retry = (n) => run(n._id, async () => {
+    const { status } = await api.send("POST", `/admin/notifications/${n._id}/retry`);
+    if (status === "failed") toast.error("Sending failed again");
+    else toast.success(`Tried again: ${statusName(status).toLowerCase()}`);
+    loaded.reload();
+  });
+  const canRetry = (n) => ["failed", "pending", "disabled"].includes(n.status) && n.type !== "password_reset" && n.attempts < n.maxAttempts;
 
-  async function handleRetry(id) {
-    setError("");
-    setMessage("");
-    try {
-      const updated = await notificationsApi.retry(session.token, id);
-      setMessage(`Retry attempted: status is now ${updated.status}.`);
-      load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
+  const columns = [
+    { key: "subject", head: "Email", main: true, cell: (n) => <div><strong>{n.subject}</strong><small>To {n.recipient}</small></div> },
+    { key: "type", head: "Kind", cell: (n) => typeName(n.type) },
+    { key: "date", head: "Created", cell: (n) => asDateTime(n.createdAt) },
+    { key: "status", head: "Status", cell: (n) => <span><Status value={n.status}>{statusName(n.status)}</Status>{n.status === "failed" && <small> {n.attempts} of {n.maxAttempts} tries{n.lastErrorCategory && `, ${label(n.lastErrorCategory).toLowerCase()}`}</small>}</span> },
+    { key: "actions", head: "Actions", hideHead: true, align: "end", cell: (n) => (
+      <div className="admin-row-actions">
+        <button type="button" className="text-button" disabled={busy === n._id} onClick={() => read(n)} aria-label={`Read ${n.subject}`}>Read</button>
+        {canRetry(n) && <button type="button" className="text-button" disabled={busy === n._id} onClick={() => retry(n)} aria-label={`Try again: ${n.subject}`}>Try again</button>}
+      </div>
+    ) }
+  ];
   return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="page">
-        <p className="eyebrow">Outbox &amp; delivery</p>
-        <h1>Notifications</h1>
-      <div className="admin-links">
-        <Link className="text-button" to="/admin/analytics">Analytics</Link>
-        <Link className="text-button" to="/admin/orders">Orders</Link>
-        <Link className="text-button" to="/admin/catalog">Products</Link>
-        <Link className="text-button" to="/admin/coupons">Coupons</Link>
-        <Link className="text-button" to="/admin/reviews">Reviews</Link>
+    <>
+      <PageHead title="Notifications" note={data && MODES[data.emailMode]}><button type="button" className="button-secondary" onClick={loaded.reload} disabled={loaded.loading}>Refresh</button></PageHead>
+      <Views label="Email status" value={values.status} onChange={(status) => set({ status })} views={VIEWS} counts={counts} />
+      <div className="admin-filters">
+        <Select label="Kind of email" value={values.type} onChange={(type) => set({ type })} options={[["", "Every kind"], ...TYPES]} />
+        {active && <button type="button" className="text-button" onClick={clear}>Clear filters</button>}
       </div>
-
-      {data && (
-        <div className="analytics-disclaimer">
-          Active email mode: <strong>{data.emailMode}</strong>. Password reset links are redacted inside the outbox for account security.
-        </div>
-      )}
-
-      <div className="catalog-tools">
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter notifications by status"
-        >
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="preview">Preview</option>
-          <option value="sent">Sent</option>
-          <option value="failed">Failed</option>
-          <option value="disabled">Disabled</option>
-        </select>
-        <button type="button" className="preset-btn" onClick={load} disabled={loading}>
-          {loading ? "Loading…" : "Refresh"}
-        </button>
-      </div>
-
-      {error && <p className="form-error">{error}</p>}
-      {message && <p className="success-message">{message}</p>}
-
-      {data?.summary && (
-        <div className="admin-summary four-col">
-          <div><span>Previewed</span><strong>{data.summary.preview}</strong></div>
-          <div><span>Sent</span><strong>{data.summary.sent}</strong></div>
-          <div><span>Failed</span><strong>{data.summary.failed}</strong></div>
-          <div><span>Disabled</span><strong>{data.summary.disabled}</strong></div>
-        </div>
-      )}
-
-      <div className="cart-list">
-        {!loading && !data?.items?.length && (
-          <p className="lede">No notifications queued yet.</p>
-        )}
-        {data?.items?.map((item) => (
-          <div className="cart-row notification-row" key={item._id}>
-            <span>
-              <strong>{item.type}</strong> · {item.subject}
-              <br />
-              <small>
-                {item.recipient} · {new Date(item.createdAt).toLocaleString()} · Attempts: {item.attempts}/{item.maxAttempts}
-                {item.lastErrorCategory ? ` · Error: ${item.lastErrorCategory}` : ""}
-              </small>
-            </span>
-            <span className="match-chip">{item.status}</span>
-            <div className="notification-actions">
-              <button type="button" className="text-button" onClick={() => openPreview(item._id)}>
-                Preview
-              </button>
-              {["failed", "pending"].includes(item.status) && item.type !== "password_reset" && (
-                <button type="button" className="preset-btn" onClick={() => handleRetry(item._id)}>
-                  Retry
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {preview && (
-        <section className="admin-order-detail" aria-label="Notification preview">
-          <div className="section-head compact">
-            <div>
-              <p className="eyebrow">{preview.type} · {preview.status}</p>
-              <h2>{preview.subject}</h2>
-            </div>
-            <button type="button" className="text-button" onClick={() => setPreview(null)}>Close</button>
-          </div>
-          {preview.redacted && (
-            <p className="order-reference">Sensitive reset link content is redacted in the admin preview.</p>
-          )}
-          <pre className="notification-preview-text">{preview.previewText}</pre>
-        </section>
-      )}
-      </main>
-    </div>
+      <ListBody list={list} noun="emails" caption="Emails" columns={columns} rowKey={(n) => n._id} filtered={active} onClear={clear} onPage={(page) => set({ page })} empty={<Empty title="No emails yet" />} />
+      <Dialog open={open} title={message?.subject} onClose={() => setOpen(false)}>
+        {message && <>
+          <p>To {message.recipient}, {asDateTime(message.createdAt)}.{message.redacted && " The reset link is hidden, because anyone who has it can take over the account."}</p>
+          <pre className="admin-text" tabIndex={0} aria-label="Text of the email">{message.previewText || "This email was never written, because emails are switched off."}</pre>
+        </>}
+      </Dialog>
+    </>
   );
 }

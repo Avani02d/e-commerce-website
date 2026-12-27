@@ -171,7 +171,9 @@ export async function validateCoupon(req, res) {
 
 export async function listCouponsAdmin(_req, res) {
   const coupons = await Coupon.find().sort({ createdAt: -1 }).lean();
-  res.json(coupons);
+  const chosen = await Product.find({ _id: { $in: coupons.flatMap((c) => c.applicableProducts || []) } }).select("name").lean();
+  const names = new Map(chosen.map((p) => [String(p._id), { _id: String(p._id), name: p.name }]));
+  res.json(coupons.map((c) => ({ ...c, products: (c.applicableProducts || []).map((id) => names.get(String(id))).filter(Boolean) })));
 }
 
 export async function createCouponAdmin(req, res) {

@@ -345,7 +345,7 @@ export async function updateOrderStatus(req, res) {
   if (!order) return res.status(409).json({ message: "This order was changed meanwhile. Reload and try again" });
 
   if (cancelling) {
-    await restockOrderItems(order);
+    await restockOrderItems(order, req.user);
     await releaseCouponForOrder(order._id);
   }
   await recordAudit(req, {

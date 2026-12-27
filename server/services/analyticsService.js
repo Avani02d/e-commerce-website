@@ -21,14 +21,10 @@ export function parseDateRange(query = {}) {
     end.setUTCHours(23, 59, 59, 999);
     return { range, start, end };
   }
-  if (range === "7d") {
-    start = new Date(now.getTime() - 7 * 86400_000);
-    return { range, start, end };
-  }
-  if (range === "90d") {
-    start = new Date(now.getTime() - 90 * 86400_000);
-    return { range, start, end };
-  }
+  // Whole UTC days, today included, so no day in a report is cut in half.
+  const lastDays = (days) => new Date(Math.floor(now.getTime() / 86400_000) * 86400_000 - (days - 1) * 86400_000);
+  if (range === "7d") return { range, start: lastDays(7), end };
+  if (range === "90d") return { range, start: lastDays(90), end };
   if (range === "custom" && query.start && query.end) {
     const parsedStart = new Date(String(query.start));
     const parsedEnd = new Date(String(query.end));
@@ -45,8 +41,7 @@ export function parseDateRange(query = {}) {
     parsedEnd.setUTCHours(23, 59, 59, 999);
     return { range: "custom", start: parsedStart, end: parsedEnd };
   }
-  start = new Date(now.getTime() - 30 * 86400_000);
-  return { range: "30d", start, end };
+  return { range: "30d", start: lastDays(30), end };
 }
 
 export function orderPaise(orderExpr = "$total") {

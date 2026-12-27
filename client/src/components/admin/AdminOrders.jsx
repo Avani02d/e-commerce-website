@@ -1,234 +1,74 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import AdminSidebar from "./AdminSidebar.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { invoiceApi, orderApi } from "../../services/api";
+import { useToast } from "../../context/ToastContext.jsx";
+import { useAdminApi, useAdminArea, useAdminData, useFilters } from "./adminHooks.js";
+import { asDateTime, count, label, orderRef, paise, rupees } from "./format.js";
+import { Empty, ListBody, PageHead, SearchBox, Select, Status, Views } from "./ui.jsx";
+import { useOrderStep } from "./orderActions.js";
 
-const statuses = ["pending", "paid", "shipped", "delivered", "cancelled"];
+const DEFAULTS = { q: "", status: "", payment: "", method: "", from: "", to: "", sort: "newest" };
+const VIEWS = [["", "All"], ["pending", "Pending"], ["paid", "Paid"], ["shipped", "Shipped"], ["delivered", "Delivered"], ["cancelled", "Cancelled"]];
+const PAYMENTS = ["unpaid", "pending", "paid", "failed", "refund_pending", "refunded"];
 
 export default function AdminOrders() {
-  const { session } = useAuth();
-  const [orders, setOrders] = useState([]);
-  const [message, setMessage] = useState("");
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedOrder, setSelectedOrder] = useState(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const api = useAdminApi();
+  const toast = useToast();
+  const { refreshTodo } = useAdminArea();
+  const { values, set, active, clear } = useFilters(DEFAULTS);
+  const list = useAdminData("/admin/orders", values);
+  const changeStep = useOrderStep();
+  const [busy, setBusy] = useState("");
 
-  useEffect(() => {
-    if (session?.user.role === "admin") {
-      orderApi.adminList(session.token).then(setOrders).catch((error) => setMessage(error.message));
+  async function change(order, status) {
+    setBusy(order._id);
+    if (await changeStep(order, status)) {
+      await list.reload();
+      refreshTodo();
     }
-  }, [session]);
-
-  if (!session || session.user.role !== "admin") {
-    return (
-      <main className="page empty">
-        <p className="eyebrow">Admin</p>
-        <h1>Admin access required.</h1>
-        <Link className="button" to="/">
-          Back home
-        </Link>
-      </main>
-    );
+    setBusy("");
   }
-
-  async function changeStatus(id, status) {
-    setMessage("");
+  async function exportCsv() {
+    const dated = values.from || values.to;
+    const end = values.to || new Date().toISOString().slice(0, 10);
+    const start = values.from || new Date(new Date(end).getTime() - 365 * 86400_000).toISOString().slice(0, 10);
+    const range = dated ? { range: "custom", start, end } : { range: "90d" };
     try {
-      const updated = await orderApi.updateStatus(session.token, id, status);
-      setOrders((current) => current.map((order) => (order._id === updated._id ? updated : order)));
-      setSelectedOrder((current) => (current?._id === updated._id ? updated : current));
+      await api.download("/admin/analytics/export", { report: "orders", ...range }, "shopwise-orders.csv");
+      toast.success(dated ? "Exported the orders of these dates" : "Exported the orders of the last 90 days");
     } catch (error) {
-      setMessage(error.message);
+      toast.error(error.message);
     }
   }
 
-  async function viewOrder(id) {
-    setDetailLoading(true);
-    setMessage("");
-    try {
-      setSelectedOrder(await orderApi.adminGet(session.token, id));
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setDetailLoading(false);
-    }
-  }
-
-  const normalizedQuery = query.trim().toLowerCase();
-  const visibleOrders = orders.filter((order) => {
-    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
-    const searchable = `${order._id} ${order.user?.email || ""} ${order.user?.name || ""}`.toLowerCase();
-    return matchesStatus && (!normalizedQuery || searchable.includes(normalizedQuery));
-  });
-  const revenue = orders.reduce(
-    (sum, order) => sum + (order.status === "cancelled" ? 0 : order.total),
-    0
-  );
-  const openOrders = orders.filter(
-    (order) => !["delivered", "cancelled"].includes(order.status)
-  ).length;
-
+  const columns = [
+    { key: "ref", head: "Order", main: true, cell: (o) => <div><Link to={`/admin/orders/${o._id}`} aria-label={`View order ${orderRef(o._id)}`}>{orderRef(o._id)}</Link><small>{asDateTime(o.createdAt)}</small></div> },
+    { key: "customer", head: "Customer", cell: (o) => (o.user ? <Link className="text-button" to={`/admin/customers/${o.user._id}`}>{o.user.name}</Link> : "Deleted account") },
+    { key: "items", head: "Items", align: "end", cell: (o) => count(o.items.reduce((n, i) => n + i.quantity, 0)) },
+    { key: "payment", head: "Payment", cell: (o) => <span>{o.paymentStatus === "refund_pending" ? <Status value="refund_pending" /> : label(o.paymentStatus)}<small> {label(o.paymentMethod)}</small></span> },
+    { key: "total", head: "Total", align: "end", cell: (o) => rupees(o.total) },
+    { key: "status", head: "Status", cell: (o) => (o.nextStatuses.length ? (
+      <select className="admin-select" aria-label={`Status of order ${orderRef(o._id)}`} value={o.status} disabled={busy === o._id} onChange={(e) => change(o, e.target.value)}>
+        {[o.status, ...o.nextStatuses].map((s) => <option key={s} value={s}>{label(s)}</option>)}
+      </select>
+    ) : <Status value={o.status} />) }
+  ];
   return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="page">
-        <p className="eyebrow">Admin operations</p>
-        <h1>Orders</h1>
-        <div className="admin-links">
-        <Link className="text-button" to="/admin/analytics">
-          Analytics
-        </Link>
-        <Link className="text-button" to="/admin/catalog">
-          Manage products
-        </Link>
-        <Link className="text-button" to="/admin">
-          Add product
-        </Link>
-        <Link className="text-button" to="/admin/coupons">
-          Coupons
-        </Link>
-        <Link className="text-button" to="/admin/reviews">
-          Reviews
-        </Link>
-        <Link className="text-button" to="/admin/notifications">
-          Notifications
-        </Link>
+    <>
+      <PageHead title="Orders" note={list.data && `${paise(list.data.valuePaise)} in the orders below, without cancelled ones`}>
+        <button type="button" className="button-secondary" onClick={exportCsv}>Export orders</button>
+      </PageHead>
+      <Views label="Order status" value={values.status} onChange={(status) => set({ status })} views={VIEWS} counts={list.data?.counts} />
+      <div className="admin-filters">
+        <SearchBox label="Search order, customer or product" value={values.q} onChange={(q) => set({ q })} />
+        <Select label="Payment" value={values.payment} onChange={(payment) => set({ payment })} options={[["", "Any payment"], ...PAYMENTS.map((p) => [p, label(p)])]} />
+        <Select label="Payment method" value={values.method} onChange={(method) => set({ method })} options={[["", "Any method"], ["cod", "Cash on delivery"], ["online", "Online"]]} />
+        <Select label="Sort orders" value={values.sort} onChange={(sort) => set({ sort })} options={[["newest", "Newest first"], ["oldest", "Oldest first"], ["total-high", "Highest total"], ["total-low", "Lowest total"]]} />
+        <div className="admin-dates"><label className="admin-date">From <input type="date" value={values.from} max={values.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
+        <label className="admin-date">To <input type="date" value={values.to} min={values.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label></div>
+        {active && <button type="button" className="text-button" onClick={clear}>Clear filters</button>}
       </div>
-      {message && <p className="form-error">{message}</p>}
-      <div className="admin-summary">
-        <div>
-          <span>Total orders</span>
-          <strong>{orders.length}</strong>
-        </div>
-        <div>
-          <span>Net revenue</span>
-          <strong>₹{revenue.toLocaleString("en-IN")}</strong>
-        </div>
-        <div>
-          <span>Open orders</span>
-          <strong>{openOrders}</strong>
-        </div>
-      </div>
-      <div className="catalog-tools">
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search order or customer"
-          aria-label="Search orders"
-        />
-        <select
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-          aria-label="Filter orders by status"
-        >
-          <option value="all">All statuses</option>
-          {statuses.map((status) => (
-            <option key={status}>{status}</option>
-          ))}
-        </select>
-      </div>
-      <div className="cart-list">
-        {!orders.length && !message && <p className="lede">No orders yet.</p>}
-        {orders.length > 0 && !visibleOrders.length && <p className="lede">No matching orders.</p>}
-        {visibleOrders.map((order) => (
-          <div className="cart-row" key={order._id}>
-            <button
-              className="text-button"
-              onClick={() => viewOrder(order._id)}
-              aria-label={`View order ${order._id.slice(-6)}`}
-            >
-              #{order._id.slice(-6)}
-            </button>
-            <span>{order.user?.email || "Customer"}</span>
-            <strong>₹{order.total.toLocaleString("en-IN")}</strong>
-            <select
-              value={order.status}
-              onChange={(event) => changeStatus(order._id, event.target.value)}
-              aria-label={`Status for order ${order._id.slice(-6)}`}
-            >
-              {statuses.map((status) => (
-                <option key={status}>{status}</option>
-              ))}
-            </select>
-          </div>
-        ))}
-      </div>
-      {detailLoading && <p className="lede">Loading order details…</p>}
-      {selectedOrder && (
-        <section className="admin-order-detail" aria-labelledby="admin-order-detail-title">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Order #{selectedOrder._id.slice(-8)}</p>
-              <h2 id="admin-order-detail-title">Customer order</h2>
-            </div>
-            <button className="text-button" onClick={() => setSelectedOrder(null)}>
-              Close
-            </button>
-          </div>
-          <p className="lede">
-            {selectedOrder.user?.name || "Customer"} · {selectedOrder.user?.email || "No email"} ·{" "}
-            {selectedOrder.status}
-            {selectedOrder.paymentStatus ? ` · Payment: ${selectedOrder.paymentStatus}` : ""}
-            {selectedOrder.paymentMethod ? ` (${selectedOrder.paymentMethod})` : ""}
-          </p>
-          {selectedOrder.shippingAddress && (
-            <p>
-              {selectedOrder.shippingAddress.name}
-              <br />
-              {selectedOrder.shippingAddress.line1}
-              {selectedOrder.shippingAddress.line2 && (
-                <>
-                  <br />
-                  {selectedOrder.shippingAddress.line2}
-                </>
-              )}
-              <br />
-              {selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.postalCode}
-            </p>
-          )}
-          <div className="cart-list">
-            {selectedOrder.items.map((item, index) => (
-              <div className="cart-row" key={`${item.product}-${index}`}>
-                <span>
-                  {item.name} × {item.quantity}
-                </span>
-                <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
-                <span>₹{item.price.toLocaleString("en-IN")} each</span>
-              </div>
-            ))}
-          </div>
-          <div className="cart-total">
-            <span>Total</span>
-            <strong>₹{selectedOrder.total.toLocaleString("en-IN")}</strong>
-          </div>
-          <div className="admin-links">
-            <button
-              type="button"
-              className="preset-btn"
-              onClick={async () => {
-                try {
-                  const blob = await invoiceApi.download(session.token, selectedOrder._id);
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = `shopwise-order-${selectedOrder._id.slice(-8).toLowerCase()}.pdf`;
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  URL.revokeObjectURL(url);
-                } catch (err) {
-                  setMessage(err.message);
-                }
-              }}
-            >
-              Download PDF summary
-            </button>
-          </div>
-        </section>
-      )}
-      </main>
-    </div>
+      <ListBody list={list} noun="orders" caption="Orders" columns={columns} rowKey={(o) => o._id} filtered={active} onClear={clear} onPage={(page) => set({ page })}
+        empty={<Empty title="No orders yet"><p>They appear here as soon as a customer checks out.</p></Empty>} />
+    </>
   );
 }
