@@ -24,11 +24,29 @@ export function withViewTransition(kind, change) {
 
 /** A copy of the product photo travels to the bag button, so it is clear where the item went. */
 export function flyToCart(source) {
-  const bag = document.querySelector(".drawer-bag-btn");
-  if (!source || !bag || isReduced() || !source.animate) return;
+  fly(source, document.querySelector(".drawer-bag-btn"), { endScale: 0.14, endOpacity: 0.2 });
+}
+
+/** The product photo shrinks into its place in the comparison tray. Call right after adding it. */
+export function flyToTray(source, id) {
+  if (!source || isReduced()) return;
+  // The tray is drawn by React after the click, so its new entry exists one frame later.
+  requestAnimationFrame(() => {
+    const place = document.querySelector(`.compare-chip[data-id="${CSS.escape(String(id))}"] img`);
+    if (!place) return;
+    // The tray may still be rising; aim at where it will rest.
+    const tray = place.closest(".compare-tray");
+    const rising = new DOMMatrixReadOnly(getComputedStyle(tray).transform).m42;
+    fly(source, place, { endScale: "fit", endOpacity: 1, shiftY: -rising });
+    place.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 480 });
+  });
+}
+
+function fly(source, target, { endScale, endOpacity, shiftY = 0 }) {
+  if (!source || !target || isReduced() || !source.animate) return;
   const from = source.getBoundingClientRect();
-  const to = bag.getBoundingClientRect();
-  if (!from.width || from.bottom < 0 || from.top > window.innerHeight) return;
+  const to = target.getBoundingClientRect();
+  if (!from.width || !to.width || from.bottom < 0 || from.top > window.innerHeight) return;
 
   const size = Math.min(from.width, 132);
   const x = from.left + (from.width - size) / 2;
@@ -41,13 +59,13 @@ export function flyToCart(source) {
   document.body.appendChild(ghost);
 
   const dx = to.left + to.width / 2 - (x + size / 2);
-  const dy = to.top + to.height / 2 - (y + size / 2);
+  const dy = to.top + shiftY + to.height / 2 - (y + size / 2);
   ghost
     .animate(
       [
         { transform: "none", opacity: 1 },
         { transform: `translate(${dx * 0.55}px, ${dy * 0.8 - 24}px) scale(0.5)`, opacity: 1, offset: 0.55 },
-        { transform: `translate(${dx}px, ${dy}px) scale(0.14)`, opacity: 0.2 }
+        { transform: `translate(${dx}px, ${dy}px) scale(${endScale === "fit" ? to.width / size : endScale})`, opacity: endOpacity }
       ],
       { duration: 520, easing: EASE }
     )

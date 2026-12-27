@@ -23,16 +23,24 @@ export default function useGridFlip(reduced) {
     places.current = after;
     if (reduced || before.size === 0) return;
 
-    for (const el of items) {
+    // Products added below an unchanged list arrive as one short group, first to last.
+    const appended = items.length > before.size && items.slice(0, before.size).every((el) => {
+      const was = before.get(el.dataset.flipId);
+      const is = after.get(el.dataset.flipId);
+      return was && was.left === is.left && was.top === is.top;
+    });
+    items.forEach((el, i) => {
       const from = before.get(el.dataset.flipId);
       const to = after.get(el.dataset.flipId);
-      if (from && from.left === to.left && from.top === to.top) continue;
+      if (from && from.left === to.left && from.top === to.top) return;
       el.getAnimations().filter((a) => a.id === "flip").forEach((a) => a.cancel());
       const frames = from
         ? [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: "none" }]
         : [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }];
-      el.animate(frames, { id: "flip", duration: from ? 320 : 240, easing: EASE });
-    }
+      const nth = Math.min(i - before.size, 5);
+      const delay = appended ? nth * 34 - nth * nth * 2 : 0; // shrinking gaps, 120 ms at most
+      el.animate(frames, { id: "flip", duration: from ? 320 : 240, delay, fill: "backwards", easing: EASE });
+    });
   });
 
   return ref;

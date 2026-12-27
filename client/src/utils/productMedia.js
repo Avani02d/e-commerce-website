@@ -78,6 +78,19 @@ export function pickFeatured(items, count) {
   return [...new Set([...first, ...ready, ...items])].slice(0, count);
 }
 
+/** Four products of different kinds with pictures, without the one that already fills the hero. */
+export function pickShowcase(items, hero) {
+  const kinds = new Set([hero?.family || hero?.id]);
+  const picks = items.filter((p) => {
+    const kind = p.family || p.id;
+    if (p.id === hero?.id || isWaitingForImages(p) || !getPrimaryImage(p) || kinds.has(kind)) return false;
+    kinds.add(kind);
+    return true;
+  });
+  // Products that can also be opened in 3D come first.
+  return [...picks.filter(modelKeyOf), ...picks.filter((p) => !modelKeyOf(p))].slice(0, 4);
+}
+
 export function getPrimaryImage(product) {
   const gallery = getProductGallery(product);
   const primary = gallery.find((img) => img.isPrimary);
@@ -91,8 +104,18 @@ export function getSecondaryImage(product) {
   return gallery.find((img) => img.url !== primary?.url) || gallery[1] || null;
 }
 
-export function hasVerified3DModel(product) {
-  return String(product?.name || "").trim().toLowerCase() === "studio wireless headphones";
+/** Products with a 3D model, by catalog key. Products stored before v4.1.0 have no key yet, so the name works too. */
+const WITH_MODEL = {
+  "studio-wireless-headphones": "studio wireless headphones",
+  "ceramic-pour-over-mug": "ceramic pour-over mug",
+  "minimal-desk-lamp": "minimal desk lamp"
+};
+
+/** Which 3D model belongs to this product, or "" when there is none. */
+export function modelKeyOf(product) {
+  if (product?.catalogKey) return product.catalogKey in WITH_MODEL ? product.catalogKey : "";
+  const name = String(product?.name || "").trim().toLowerCase();
+  return Object.keys(WITH_MODEL).find((key) => WITH_MODEL[key] === name) || "";
 }
 
 export function getProductTone(product) {

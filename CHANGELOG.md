@@ -8,6 +8,10 @@
 - Comparison by family: shaded differences, "differences only", advantages and drawbacks taken from values, a match for the shopper's own priorities, links that can be shared.
 - Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
 - Prompts, manifest and import tool for 78 product images (`assets/product-images`).
+- 3D models of the Ceramic Pour-Over Mug and the Minimal Desk Lamp, built from their product images. The lamp's light and shade can be operated.
+- Homepage showcase of four products, moved only by the visitor.
+- Motion that shows what changed: department pictures follow the cursor, new products arrive as a group, the photo shrinks into the comparison tray, quantities and totals roll. All of it is instant with reduced motion.
+- The image import reports studio pictures with a tinted background or too little space around the product.
 
 ### Changed
 - `seed:products` only reports unless `--apply` is given, and refuses other computers' databases without their name.

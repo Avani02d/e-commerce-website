@@ -54,9 +54,8 @@
   .product-tile:has(.product-media:hover, a:focus-visible) .product-photo.secondary { clip-path: inset(0); }
   .quickview-fab { opacity: 0; }
   .product-tile:is(:hover, :focus-within) .quickview-fab { opacity: 1; }
-  .category-card { overflow: hidden; }
-  .category-card img { transition: clip-path 420ms var(--ease); clip-path: inset(0); }
-  .category-card:hover img { clip-path: inset(10px); }
+  :root:not([data-motion="reduced"]) .category-card img { transition: transform 420ms var(--ease); }
+  :root:not([data-motion="reduced"]) .category-card:hover img { transform: translate(calc(var(--look-x, 0) * 18px), calc(var(--look-y, 0) * 18px)) scale(1.07); }
   .detail-zoom-trigger:hover img { transform: scale(1.75); }
 }
 @media (hover: none) {
@@ -103,3 +102,18 @@
 @keyframes theme-open { from { clip-path: circle(0 at var(--reveal-x, 100%) var(--reveal-y, 0)); } to { clip-path: circle(150vmax at var(--reveal-x, 100%) var(--reveal-y, 0)); } }
 [data-transition="theme"]::view-transition-old(root) { animation: none; }
 [data-transition="theme"]::view-transition-new(root) { mix-blend-mode: normal; animation: theme-open 560ms var(--ease-move); }
+
+/* Showcase: the words follow the picture. */
+@keyframes copy-in { from { opacity: 0; } }
+.showcase-product[data-turn] { animation: copy-in 240ms ease 90ms backwards; }
+
+/* Numbers that change roll to the new value. The old digit is drawn by CSS, so text and tests only see the new one. */
+.roll { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roll-digit { position: relative; display: inline-block; overflow: hidden; overflow: clip; }
+.roll-digit > span { display: inline-block; }
+.roll-digit[data-old]::before { content: attr(data-old); position: absolute; inset: 0; text-align: center; animation: roll-out 280ms var(--ease) forwards; }
+.roll-digit[data-old] > span { animation: roll-in 280ms var(--ease); }
+.roll[data-dir="up"] { --roll: 1; }
+.roll[data-dir="down"] { --roll: -1; }
+@keyframes roll-in { from { transform: translateY(calc(var(--roll) * 100%)); } }
+@keyframes roll-out { to { transform: translateY(calc(var(--roll) * -100%)); } }

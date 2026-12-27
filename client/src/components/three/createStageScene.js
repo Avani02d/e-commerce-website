@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import * as headphones from "./buildHeadphones.js";
 import { rememberSlowDevice } from "../../utils/device.js";
 import { cancellable, prepareProduct, SLOW_FRAME_MS, timeFrame } from "./prepareProduct.js";
 
@@ -28,6 +29,7 @@ async function build({ host, photo, state, coarse, onLost }, status, cleanups) {
   const stopped = () => status.disposed || status.lost;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
   const prepared = await prepareProduct({
+    source: headphones,
     attach: (canvas) => host.appendChild(canvas),
     camera,
     coarse,

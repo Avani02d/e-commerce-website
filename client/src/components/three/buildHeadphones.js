@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { contactShadow, gridGeometry, heightTexture, mergeByMaterial, seeded, smoothProfile } from "./shared.js";
 
 /**
  * Studio Wireless Headphones, modelled in code from the two catalog photographs
@@ -8,7 +9,7 @@ import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/Buff
  *
  * Axes: x = ear to ear, y = up, z = front (positive) to back. The cups rest on y = FLOOR_Y.
  */
-export const FLOOR_Y = -1.24;
+const FLOOR_Y = -1.24;
 
 const OVAL = 1.2; // cup height divided by cup width
 const CUP_CENTER = new THREE.Vector3(0.695, -0.622, 0);
@@ -19,40 +20,6 @@ const DETAIL = {
   high: { lathe: 97, cushion: 289, cushionRows: 44, bandCols: 49, crown: 80, arm: 40, creases: 74, creaseWidth: 1, grain: 192 },
   low: { lathe: 65, cushion: 145, cushionRows: 24, bandCols: 29, crown: 36, arm: 18, creases: 38, creaseWidth: 2, grain: 128 }
 };
-
-/** Deterministic pseudo-random values, so every visit renders the same product. */
-function seeded(seed) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-/** Greyscale height map drawn from a per-pixel function that returns 0..1. */
-function heightTexture(size, fn, repeatX, repeatY) {
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const v = Math.max(0, Math.min(255, Math.round(fn(x / size, y / size) * 255)));
-      const i = (y * size + x) * 4;
-      data[i] = v;
-      data[i + 1] = v;
-      data[i + 2] = v;
-      data[i + 3] = 255;
-    }
-  }
-  const tex = new THREE.DataTexture(data, size, size);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.anisotropy = 4;
-  tex.repeat.set(repeatX, repeatY);
-  tex.needsUpdate = true;
-  return tex;
-}
 
 /** Tileable leather pebble: distance to the borders between scattered cells. */
 function leatherGrain(cells, seed) {
@@ -79,45 +46,6 @@ function leatherGrain(cells, seed) {
   };
 }
 
-/** Joins the first and last column normals of a wrapped surface so no seam shows. */
-function weldNormals(geometry, rows, cols) {
-  const n = geometry.attributes.normal;
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  for (let r = 0; r < rows; r += 1) {
-    const i = r * cols;
-    const j = i + cols - 1;
-    a.fromBufferAttribute(n, i).add(b.fromBufferAttribute(n, j)).normalize();
-    n.setXYZ(i, a.x, a.y, a.z);
-    n.setXYZ(j, a.x, a.y, a.z);
-  }
-}
-
-function gridGeometry(rows, cols, vertex, flip = false) {
-  const position = new Float32Array(rows * cols * 3);
-  const uv = new Float32Array(rows * cols * 2);
-  const index = [];
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const i = r * cols + c;
-      position.set(vertex(r, c), i * 3);
-      uv[i * 2] = c / (cols - 1);
-      uv[i * 2 + 1] = r / (rows - 1);
-      if (r < rows - 1 && c < cols - 1) {
-        if (flip) index.push(i + cols, i + cols + 1, i + 1, i + cols, i + 1, i);
-        else index.push(i, i + 1, i + cols, i + 1, i + cols + 1, i + cols);
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(position, 3));
-  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  weldNormals(g, rows, cols);
-  return g;
-}
-
 /** Revolves a [radius, outward] profile around the cup axis into an oval. */
 function ovalLathe(profile, side, { cols, displace = null, oval = () => OVAL }) {
   return gridGeometry(
@@ -131,12 +59,6 @@ function ovalLathe(profile, side, { cols, displace = null, oval = () => OVAL }) 
     },
     side < 0
   );
-}
-
-function smoothProfile(points, count) {
-  return new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y)))
-    .getSpacedPoints(count - 1)
-    .map((p) => [p.x, p.y]);
 }
 
 /** Path of the band, from the bottom of the right arm over the crown to the left arm. */
@@ -347,85 +269,8 @@ function* buildCup(side, mats, yokeGeo, q) {
 }
 
 /** Soft contact shadow: one tight pool under each cup and a wide, faint one between them. */
-function contactShadow() {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const pool = (x, y, rx, ry, alpha) => {
-    ctx.save();
-    ctx.translate(x * size, y * size);
-    ctx.scale(rx * size, ry * size);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, `rgba(22,19,17,${alpha})`);
-    g.addColorStop(0.35, `rgba(22,19,17,${alpha * 0.55})`);
-    g.addColorStop(0.7, `rgba(22,19,17,${alpha * 0.12})`);
-    g.addColorStop(1, "rgba(22,19,17,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-  };
-  pool(0.5, 0.5, 0.46, 0.3, 0.2);
-  for (const x of [-1, 1]) {
-    pool(0.5 + x * 0.16, 0.5, 0.14, 0.18, 0.42);
-    pool(0.5 + x * 0.158, 0.5, 0.08, 0.07, 0.7);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const plane = new THREE.Mesh(
-    new THREE.PlaneGeometry(4, 4),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })
-  );
-  plane.rotation.x = -Math.PI / 2;
-  plane.position.y = FLOOR_Y;
-  plane.name = "ContactShadow";
-  return plane;
-}
-
-/** Flattens the parts into one mesh per material: the product is rigid, so eight draws replace thirty. */
-function* mergeByMaterial(parts) {
-  parts.updateMatrixWorld(true);
-  const groups = new Map();
-  parts.traverse((o) => {
-    if (!o.isMesh) return;
-    const g = o.geometry.clone();
-    if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
-    g.applyMatrix4(o.matrixWorld);
-    if (o.matrixWorld.determinant() < 0) {
-      // A mirrored part needs its triangles turned round again.
-      const index = g.index;
-      for (let i = 0; i < index.count; i += 3) {
-        const a = index.getX(i);
-        index.setX(i, index.getX(i + 2));
-        index.setX(i + 2, a);
-      }
-    }
-    if (!groups.has(o.material)) groups.set(o.material, []);
-    groups.get(o.material).push(g);
-  });
-  parts.traverse((o) => o.geometry?.dispose());
-  const meshes = [];
-  for (const [material, list] of groups) {
-    yield;
-    const mesh = new THREE.Mesh(mergeGeometries(list), material);
-    list.forEach((g) => g.dispose());
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    meshes.push(mesh);
-  }
-  return meshes;
-}
-
-/** Points on the product that hotspots attach to, with the direction each one faces. */
-export const ANCHORS = {
-  cushion: { position: [-0.4, -0.5, 0.52], normal: [0.12, 0.1, 0.99] },
-  microphone: { position: [0.713, -0.917, 0.45], normal: [0.1, -0.3, 0.95] }
-};
-
 /** Builds the product in small steps, so a caller can let the page respond in between. */
-export function* headphoneSteps({ detail = "high" } = {}) {
+export function* steps({ detail = "high" } = {}) {
   const q = DETAIL[detail] || DETAIL.high;
   const root = new THREE.Group();
   const mats = createMaterials(q);
@@ -496,29 +341,10 @@ export function* headphoneSteps({ detail = "high" } = {}) {
   const product = new THREE.Group();
   product.name = "StudioWirelessHeadphones";
   product.add(...(yield* mergeByMaterial(root)));
-  const shadow = contactShadow();
+  const shadow = contactShadow(FLOOR_Y, [
+    [0, 0, 0.46, 0.3, 0.2],
+    ...[-1, 1].flatMap((x) => [[x * 0.16, 0, 0.14, 0.18, 0.42], [x * 0.158, 0, 0.08, 0.07, 0.7]])
+  ]);
   if (shadow) product.add(shadow);
   return product;
-}
-
-/** Builds the product in one go. */
-export function buildStudioHeadphones(options) {
-  const steps = headphoneSteps(options);
-  let step = steps.next();
-  while (!step.done) step = steps.next();
-  return step.value;
-}
-
-export function disposeObject(root) {
-  const textures = new Set();
-  const materials = new Set();
-  root.traverse((obj) => {
-    obj.geometry?.dispose();
-    for (const m of [obj.material].flat().filter(Boolean)) {
-      materials.add(m);
-      for (const value of Object.values(m)) if (value?.isTexture) textures.add(value);
-    }
-  });
-  textures.forEach((t) => t.dispose());
-  materials.forEach((m) => m.dispose());
 }
