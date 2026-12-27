@@ -1,1 +1,37 @@
-{}
+{
+  "trail-grip-sneakers": [
+    {
+      "file": "trail-grip-sneakers-1",
+      "view": "studio",
+      "alt": "Trail Grip Sneakers in olive with charcoal soles and copper heel loops",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "89267b3080cc9861e012da1fb12e106371b91be9a66d84972b5ac0f08d6a2201"
+    },
+    {
+      "file": "trail-grip-sneakers-2",
+      "view": "detail",
+      "alt": "Sole of a Trail Grip Sneaker with deep V-shaped rubber lugs",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "f175d6bbc460dfcf14122d1b896937c9d6ed4f728c038e2f4d11b90a4360d280"
+    },
+    {
+      "file": "trail-grip-sneakers-3",
+      "view": "lifestyle",
+      "alt": "Trail Grip Sneakers on a damp rock beside a forest path",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "a6ce3ad0f4a037d4ad9f790b9a296aa30bc094dfb576781053d5ea47d9816d70"
+    }
+  ]
+}

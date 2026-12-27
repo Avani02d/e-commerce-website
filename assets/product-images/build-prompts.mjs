@@ -8,7 +8,8 @@ const check = process.argv.includes("--check");
 const VIEWS = ["studio", "detail", "lifestyle"];
 export const RULES = { masterMin: 1024, aspect: "1:1", widths: [480, 800, 1024], incoming: ["png", "jpg", "jpeg", "webp"], output: "webp" };
 
-const STUDIO = "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.";
+const STUDIO = "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.";
+const FRAMING = "The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.";
 const HOME = "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.";
 const NEVER = "The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.";
 
@@ -33,6 +34,7 @@ const images = fresh.flatMap((product) => {
       `Colours: ${brief.colours.join("; ")}.`,
       `Picture: ${shot.view}`,
       `Camera: ${shot.camera}.`,
+      ...(view === "studio" ? [`Framing: ${FRAMING}`] : []),
       `Light and background: ${view === "lifestyle" ? HOME : STUDIO}`,
       NEVER
     ].join("\n");
