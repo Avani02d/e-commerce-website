@@ -4,6 +4,7 @@ import { useToast } from "../../context/ToastContext.jsx";
 import useDialogFocus from "../../hooks/useDialogFocus.js";
 import usePresence from "../../hooks/usePresence.js";
 import { getPrimaryImage, getProductTone } from "../../utils/productMedia.js";
+import { lineName } from "../../utils/variants.js";
 import { IconArrowRight, IconBag, IconClose, IconTrash } from "../common/Icons.jsx";
 
 export default function CartDrawer({ open, onClose }) {
@@ -56,7 +57,7 @@ export default function CartDrawer({ open, onClose }) {
                 const img = getPrimaryImage(item);
                 return (
                   <div className="drawer-item" key={item.id}>
-                    <Link to={`/products/${item.id}`} className="drawer-thumb" onClick={onClose}>
+                    <Link to={`/products/${item.productId || item.id}`} className="drawer-thumb" onClick={onClose}>
                       {img ? (
                         <img src={img.url} alt={img.alt || item.name} />
                       ) : (
@@ -64,8 +65,8 @@ export default function CartDrawer({ open, onClose }) {
                       )}
                     </Link>
                     <div className="drawer-item-body">
-                      <Link to={`/products/${item.id}`} className="drawer-item-name" onClick={onClose}>
-                        {item.name}
+                      <Link to={`/products/${item.productId || item.id}`} className="drawer-item-name" onClick={onClose}>
+                        {lineName(item)}
                       </Link>
                       <span className="drawer-item-price">₹{item.price.toLocaleString("en-IN")}</span>
                       <div className="drawer-item-controls">
@@ -73,7 +74,7 @@ export default function CartDrawer({ open, onClose }) {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            aria-label={`Decrease quantity for ${item.name}`}
+                            aria-label={`Decrease quantity for ${lineName(item)}`}
                           >
                             −
                           </button>
@@ -81,7 +82,7 @@ export default function CartDrawer({ open, onClose }) {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            aria-label={`Increase quantity for ${item.name}`}
+                            aria-label={`Increase quantity for ${lineName(item)}`}
                           >
                             +
                           </button>
@@ -91,9 +92,9 @@ export default function CartDrawer({ open, onClose }) {
                           className="drawer-remove"
                           onClick={() => {
                             remove(item.id);
-                            toast.info(`Removed ${item.name}`);
+                            toast.info(`Removed ${lineName(item)}`);
                           }}
-                          aria-label={`Remove ${item.name}`}
+                          aria-label={`Remove ${lineName(item)}`}
                         >
                           <IconTrash size={15} />
                         </button>

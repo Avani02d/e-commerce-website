@@ -15,6 +15,8 @@ import { productsApi, recommendationsApi } from "../services/api";
 import { getPrimaryImage, getProductGallery, getProductTone, hasVerified3DModel, isWaitingForImages, responsiveImage } from "../utils/productMedia.js";
 
 const ProductModelViewer = lazy(() => import("../components/three/ProductModelViewer.jsx"));
+import OptionPicker from "../components/product/OptionPicker.jsx";
+import { firstOption, hasOptions, priceLabel } from "../utils/variants.js";
 import ImagePlaceholder from "../components/product/ImagePlaceholder.jsx";
 import {
   IconArrowRight,
@@ -72,6 +74,7 @@ export default function ProductDetailsPage() {
   const requestedView = new URLSearchParams(search).get("view") === "3d" ? "3d" : "photos";
   const [viewMode, setViewMode] = useState(requestedView);
   const [qty, setQty] = useState(1);
+  const [optionId, setOptionId] = useState(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef(null);
   const photoRef = useRef(null);
@@ -83,6 +86,7 @@ export default function ProductDetailsPage() {
     setActiveImageIdx(0);
     setViewMode(requestedView);
     setQty(1);
+    setOptionId(null);
     setLightboxOpen(false);
     setSimilar([]);
     setTurn({ from: "", dir: "" });
@@ -163,7 +167,9 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const maxStock = Number.isFinite(product.stock) ? product.stock : 10;
+  const option = product.variants?.find((v) => v._id === optionId) || firstOption(product);
+  const { price, stock } = option || product;
+  const maxStock = Number.isFinite(stock) ? stock : 10;
   const outOfStock = maxStock < 1;
   // Typed values first, then free-text ones that say something new.
   const typedRows = (product.specRows || []).map((row) => [row.label, row.text]);
@@ -202,10 +208,10 @@ export default function ProductDetailsPage() {
   function handleAddToCart() {
     if (outOfStock) return;
     for (let i = 0; i < qty; i += 1) {
-      add(product);
+      add(product, option);
     }
     flyToCart(photoRef.current);
-    toast.success(`Added ${qty} × ${product.name} to cart`);
+    toast.success(`Added ${qty} × ${product.name}${option ? ` (${option.name})` : ""} to cart`);
   }
 
   return (
@@ -324,7 +330,7 @@ export default function ProductDetailsPage() {
           <h1>{product.name}</h1>
 
           <div className="detail-meta-bar">
-            <strong className="detail-price">₹{product.price.toLocaleString("en-IN")}</strong>
+            <strong className="detail-price">₹{price.toLocaleString("en-IN")}</strong>
             {product.ratingCount > 0 && (
               <span className="rating-pill">
                 <IconStar size={14} filled />
@@ -334,7 +340,7 @@ export default function ProductDetailsPage() {
           </div>
 
           <p className={`stock-pill ${outOfStock ? "out" : maxStock <= 5 ? "low" : "in"}`}>
-            {outOfStock ? "Currently out of stock" : `${product.stock} available`}
+            {outOfStock ? "Currently out of stock" : `${stock} available`}
           </p>
 
           <p className="detail-description">
@@ -348,6 +354,8 @@ export default function ProductDetailsPage() {
               ))}
             </ul>
           )}
+
+          {option && <OptionPicker product={product} value={option} onChange={(next) => { setOptionId(next._id); setQty(1); }} />}
 
           <div className="detail-purchase-box">
             <div className="qty-stepper" aria-label="Select quantity">
@@ -459,8 +467,8 @@ export default function ProductDetailsPage() {
                       <p className="rec-reason">{item.reason}</p>
                     </div>
                     <div className="product-price">
-                      <strong>₹{item.price.toLocaleString("en-IN")}</strong>
-                      <button
+                      <strong>{priceLabel(item)}</strong>
+                      {hasOptions(item) ? <Link to={`/products/${item.id}`}>Options</Link> : <button
                         type="button"
                         onClick={() => {
                           add(item);
@@ -469,7 +477,7 @@ export default function ProductDetailsPage() {
                         disabled={item.stock < 1}
                       >
                         {item.stock < 1 ? "Sold out" : "Add"}
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </article>
@@ -482,8 +490,8 @@ export default function ProductDetailsPage() {
       {/* Sticky mobile purchase bar */}
       <div className="mobile-buy-bar" aria-label="Quick purchase bar">
         <div>
-          <small>{product.name}</small>
-          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+          <small>{product.name}{option ? ` (${option.name})` : ""}</small>
+          <strong>₹{price.toLocaleString("en-IN")}</strong>
         </div>
         <button type="button" className="button" onClick={handleAddToCart} disabled={outOfStock}>
           {outOfStock ? "Sold out" : "Add to cart"}

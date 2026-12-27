@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
 import { useCompare } from "./context/CompareContext.jsx";
@@ -7,7 +7,6 @@ import { useMotion } from "./context/MotionContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import { useToast } from "./context/ToastContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
-import AdminSidebar from "./components/admin/AdminSidebar.jsx";
 import CartDrawer from "./components/cart/CartDrawer.jsx";
 import useDialogFocus from "./hooks/useDialogFocus.js";
 import Chatbot from "./components/assistant/Chatbot.jsx";
@@ -35,12 +34,15 @@ import QuickViewModal from "./components/product/QuickViewModal.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
 import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, hasVerified3DModel, HERO_IMAGE, isWaitingForImages, pickFeatured, responsiveImage } from "./utils/productMedia.js";
+import { hasOptions, lineName, orderLine, priceLabel } from "./utils/variants.js";
 import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
 const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout.jsx"));
+const AdminProductFormPage = lazy(() => import("./components/admin/AdminProductFormPage.jsx"));
 const AdminOrders = lazy(() => import("./components/admin/AdminOrders.jsx"));
 const AdminAnalyticsPage = lazy(() => import("./components/admin/AdminAnalyticsPage.jsx"));
 const AdminCatalogPage = lazy(() => import("./components/admin/AdminCatalogPage.jsx"));
@@ -238,7 +240,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
             <NavLink to="/wishlist">
               Wishlist{wishlistItems.length > 0 && <b className="nav-count-dot" aria-label={`${wishlistItems.length} saved`}>{wishlistItems.length}</b>}
             </NavLink>
-            {session?.user?.role === "admin" && <NavLink to="/admin/analytics">Admin</NavLink>}
+            {session?.user?.role === "admin" && <NavLink to="/admin">Admin</NavLink>}
           </DesktopNav>
 
           <div className="topbar-actions">
@@ -282,7 +284,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
               <NavLink to="/orders" onClick={() => setMobileMenuOpen(false)}>Orders</NavLink>
               <NavLink to="/account" onClick={() => setMobileMenuOpen(false)}>Account</NavLink>
               {session?.user?.role === "admin" && (
-                <NavLink to="/admin/analytics" onClick={() => setMobileMenuOpen(false)}>Admin Suite</NavLink>
+                <NavLink to="/admin" onClick={() => setMobileMenuOpen(false)}>Admin Suite</NavLink>
               )}
             </nav>
             <div className="mobile-nav-foot">
@@ -333,6 +335,11 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
 
   function handleAdd() {
     if (outOfStock) return;
+    if (hasOptions(product)) {
+      if (onQuickView) onQuickView(product);
+      else navigate(productPath);
+      return;
+    }
     add(product);
     flyToCart(photoRef.current);
     toast.success(`Added ${product.name} to cart`);
@@ -455,14 +462,14 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
         </div>
 
         <div className="product-price">
-          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+          <strong>{priceLabel(product)}</strong>
           <button
             type="button"
             className={`add-btn ${addedPulse ? "is-added" : ""}`}
             onClick={handleAdd}
             disabled={outOfStock}
           >
-            {outOfStock ? "Sold out" : addedPulse ? "Added" : "Add"}
+            {outOfStock ? "Sold out" : hasOptions(product) ? "Options" : addedPulse ? "Added" : "Add"}
           </button>
         </div>
       </div>
@@ -957,11 +964,11 @@ function Cart() {
                 return (
                   <div className="cart-row" key={item.id}>
                     <div className="cart-item-info">
-                      <Link to={`/products/${item.id}`} className="cart-thumb">
+                      <Link to={`/products/${item.productId || item.id}`} className="cart-thumb">
                         {img ? <img src={img.url} alt={item.name} /> : <div className={`thumb-fallback ${getProductTone(item)}`} />}
                       </Link>
                       <div>
-                        <Link to={`/products/${item.id}`} className="cart-item-title">{item.name}</Link>
+                        <Link to={`/products/${item.productId || item.id}`} className="cart-item-title">{lineName(item)}</Link>
                         <small className="product-cat">{item.category} · ₹{item.price.toLocaleString("en-IN")} each</small>
                       </div>
                     </div>
@@ -969,7 +976,7 @@ function Cart() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        aria-label={`Decrease quantity for ${item.name}`}
+                        aria-label={`Decrease quantity for ${lineName(item)}`}
                       >
                         -
                       </button>
@@ -977,7 +984,7 @@ function Cart() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        aria-label={`Increase quantity for ${item.name}`}
+                        aria-label={`Increase quantity for ${lineName(item)}`}
                       >
                         +
                       </button>
@@ -987,7 +994,7 @@ function Cart() {
                       type="button"
                       onClick={() => {
                         remove(item.id);
-                        toast.info(`Removed ${item.name} from cart`);
+                        toast.info(`Removed ${lineName(item)} from cart`);
                       }}
                     >
                       Remove
@@ -1031,7 +1038,7 @@ function Wishlist({ onQuickView }) {
             <div className="wishlist-tile-wrap" key={product.id}>
               <ProductCard product={product} reason="" onQuickView={onQuickView} />
               <div className="wishlist-actions-row">
-                <button
+                {hasOptions(product) ? <Link className="button-secondary flex-1" to={`/products/${product.id}`}>Choose an option</Link> : <button
                   type="button"
                   className="button-secondary flex-1"
                   onClick={() => {
@@ -1042,7 +1049,7 @@ function Wishlist({ onQuickView }) {
                   disabled={Number.isFinite(product.stock) && product.stock < 1}
                 >
                   Move to cart
-                </button>
+                </button>}
                 <button
                   type="button"
                   className="icon-btn"
@@ -1118,7 +1125,7 @@ function Checkout() {
       const result = await couponsApi.validate(
         session.token,
         code,
-        items.map((item) => ({ product: String(item.id), quantity: item.quantity }))
+        items.map(orderLine)
       );
       setAppliedCoupon(result);
       toast.success(`Coupon ${result.code} applied`);
@@ -1166,7 +1173,7 @@ function Checkout() {
       let activeOrderId = pendingOrderId;
       if (!activeOrderId) {
         const order = await orderApi.create(session.token, {
-          items: items.map((item) => ({ product: String(item.id), quantity: item.quantity })),
+          items: items.map(orderLine),
           shippingAddress: form,
           paymentMethod: paymentsEnabled ? "online" : "cod",
           ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {})
@@ -1354,7 +1361,7 @@ function Checkout() {
                   <div className="checkout-item-row" key={item.id}>
                     {img && <img src={img.url} alt={item.name} className="checkout-thumb" />}
                     <div>
-                      <strong>{item.name}</strong>
+                      <strong>{lineName(item)}</strong>
                       <small>Qty {item.quantity}</small>
                     </div>
                     <span>₹{(item.price * item.quantity).toLocaleString("en-IN")}</span>
@@ -1448,66 +1455,6 @@ function OrderHistory() {
   );
 }
 
-function Admin() {
-  const { session } = useAuth();
-  const [form, setForm] = useState({ name: "", category: "", price: "", stock: "", description: "" });
-  const [message, setMessage] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  if (!session || session.user.role !== "admin") {
-    return (
-      <main className="page empty-card">
-        <p className="eyebrow">Admin</p>
-        <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home <IconArrowRight size={16} /></Link>
-      </main>
-    );
-  }
-
-  return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="page auth-page">
-        <p className="eyebrow">Catalog management</p>
-        <h1>Add a product</h1>
-        <form
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (saving) return;
-            setSaving(true);
-            setMessage("");
-            try {
-              await productsApi.create(session.token, {
-                ...form,
-                price: Number(form.price),
-                stock: Number(form.stock)
-              });
-              setForm({ name: "", category: "", price: "", stock: "", description: "" });
-              setMessage("Product created successfully.");
-            } catch (error) {
-              setMessage(error.message);
-            } finally {
-              setSaving(false);
-            }
-          }}
-        >
-          <label>Name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
-          <label>Category<input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required /></label>
-          <label>Price<input type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></label>
-          <label>Stock<input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></label>
-          <label>Description<input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-          {message && (
-            <p className={message.includes("successfully") ? "success-message" : "form-error"}>{message}</p>
-          )}
-          <button className="button" type="submit" disabled={saving}>
-            {saving ? "Creating…" : "Create product"} <IconArrowRight size={16} />
-          </button>
-        </form>
-      </main>
-    </div>
-  );
-}
-
 function Account() {
   const { session, signIn, signUp, signOut } = useAuth();
   const toast = useToast();
@@ -1561,7 +1508,7 @@ function Account() {
           <Link className="profile-quick-card" to="/wishlist"><strong>Wishlist</strong><span>View & move saved essentials</span></Link>
           <Link className="profile-quick-card" to="/compare"><strong>Compare</strong><span>Side-by-side spec comparisons</span></Link>
           {session.user.role === "admin" && (
-            <Link className="profile-quick-card admin" to="/admin/analytics"><strong>Admin Suite</strong><span>Analytics, catalog, coupons & moderation</span></Link>
+            <Link className="profile-quick-card admin" to="/admin"><strong>Admin Suite</strong><span>Orders, products, stock and customers</span></Link>
           )}
         </div>
 
@@ -1718,12 +1665,16 @@ export default function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<OrderHistory />} />
           <Route path="/orders/:id" element={<OrderDetailsPage />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-          <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/catalog" replace />} />
+            <Route path="catalog" element={<AdminCatalogPage />} />
+            <Route path="catalog/new" element={<AdminProductFormPage key="new" />} />
+            <Route path="catalog/:id" element={<AdminProductFormPage />} />
+          </Route>
           <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/coupons" element={<AdminCouponsPage />} />
           <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
           <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
