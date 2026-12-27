@@ -18,7 +18,7 @@ Measured on the live site on 27 December 2026, median of three runs. Accessibili
 
 ## Earlier production (`v3.0.0`)
 
-- **Editorial 3D Storefront:** Single `Manrope` typeface, restrained warm-ivory / terracotta and deep-charcoal / copper palettes, 13 bundled WebP studio product images (`490.5 KB`), original procedural Three.js `StudioWirelessHeadphones` hero, scroll-driven `StoryShowcase`, interactive 360° viewer (`Studio photos | 3D view`), and `MotionContext` reduced-motion toggle.
+- **Editorial 3D Storefront:** Single `Manrope` typeface, restrained warm-ivory / terracotta and deep-charcoal / copper palettes, 13 bundled AI-generated WebP product images (`490.5 KB`), original procedural Three.js `StudioWirelessHeadphones` hero, scroll-driven `StoryShowcase`, interactive 360° viewer (`Images | 3D view`), and `MotionContext` reduced-motion toggle.
 - **Serverless Backend:** Express 5 (`api/index.js`), cached Mongoose pooling, atomic TTL distributed rate limiting (`RateLimitCounter`), `CRON_SECRET` daily sweep, Helmet `9.0.0` CSP, and `sw.js` (`shopwise-static-v3`).
 - **Live Vercel `bom1` Lighthouse (Pre-Final A11y Patch):**
   - Homepage Desktop: **`100`** (`0.7 s` LCP, `0 ms` TBT, `0.006` CLS, `30 ms` TTFB)

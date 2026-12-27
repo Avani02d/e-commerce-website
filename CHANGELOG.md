@@ -3,7 +3,7 @@
 ## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 
 ### Added
-- Cinematic hero: the product photograph hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
+- Cinematic hero: the product image hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
 - Desktop scroll story in one shared 3D scene: cushion, headband, microphone, then price and Add to cart. "Skip to products" and "Skip to main content" links.
 - 3D viewer: arrow keys, turn buttons, eased zoom and reset, two hotspots, and gestures that leave page scrolling alone. `?view=3d` opens it directly.
 - Motion for card photos, card-to-product navigation, gallery, filters, search, wishlist, add to cart, drawers, dialogs, compare, checkout, order tracking, messages and theme switching.
@@ -13,13 +13,13 @@
 - `gsap` and `@gsap/react`.
 
 ### Changed
-- Headphones model rebuilt from the product photographs; a lighter version is used on touch devices.
+- Headphones model rebuilt from the product images; a lighter version is used on touch devices.
 - New visual system: studio grey, graphite and espresso, with copper for active states only. Products are shown without card boxes.
 - Homepage headline is now "Headphones for studying and calls."
 - Manrope is self-hosted; no requests to Google Fonts.
 - Service worker cache is `shopwise-static-v4`.
 - The 3D scene is built in short steps and its shaders compile in parallel, so the page stays responsive meanwhile.
-- The homepage times the 3D scene before showing it. Slow devices get fewer pixels and no moving shadow, or keep the photograph.
+- The homepage times the 3D scene before showing it. Slow devices get fewer pixels and no moving shadow, or keep the image.
 - Page titles are plain labels, and search explains matches in everyday words.
 - The compare tray only appears on pages where products are browsed.
 
@@ -50,10 +50,10 @@
 
 ### Added
 - **Editorial 3D Hero (`ProductScene.jsx`):** Progressive Three.js showcase of the actual catalog **Studio Wireless Headphones** built via procedural PBR geometry (`buildHeadphones.js`, `RoomEnvironment` IBL, micro-grain leatherette bump texture, baked radial contact shadow) fading cleanly over an eager WebP poster.
-- **Interactive 360° Product Viewer (`ProductModelViewer.jsx`):** `Studio photos | 3D view` tab switcher on `Studio Wireless Headphones` featuring drag/touch `OrbitControls`, zoom `+/−`, pause/play auto-rotate, reset view, fullscreen expand, and automatic static fallback on WebGL failure.
+- **Interactive 360° Product Viewer (`ProductModelViewer.jsx`):** `Images | 3D view` tab switcher on `Studio Wireless Headphones` featuring drag/touch `OrbitControls`, zoom `+/−`, pause/play auto-rotate, reset view, fullscreen expand, and automatic static fallback on WebGL failure.
 - **Scroll-Driven Product Storytelling (`StoryShowcase.jsx`):** Natural scroll progress transitions camera framing and reveals live MongoDB catalog specs (`01 / 02 / 03`) with zero scroll hijacking.
 - **Motion Preferences (`MotionContext.jsx`):** Automatic OS `prefers-reduced-motion` support plus persistent footer **`Motion: Full / Reduced`** toggle.
-- **Original Studio Photography (`client/public/images/products/`):** 13 optimized WebP assets (`490.5 KB` total; 12 distinct renders + 1 macro crop) with idempotent DB script (`server/scripts/attachProductImages.js`).
+- **AI-Generated Product Images (`client/public/images/products/`):** 13 optimized WebP assets (`490.5 KB` total; 12 distinct renders + 1 macro crop) with idempotent DB script (`server/scripts/attachProductImages.js`).
 - **Interactive Storefront Upgrades:** Quick View modal, slide-over Cart Drawer, fullscreen product gallery Lightbox, toast notifications (`aria-live="polite"`), unified collapsible `AdminSidebar` across all 6 admin views, and restrained `±2.25°` desktop CSS 3D card tilt.
 - **Repository & Community Standards:** Structured `docs/` hub (`docs/README.md`, `docs/archive/`), semantic `client/src/components/{admin,assistant,cart,common,product,three}/` and `client/src/pages/`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue/PR templates, `dependabot.yml`, redesigned `banner.svg`, and `1280×640` `social-preview.png`.
 

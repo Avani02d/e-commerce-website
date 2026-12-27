@@ -91,14 +91,14 @@ New in `v4.0.0`. See the [release notes](docs/releases/v4.0.0.md) and the [imple
 |---|---|
 | <img src="docs/screenshots/premium-3d-motion/compare-hero.webp" alt="Homepage in v3.1.0 on the left and v4.0.0 on the right" width="100%" /> | <img src="docs/screenshots/premium-3d-motion/compare-story.webp" alt="Product story in v3.1.0 on the left and v4.0.0 on the right" width="100%" /> |
 
-Videos: [photograph to 3D](docs/media/premium-3d-motion/cinematic-hero.mp4), [scroll story](docs/media/premium-3d-motion/scroll-story.mp4), [product viewer](docs/media/premium-3d-motion/product-viewer.mp4)
+Videos: [image to 3D](docs/media/premium-3d-motion/cinematic-hero.mp4), [scroll story](docs/media/premium-3d-motion/scroll-story.mp4), [product viewer](docs/media/premium-3d-motion/product-viewer.mp4)
 
-Only **Studio Wireless Headphones** has a 3D model. It was built in code from the two product photographs (`buildHeadphones.js`), so there is no model file to download. The other products use photographs.
+Only **Studio Wireless Headphones** has a 3D model. It was built in code from the two product images (`buildHeadphones.js`), so there is no model file to download. The other products use images.
 
-- **Homepage:** the product photograph appears first, then hands over to the 3D model in the same pose. On desktop, one and a half screens of scrolling move the camera to the cushion, headband and microphone, ending at the price and Add to cart. Scrolling itself is never slowed or captured, and "Skip to products" is always there.
+- **Homepage:** the product image appears first, then hands over to the 3D model in the same pose. On desktop, one and a half screens of scrolling move the camera to the cushion, headband and microphone, ending at the price and Add to cart. Scrolling itself is never slowed or captured, and "Skip to products" is always there.
 - **Product page:** drag, swipe or use the arrow keys to turn; zoom, reset, full screen, and two hotspots that repeat what the catalog says.
 - **Loading:** Three.js and GSAP load after the page has finished loading. Phones do not download them on the homepage. One canvas per page, drawn only when something changes.
-- **Fallbacks:** photographs are used when WebGL is missing or lost, on low-powered devices, where the scene turns out to draw too slowly, and on the homepage when reduced motion is on.
+- **Fallbacks:** images are used when WebGL is missing or lost, on low-powered devices, where the scene turns out to draw too slowly, and on the homepage when reduced motion is on.
 
 Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system](docs/design/DESIGN_SYSTEM.md) · [3D assets](docs/design/3D_ASSET_GUIDE.md)
 
@@ -107,7 +107,7 @@ Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system]
 ## Core Features
 
 - **Discovery:** Hybrid natural-language search (`hybrid-local` with budget/typo/synonym parsing), content-based recommendations, recently viewed history, 2–4 item side-by-side comparison, and catalog-grounded demo assistant.
-- **Storefront:** 13 bundled WebP studio product photos (`490.5 KB` total), Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
+- **Storefront:** 13 bundled AI-generated WebP product images (`490.5 KB` total), Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
 - **Admin Console:** Collapsible `AdminSidebar` across analytics (strict revenue separation, CSV export), catalog CRUD & image uploads, orders, reviews moderation, coupons, and notification outbox.
 - **Security & Reliability:** HS256 JWT + DB-backed RBAC, single-use SHA-256 password reset invalidation, integer-paise server pricing, atomic stock & coupon concurrency guards, MongoDB TTL distributed rate limiting (`RateLimitCounter`), Helmet 9 CSP, strict CORS, and `PAYMENT_MODE=disabled` safety.
 - **PWA & Serverless:** Installable manifest, `sw.js` (`shopwise-static-v4`, strict private-API exclusions, Three.js excluded from precache), CSP-clean `/offline.html`, single-project Vercel Hobby (`bom1`), and `CRON_SECRET`-protected daily maintenance sweep.
@@ -177,7 +177,7 @@ e-commerce-website/
 ├── .github/                  # CI workflow, issue/PR templates, Dependabot
 ├── api/                      # Vercel serverless Express entry point
 ├── client/
-│   ├── public/               # PWA manifest, sw.js, offline.html, icons, WebP photos
+│   ├── public/               # PWA manifest, sw.js, offline.html, icons, AI-generated WebP product images
 │   └── src/
 │       ├── components/       # admin, assistant, cart, common, product, three
 │       ├── context/          # Auth, Cart, Compare, Motion, Theme, Toast, Wishlist
@@ -206,7 +206,7 @@ e-commerce-website/
 ## Known Limitations
 
 - v4.0.0 was tested in Chromium, Firefox and WebKit and with emulated phones, not on physical phones or in Safari itself.
-- Interactive 3D rendering is currently provided only for **Studio Wireless Headphones**; the other five products use studio photography.
+- Interactive 3D rendering is currently provided only for **Studio Wireless Headphones**; the other five products use AI-generated product images.
 - Optional third-party integrations (Razorpay keys, Resend email, Cloudinary uploads, Google OAuth, paid OpenAI) remain disabled on the public demo.
 - `ceramic-pour-over-mug-2.webp` is a clean macro crop of the original mug studio shot due to earlier image-API quota limits.
 - Free-tier serverless cold starts can occur after idle periods on Vercel Hobby.

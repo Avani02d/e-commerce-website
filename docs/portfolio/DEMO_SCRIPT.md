@@ -4,12 +4,12 @@
 
 Use a laptop with a mouse. Load the homepage once beforehand.
 
-1. **Homepage:** reload. "This is the product photograph. Now it is a 3D model." Move the cursor to show the light and camera.
+1. **Homepage:** reload. "This is the product image. Now it is a 3D model." Move the cursor to show the light and camera.
 2. **Scroll story:** scroll slowly through cushion, headband and microphone to the price. "I am only scrolling; the page never takes over." Mention "Skip to products".
 3. **Theme:** switch to dark mode. The studio lights dim with the page.
 4. **Product page:** open the 3D view, drag, zoom, open a hotspot, then turn it with the arrow keys.
 5. **Shopping:** search "headphones for studying under ₹2,000", add to cart, open the cart.
-6. **Reduced motion:** use the footer switch. "Same shop, photographs instead."
+6. **Reduced motion:** use the footer switch. "Same shop, images instead."
 7. **Engineering, if asked:** the shader wait, slow-device timing and three-browser tests. See questions 104 to 115 in the [interview guide](INTERVIEW_PREPARATION.md).
 
 Do not say that it was tested on real phones or that payments work on the live site.
@@ -22,9 +22,9 @@ The v3.0.0 scripts follow.
 ## Two-Minute Live Walkthrough
 1. **Homepage (`/` — light & dark):** Show the editorial `Manrope` typography, the live 3D **Studio Wireless Headphones** responding smoothly to pointer movement, and toggle **Dark mode** to show copper rim lighting adapting.
 2. **Scroll-Driven Storytelling:** Scroll gently through the `Studio Wireless Headphones` showcase — point out how camera angle and specs (`01 / 02 / 03`) update naturally from MongoDB without scroll hijacking.
-3. **Interactive 3D Viewer (`/products/:id`):** Click **`3D view`**, drag to rotate, zoom, click **`Pause`**, **`Reset`**, and switch back to **`Studio photos`**. Mention that only verified products expose the 3D tab.
+3. **Interactive 3D Viewer (`/products/:id`):** Click **`3D view`**, drag to rotate, zoom, click **`Pause`**, **`Reset`**, and switch back to **`Images`**. Mention that only verified products expose the 3D tab.
 4. **Intelligent Discovery (`/products`, `/compare`, Assistant):** Type *"headphones for studying under ₹2,000"*, open **Compare**, and open the quiet **Assistant** drawer to ask a budget question grounded strictly in the live catalog.
-5. **Accessibility & Performance:** Toggle **`Motion: Full / Reduced`** in the footer to demonstrate static photography fallback, and highlight `100` Desktop / `97` Mobile / `96` 3D Detail live Vercel Lighthouse scores.
+5. **Accessibility & Performance:** Toggle **`Motion: Full / Reduced`** in the footer to demonstrate static image fallback, and highlight `100` Desktop / `97` Mobile / `96` 3D Detail live Vercel Lighthouse scores.
 
 ## Five-Minute Technical Deep Dive
 - **3D & Performance Architecture:** Explain raw Three.js vs. R3F, procedural PBR geometry (`buildHeadphones.js`), `RoomEnvironment` IBL (zero HDR fetches), decoupled WebP LCP poster outside `React.lazy`, `IntersectionObserver` pause, GPU disposal (`disposeObject`), and mobile `< 768px` static guard cutting `TBT` from `1,000 ms` to `20 ms`.

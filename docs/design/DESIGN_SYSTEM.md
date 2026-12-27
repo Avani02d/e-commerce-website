@@ -1,6 +1,6 @@
 # Shopwise+ design system
 
-**On the studio table.** The shop looks like the set where its photographs were taken: grey table, soft light, graphite and espresso product, one copper seam. Dark mode is the same set with the lights lowered.
+**On the studio table.** The shop looks like the set its product images show: grey table, soft light, graphite and espresso product, one copper seam. Dark mode is the same set with the lights lowered.
 
 ## Colour
 
@@ -23,9 +23,9 @@ Manrope, self-hosted (`client/src/assets/fonts`). Headings are weight 600, tight
 ## Layout
 
 - Content width `1320px`, page gutter `--gutter`. The home stage is full width.
-- Products are a photograph with text beneath it. No card box, border or shadow.
+- Products are an image with text beneath it. No card box, border or shadow.
 - Borders separate rows of data and outline inputs. They do not decorate.
-- "Selected goods" leads with one large photograph; the catalog is an even grid for scanning.
+- "Selected goods" leads with one large image; the catalog is an even grid for scanning.
 
 ## Files
 

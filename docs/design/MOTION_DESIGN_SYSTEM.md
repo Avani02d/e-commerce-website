@@ -19,7 +19,7 @@ Drawers, dialogs and trays use CSS transitions with `@starting-style`, so they c
 
 | Where | What moves | Code |
 |---|---|---|
-| Home hero | Photograph dissolves into the 3D model, which turns to its hero pose while the key light and reflections sweep in (1.2 s, once) | `StageScene.jsx`, `createStageScene.js` |
+| Home hero | Image dissolves into the 3D model, which turns to its hero pose while the key light and reflections sweep in (1.2 s, once) | `StageScene.jsx`, `createStageScene.js` |
 | Home hero | Camera and key light follow the cursor by a few degrees (mouse only) | `createStageScene.js` |
 | Scroll story | Camera moves to cushion, headband, microphone, then price and Add to cart. Each line lands as the camera settles | `StageScene.jsx` |
 | 3D viewer | Drag or swipe to turn, damped; buttons, keys, zoom and reset ease; two hotspots move the camera to a part | `ProductModelViewer.jsx` |
@@ -49,12 +49,12 @@ Drawers, dialogs and trays use CSS transitions with `@starting-style`, so they c
 
 | Situation | Result |
 |---|---|
-| Phone | Photographs. No 3D code is downloaded until the 3D tab is opened |
+| Phone | Images. No 3D code is downloaded until the 3D tab is opened |
 | Tablet | 3D hero, no pinned story, lighter model, no shadow map |
-| Reduced motion (system setting or footer switch) | Photographs on the homepage, no story, instant state changes. The 3D viewer still works and does not spin by itself |
-| Two cores or fewer, 2 GB memory or less, or data saver | Photographs on the homepage |
-| 3D draws too slowly (over 50 ms per frame, measured before it is shown) | First fewer pixels and no moving shadow. If still slow, photographs on the homepage for the rest of the session |
-| WebGL missing or lost | Photographs, everywhere |
+| Reduced motion (system setting or footer switch) | Images on the homepage, no story, instant state changes. The 3D viewer still works and does not spin by itself |
+| Two cores or fewer, 2 GB memory or less, or data saver | Images on the homepage |
+| 3D draws too slowly (over 50 ms per frame, measured before it is shown) | First fewer pixels and no moving shadow. If still slow, images on the homepage for the rest of the session |
+| WebGL missing or lost | Images, everywhere |
 | Browser without View Transitions or `@starting-style` | Same interface, instant changes |
 
 ## Rules for new motion

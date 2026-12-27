@@ -289,8 +289,8 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  Page["Homepage: photograph, headline, price, actions"] --> Check{"768 px or wider, motion on,<br/>not a low-power or known slow device?"}
-  Check -->|"No"| Photo["Photograph stays"]
+  Page["Homepage: image, headline, price, actions"] --> Check{"768 px or wider, motion on,<br/>not a low-power or known slow device?"}
+  Check -->|"No"| Photo["Image stays"]
   Check -->|"Yes, once the page is quiet<br/>or on first scroll or pointer move"| Chunks["Load StageScene (GSAP) + prepareProduct (Three.js)"]
   Tab["Product page: '3D view' tab"] --> Viewer["Load ProductModelViewer + prepareProduct"]
   Chunks --> Prep["prepareProduct: short steps<br/>lighting, model, textures, parallel shader compile"]

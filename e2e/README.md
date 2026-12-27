@@ -46,7 +46,7 @@ Reproducible Playwright suites covering storefront shopping, hybrid search, reco
    ```
    *(Set `BROWSERS=webkit` to run one engine. Emulation is not a test on a real phone.)*
 
-Both suites run in GitHub Actions. Its machines have no graphics card, so the output says where a photograph was shown instead of 3D.
+Both suites run in GitHub Actions. Its machines have no graphics card, so the output says where an image was shown instead of 3D.
 
 6. Run local production-build Lighthouse audits:
    ```bash

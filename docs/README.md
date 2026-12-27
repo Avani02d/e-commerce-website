@@ -31,10 +31,10 @@ Welcome to the central documentation index for **Shopwise+**.
 | [CREATIVE_DIRECTION.md](design/CREATIVE_DIRECTION.md) | "On the studio table" (v4.0.0), with the v3.0 direction kept for reference |
 | [MOTION_DESIGN_SYSTEM.md](design/MOTION_DESIGN_SYSTEM.md) | Motion rules, inventory of every animation, scroll story and reduced motion |
 | [3D_ASSET_GUIDE.md](design/3D_ASSET_GUIDE.md) | How the headphones model is built, lit, loaded, timed and released |
-| [ASSET_LICENSES.md](design/ASSET_LICENSES.md) | Licensing & attribution for photography, procedural 3D, fonts, and libraries |
+| [ASSET_LICENSES.md](design/ASSET_LICENSES.md) | Licensing & attribution for product images, procedural 3D, fonts, and libraries |
 | [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) | Light/dark CSS custom property tokens, typography, motion, and breakpoints |
 | [UI_UX_REDESIGN_PLAN.md](design/UI_UX_REDESIGN_PLAN.md) | Audit and planned UX improvements for the v3.0 storefront redesign *(v3.0 preview branch)* |
-| [PRODUCT_IMAGES.md](design/PRODUCT_IMAGES.md) | Original WebP studio photography inventory and safe idempotent DB image script *(v3.0 preview branch)* |
+| [PRODUCT_IMAGES.md](design/PRODUCT_IMAGES.md) | AI-generated product image inventory and safe idempotent DB image script *(v3.0 preview branch)* |
 | [FRONTEND_REDESIGN_REPORT.md](design/FRONTEND_REDESIGN_REPORT.md) | Summary of frontend redesign components, interactions, and accessibility fixes *(v3.0 preview branch)* |
 
 ## Security
@@ -74,7 +74,7 @@ Welcome to the central documentation index for **Shopwise+**.
 
 | Release | Date | Notes |
 |---|---|---|
-| [`v4.0.0`](releases/v4.0.0.md) | 2026-12-27 | **Live Production:** photograph-to-3D hero, scroll story, new viewer, one motion system, three-browser tests |
+| [`v4.0.0`](releases/v4.0.0.md) | 2026-12-27 | **Live Production:** image-to-3D hero, scroll story, new viewer, one motion system, three-browser tests |
 | [`v3.1.0`](releases/v3.1.0.md) | 2026-12-26 | Refined fold, single nav cart, recommendation threshold, WebGL compat, `100/100/100` A11y/BP/SEO |
 | [`v3.0.0`](releases/v3.0.0.md) | 2026-12-26 | Editorial 3D Hero, procedural Three.js headphones, 360° viewer, scroll storytelling, AI slop removal |
 | [`v2.1.0`](releases/v2.1.0.md) | 2026-12-26 | Serverless migration to Vercel Hobby (`bom1`), MongoDB rate-limit store, cron sweep |

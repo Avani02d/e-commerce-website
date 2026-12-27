@@ -4,7 +4,7 @@ import { connectDB } from "../config/db.js";
 import Product from "../models/Product.js";
 
 /**
- * Safe, idempotent migration script that attaches original bundled WebP photography
+ * Safe, idempotent migration script that attaches the bundled AI-generated WebP images
  * ONLY to image-related fields (`image`, `images`) for the 6 seeded Shopwise+ products.
  * Never alters `_id`, `price`, `stock`, `reviews`, `orders`, or custom uploaded photos.
  */

@@ -36,7 +36,7 @@ export const CATEGORY_IMAGES = {
 
 /**
  * Resolves a product's complete image gallery while preserving DB-uploaded images
- * as highest priority and falling back seamlessly to original bundled WebP studio photography.
+ * as highest priority and falling back seamlessly to the bundled AI-generated WebP images.
  */
 export function getProductGallery(product) {
   if (!product) return [];

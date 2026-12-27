@@ -213,7 +213,7 @@ export default function ProductDetailsPage() {
                 className={viewMode === "photos" ? "active" : ""}
                 onClick={() => setViewMode("photos")}
               >
-                Studio photos
+                Images
               </button>
               <button
                 type="button"
@@ -233,7 +233,7 @@ export default function ProductDetailsPage() {
                 fallback={
                   <SceneFallback
                     src={currentImg?.url || "/images/products/studio-wireless-headphones-1.webp"}
-                    alt={`${product.name} studio photo`}
+                    alt={`${product.name} product image`}
                     note="Loading interactive 3D model…"
                   />
                 }

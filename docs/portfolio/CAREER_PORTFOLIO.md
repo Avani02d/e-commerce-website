@@ -10,22 +10,22 @@
 
 **Title:** Shopwise+: full-stack shop with a cinematic 3D product experience
 
-**Short description:** Full-stack shop (React 19, Express 5, MongoDB Atlas, Vercel) where the product photograph turns into a 3D model that visitors explore by scrolling or dragging, with photographs wherever 3D would be slow or unwanted.
+**Short description:** Full-stack shop (React 19, Express 5, MongoDB Atlas, Vercel) where the product image turns into a 3D model that visitors explore by scrolling or dragging, with images wherever 3D would be slow or unwanted.
 
 **Resume bullets**
 
-- Built a photograph-to-3D product hero and scroll story with Three.js and GSAP that never takes over page scrolling and falls back to photographs on phones, slow graphics, reduced motion or missing WebGL.
+- Built an image-to-3D product hero and scroll story with Three.js and GSAP that never takes over page scrolling and falls back to images on phones, slow graphics, reduced motion or missing WebGL.
 - Cut main-thread blocking during 3D start-up from about 150 ms to about 10 ms in fresh-browser traces by finding a synchronous shader wait inside three.js, compiling in parallel and building the scene in short steps. The rendered image stayed identical.
 - Reached live Lighthouse performance of 99 to 100 on phones and 100 on desktop, raised the catalog from 91 to 98 on phones in like-for-like local tests, and brought layout shift to zero on all measured pages, with accessibility, best practices and SEO at 100.
 - Added browser tests for motion, 3D clean-up, fallbacks and keyboard use, and ran the shopping journey in Chromium, Firefox and WebKit in GitHub Actions.
 
 **LinkedIn draft**
 
-> I rebuilt the front of Shopwise+, my full-stack shop. The headphones start as a photograph, then become a 3D model you can walk around by scrolling.
+> I rebuilt the front of Shopwise+, my full-stack shop. The headphones start as an image, then become a 3D model you can walk around by scrolling.
 >
 > The hard part was not the 3D but keeping the page fast. One hidden shader wait froze the page for about 120 ms. Finding and removing it taught me more than building the model did.
 >
-> If your device is slow or you prefer less motion, you get the photographs. The shop works the same.
+> If your device is slow or you prefer less motion, you get the images. The shop works the same.
 >
 > Live: https://shopwise-plus.avanidpoojary.tech
 > Code: https://github.com/Avani02d/e-commerce-website
@@ -56,7 +56,7 @@ Full-stack serverless e-commerce platform and installable PWA (React 19, Vite 8,
 
 > Excited to share **Shopwise+ `v3.0.0`** — an editorial 3D upgrade to my full-stack serverless e-commerce platform!
 >
-> • **Original Three.js 3D product experience:** Procedural PBR **Studio Wireless Headphones** matching our studio photography, scroll-driven catalog storytelling, and an interactive 360° viewer (`OrbitControls`, zoom, pause, reset, fullscreen, WebGL fallbacks & reduced-motion support).
+> • **Original Three.js 3D product experience:** Procedural PBR **Studio Wireless Headphones** matching our product images, scroll-driven catalog storytelling, and an interactive 360° viewer (`OrbitControls`, zoom, pause, reset, fullscreen, WebGL fallbacks & reduced-motion support).
 > • **Performance-first 3D:** Deferred WebGL mounting, decoupled eager WebP poster, and zero Three.js bytes on catalog/cart/admin routes — cutting mobile blocking time by **98%** (`1,000 ms → 20 ms`).
 > • **Live Vercel (`bom1`) Lighthouse:** **`100` Desktop** (`0.7 s` LCP, `0 ms` TBT) · **`97` Mobile Home** (`2.2 s` LCP) · **`96` Mobile 3D Product Detail** (`0 ms` TBT, `0.01` CLS) · **`94` Mobile Catalog**.
 > • **Full-stack security & reliability:** Express 5 serverless API, MongoDB Atlas cached pooling, atomic TTL rate limiting, server-authoritative pricing & coupons, `pdfkit` summaries, **`128/128`** automated + isolated Playwright E2E checks, and **`0` high/critical vulnerabilities**.
