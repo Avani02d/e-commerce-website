@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
-import { restockOrderItems } from "../controllers/orderController.js";
+import { restockOrderItems } from "./inventoryService.js";
 import { releaseCouponForOrder } from "./couponService.js";
 
 let lastReconcileAt = 0;

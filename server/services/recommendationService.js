@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
 import ProductView from "../models/ProductView.js";
 import { FAMILIES } from "../data/families.js";
 import { familyOf } from "./familyService.js";
@@ -55,10 +55,10 @@ export function computeProductSimilarity(source, candidate) {
 
 export async function getSimilarProducts(productId, limit = 4) {
   if (!mongoose.isValidObjectId(productId)) return [];
-  const target = await Product.findById(productId).lean();
+  const target = await Product.findOne({ _id: productId, ...ON_SALE }).lean();
   if (!target) return [];
 
-  const candidates = await Product.find({ _id: { $ne: target._id } }).lean();
+  const candidates = await Product.find({ _id: { $ne: target._id }, ...ON_SALE }).lean();
   return rankSimilar(target, candidates, limit);
 }
 
@@ -88,7 +88,7 @@ export function rankSimilar(target, candidates, limit = 4) {
 }
 
 export async function getPopularProducts(limit = 4) {
-  const products = await Product.find()
+  const products = await Product.find(ON_SALE)
     .sort({ soldCount: -1, viewCount: -1, stock: -1, createdAt: -1 })
     .limit(limit)
     .lean();
@@ -111,7 +111,7 @@ export async function getPopularProducts(limit = 4) {
 }
 
 export async function getRecommendationsForUser({ userId = null, recentIds = [], limit = 4 } = {}) {
-  const allProducts = await Product.find().lean();
+  const allProducts = await Product.find(ON_SALE).lean();
   if (!allProducts.length) {
     return { strategy: "empty", recommendedForYou: [], recentlyViewed: [], popular: [], youMayAlsoLike: [] };
   }

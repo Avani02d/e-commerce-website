@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
 import Coupon from "../models/Coupon.js";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
+import CouponRedemption from "../models/CouponRedemption.js";
+import { diffFields, recordAudit } from "../services/auditService.js";
+import { sellable } from "../services/inventoryService.js";
 import { evaluateCoupon, normalizeCouponCode } from "../services/couponService.js";
 
-function pickCouponPayload(body, { partial = false } = {}) {
+function pickCouponPayload(body, { partial = false, current = null } = {}) {
   if (!body || typeof body !== "object") return { error: "Invalid coupon payload" };
   const data = {};
 
@@ -29,9 +32,10 @@ function pickCouponPayload(body, { partial = false } = {}) {
     data.discountType = body.discountType;
   }
 
-  const effectiveType = data.discountType || body.discountType;
-  if (!partial || body.value !== undefined) {
-    const value = Number(body.value);
+  const effectiveType = data.discountType || current?.discountType;
+  // A new type also needs its value checked: 500 is fine as an amount but not as a percentage.
+  if (!partial || body.value !== undefined || data.discountType) {
+    const value = Number(body.value ?? current?.value);
     if (!Number.isFinite(value) || value < 1) {
       return { error: "Coupon value must be a positive number" };
     }
@@ -107,6 +111,10 @@ function pickCouponPayload(body, { partial = false } = {}) {
     data.applicableProducts = body.applicableProducts;
   }
 
+  const starts = data.startsAt || current?.startsAt;
+  const ends = data.expiresAt || current?.expiresAt;
+  if (starts && ends && new Date(starts) >= new Date(ends)) return { error: "The end date must be after the start date" };
+
   return { data };
 }
 
@@ -121,7 +129,7 @@ export async function validateCoupon(req, res) {
     return res.status(400).json({ message: "Every item must reference a valid product" });
   }
 
-  const products = await Product.find({ _id: { $in: productIds } }).lean();
+  const products = await Product.find({ _id: { $in: productIds }, ...ON_SALE }).lean();
   const byId = new Map(products.map((p) => [p._id.toString(), p]));
   const authoritativeItems = [];
 
@@ -132,10 +140,12 @@ export async function validateCoupon(req, res) {
     if (!product || !Number.isInteger(quantity) || quantity < 1) {
       return res.status(400).json({ message: "Invalid cart item in coupon validation" });
     }
+    const choice = sellable(product, item.variant ? String(item.variant) : null);
+    if (choice.error) return res.status(400).json({ message: choice.error });
     authoritativeItems.push({
       product: id,
       category: product.category,
-      pricePaise: Math.round(product.price * 100),
+      pricePaise: Math.round(choice.price * 100),
       quantity
     });
   }
@@ -168,6 +178,7 @@ export async function createCouponAdmin(req, res) {
   const { data, error } = pickCouponPayload(req.body, { partial: false });
   if (error) return res.status(400).json({ message: error });
   const coupon = await Coupon.create(data);
+  await recordAudit(req, { action: "coupon.create", entityType: "coupon", entityId: coupon._id, summary: `Created coupon ${coupon.code}` });
   res.status(201).json(coupon);
 }
 
@@ -175,10 +186,16 @@ export async function updateCouponAdmin(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ message: "Invalid coupon identifier" });
   }
-  const { data, error } = pickCouponPayload(req.body, { partial: true });
+  const current = await Coupon.findById(req.params.id).lean();
+  if (!current) return res.status(404).json({ message: "Coupon not found" });
+  const { data, error } = pickCouponPayload(req.body, { partial: true, current });
   if (error) return res.status(400).json({ message: error });
   const coupon = await Coupon.findByIdAndUpdate(req.params.id, { $set: data }, { returnDocument: "after", runValidators: true });
   if (!coupon) return res.status(404).json({ message: "Coupon not found" });
+  await recordAudit(req, {
+    action: "coupon.update", entityType: "coupon", entityId: coupon._id, summary: `Edited coupon ${coupon.code}`,
+    changes: diffFields(current, coupon.toObject(), Object.keys(data))
+  });
   res.json(coupon);
 }
 
@@ -190,5 +207,23 @@ export async function toggleCouponAdmin(req, res) {
   if (!coupon) return res.status(404).json({ message: "Coupon not found" });
   coupon.isActive = typeof req.body?.isActive === "boolean" ? req.body.isActive : !coupon.isActive;
   await coupon.save();
+  await recordAudit(req, { action: "coupon.toggle", entityType: "coupon", entityId: coupon._id, summary: `${coupon.isActive ? "Enabled" : "Disabled"} coupon ${coupon.code}` });
   res.json(coupon);
+}
+
+export async function deleteCouponAdmin(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid coupon identifier" });
+  }
+  // Orders and reports refer to used coupons, so those can only be switched off.
+  if (await CouponRedemption.exists({ coupon: req.params.id })) {
+    return res.status(409).json({ message: "This coupon has been used in an order. Disable it instead" });
+  }
+  const coupon = await Coupon.findOneAndDelete({ _id: req.params.id, usedCount: 0 });
+  if (!coupon) {
+    const exists = await Coupon.exists({ _id: req.params.id });
+    return res.status(exists ? 409 : 404).json({ message: exists ? "This coupon is being used right now. Disable it instead" : "Coupon not found" });
+  }
+  await recordAudit(req, { action: "coupon.delete", entityType: "coupon", entityId: coupon._id, summary: `Deleted coupon ${coupon.code}` });
+  res.json({ deleted: true });
 }

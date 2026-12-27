@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import OpenAI from "openai";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
 import { buildComparisonMatrix } from "../services/comparisonService.js";
 import { familyOf } from "../services/familyService.js";
 import { searchProductsHybrid } from "../services/searchService.js";
@@ -39,7 +39,7 @@ function sanitizeHistory(rawHistory) {
 async function getCatalogSnapshot() {
   try {
     if (mongoose.connection.readyState === 1) {
-      const products = await Product.find()
+      const products = await Product.find(ON_SALE)
         .select("name category price stock description tags features specs attributes family demoSpecs ratingAverage ratingCount")
         .sort({ createdAt: -1 })
         .limit(100)
