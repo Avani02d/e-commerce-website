@@ -19,6 +19,9 @@
     "test:e2e:motion": "node e2e/run-isolated.mjs e2e/motion.e2e.mjs",
     "test:e2e:browsers": "node e2e/run-isolated.mjs e2e/browsers.e2e.mjs",
     "audit:lighthouse": "node e2e/lighthouse.mjs",
+    "images:prompts": "node assets/product-images/build-prompts.mjs",
+    "images:import": "python assets/product-images/import_images.py",
+    "test:images": "python assets/product-images/test_import_images.py",
     "test": "npm run test:outage && npm run test:client"
   },
   "devDependencies": {
