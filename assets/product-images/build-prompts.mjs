@@ -1,7 +1,7 @@
-/** Builds manifest.json, PROMPTS-PILOT.md and PROMPTS-ALL.md from briefs.mjs and the catalog. */
+/** Builds manifest.json, PROMPTS-PILOT.md and the PROMPTS-BATCH files from briefs.mjs and the catalog. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { CATALOG } from "../../server/data/catalog.js";
-import { BRIEFS, PILOT } from "./briefs.mjs";
+import { BRIEFS, PILOT, BATCHES } from "./briefs.mjs";
 
 const here = (name) => new URL(name, import.meta.url);
 const check = process.argv.includes("--check");
@@ -17,7 +17,8 @@ const fresh = CATALOG.filter((p) => !p.existing);
 const problems = [
   ...fresh.filter((p) => !BRIEFS[p.key]).map((p) => `No brief for ${p.key}`),
   ...Object.keys(BRIEFS).filter((k) => !fresh.some((p) => p.key === k)).map((k) => `Brief without a product: ${k}`),
-  ...PILOT.filter((k) => !BRIEFS[k]).map((k) => `Unknown pilot product: ${k}`)
+  ...fresh.filter((p) => [PILOT, ...BATCHES].flat().filter((k) => k === p.key).length !== 1).map((p) => `${p.key} must be in the pilot or in exactly one batch`),
+  ...[PILOT, ...BATCHES].flat().filter((k) => !BRIEFS[k]).map((k) => `Unknown product in a batch: ${k}`)
 ];
 if (problems.length) throw new Error(problems.join("\n"));
 
@@ -78,7 +79,10 @@ const manifest = { note: "Built from briefs.mjs by build-prompts.mjs. All pictur
 const files = {
   "manifest.json": `${JSON.stringify(manifest, null, 2)}\n`,
   "PROMPTS-PILOT.md": intro("Image prompts: the three pilot products", PILOT.length) + PILOT.map(section).join("\n"),
-  "PROMPTS-ALL.md": intro("Image prompts: the other products", fresh.length - PILOT.length) + "Wait until the pilot pictures are approved: the wording may still change.\n\n" + fresh.filter((p) => !PILOT.includes(p.key)).map((p) => section(p.key)).join("\n")
+  ...Object.fromEntries(BATCHES.map((keys, i) => [
+    `PROMPTS-BATCH-${i + 1}.md`,
+    intro(`Image prompts: batch ${i + 1} of ${BATCHES.length}`, keys.length) + `Products: ${keys.map((k) => fresh.find((p) => p.key === k).name).join(", ")}.\n\n` + keys.map(section).join("\n")
+  ]))
 };
 for (const [name, text] of Object.entries(files)) {
   if (check) {

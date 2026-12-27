@@ -1,4 +1,74 @@
 {
+  "commuter-backpack": [
+    {
+      "file": "commuter-backpack-1",
+      "view": "studio",
+      "alt": "Commuter Backpack in graphite with copper zip pullers, standing upright",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "21da832204b0f1d316456c85354624053871aab34190a2fb5d24ebe1a6b3817b"
+    },
+    {
+      "file": "commuter-backpack-2",
+      "view": "detail",
+      "alt": "Close-up of the backpack's zips, copper pullers and woven fabric",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "762114e8a3f5df2005a6c9e0d2d72374659f12b59a1ec521f52bc780ac897376"
+    },
+    {
+      "file": "commuter-backpack-3",
+      "view": "lifestyle",
+      "alt": "Commuter Backpack on a wooden bench in a bright hallway",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "7eda1dee55a9f0fedf7c8fe050f39deabc13bb88f50becb4faf685336f4e7d7e"
+    }
+  ],
+  "insulated-travel-tumbler": [
+    {
+      "file": "insulated-travel-tumbler-1",
+      "view": "studio",
+      "alt": "Insulated Travel Tumbler in graphite with a copper ring, standing upright",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "e9fc69d6fb1248406b9517db4d302e98d70a7f7d8d12cdc2802d21fde9863898"
+    },
+    {
+      "file": "insulated-travel-tumbler-2",
+      "view": "detail",
+      "alt": "Close-up of the tumbler lid with its sliding opening and copper ring",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "f648de0585b5c604e94ac843183e31beaf7d588d0cc8ca5d5df02413a5f87519"
+    },
+    {
+      "file": "insulated-travel-tumbler-3",
+      "view": "lifestyle",
+      "alt": "Insulated Travel Tumbler on an oak table beside a notebook in morning light",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "921cfd151de2b5987a9d28c17b7def07554393ad786e6c56796264d434d89c5f"
+    }
+  ],
   "trail-grip-sneakers": [
     {
       "file": "trail-grip-sneakers-1",
@@ -9,7 +79,7 @@
         800,
         1024
       ],
-      "sha256": "89267b3080cc9861e012da1fb12e106371b91be9a66d84972b5ac0f08d6a2201"
+      "sha256": "570c55302e9cef885ee5284493d20b6b02b05522d7a747934859ab60c984d92f"
     },
     {
       "file": "trail-grip-sneakers-2",

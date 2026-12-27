@@ -2,6 +2,23 @@
 
 > **These are AI-generated images, not photographs of real products.** The products are fictional. New images for v4.1.0 are prepared in [`assets/product-images/`](../../assets/product-images/PROMPTS-PILOT.md).
 
+## New images for v4.1.0
+
+26 new products with three images each: studio, detail, lifestyle. 9 of 78 are ready.
+
+| Part | Products | State |
+|---|---|---|
+| Pilot | Insulated Travel Tumbler, Commuter Backpack, Trail Grip Sneakers | Imported, approved as the standard |
+| [Batch 1](../../assets/product-images/PROMPTS-BATCH-1.md) to [4](../../assets/product-images/PROMPTS-BATCH-4.md) | The other 23 | Prompts ready |
+
+**Standard:** product 70 to 75% of the picture along its longer side, neutral grey-white background without a tint, soft light from the upper left, natural shadow, square, at least 1024 px, no writing or logos.
+
+**Steps:** make the images with the prompts, save them in `assets/product-images/incoming/`, run `npm run images:import`, look at every picture, then add `-- --apply`. The tool writes 480, 800 and 1024 px WebP files, marks them as AI-generated and updates `server/data/productImages.json`. A product stays out of the live shop until all three images exist.
+
+---
+
+The rest of this page describes the images of the first six products.
+
 **Branch:** `feature/premium-frontend-redesign`  
 **Storage:** Local bundled static assets under `client/public/images/products/` (zero paid Cloudinary/CDN costs)  
 **Format:** Optimized WebP (`quality=82`, `method=6`, `LANCZOS` resampling via Pillow `12.3.0`)

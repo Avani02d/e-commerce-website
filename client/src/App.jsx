@@ -315,13 +315,15 @@ function Layout({ children, chatOpen, setChatOpen }) {
   );
 }
 
+// Three cards per row on wide screens, two below. The first card on the homepage is twice as wide.
+const CARD_SIZES = "(min-width: 1360px) 400px, (min-width: 901px) 30vw, 46vw";
+const LARGE_CARD_SIZES = "(min-width: 1360px) 820px, (min-width: 901px) 61vw, 46vw";
+
 /** Search explains itself in engine terms; shoppers get plain words. */
-// Three cards per row on wide screens, two below, one on narrow phones.
-const CARD_SIZES = "(min-width: 1100px) 410px, (min-width: 640px) 46vw, 92vw";
 const PLAIN_REASONS = { "Typo-tolerant match": "Close to your search", "Semantic intent match": "Related to your search" };
 const plainReason = (text) => PLAIN_REASONS[text] || text;
 
-function ProductCard({ product, reason, onQuickView, priority = false }) {
+function ProductCard({ product, reason, onQuickView, priority = false, large = false }) {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
   const { toggle: toggleCompare, has: isComparing } = useCompare();
@@ -382,7 +384,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
             <>
               <img
                 ref={photoRef}
-                {...responsiveImage(primaryImg, CARD_SIZES)}
+                {...responsiveImage(primaryImg, large ? LARGE_CARD_SIZES : CARD_SIZES)}
                 alt={primaryImg.alt || product.name}
                 width="800"
                 height="800"
@@ -393,7 +395,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
               />
               {secondaryImg && (
                 <img
-                  {...responsiveImage(secondaryImg, CARD_SIZES)}
+                  {...responsiveImage(secondaryImg, large ? LARGE_CARD_SIZES : CARD_SIZES)}
                   alt=""
                   aria-hidden="true"
                   className="product-photo secondary"
@@ -614,7 +616,7 @@ function Home({ onOpenChat, onQuickView }) {
         ) : (
           <section className="product-grid is-editorial">
             {selected.map((product, idx) => (
-              <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
+              <ProductCard key={product.id} product={product} onQuickView={onQuickView} large={idx === 0} priority={idx < 3} />
             ))}
           </section>
         )}

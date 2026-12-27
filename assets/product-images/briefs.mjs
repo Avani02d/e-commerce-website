@@ -18,6 +18,14 @@ const ESPRESSO = "espresso brown #4A3A31";
 
 export const PILOT = ["insulated-travel-tumbler", "commuter-backpack", "trail-grip-sneakers"];
 
+/** Pictures for the remaining products, a few at a time. The first two also become 3D models. */
+export const BATCHES = [
+  ["palm-bluetooth-speaker", "pocket-wireless-earbuds", "quiet-over-ear-headphones", "weatherproof-laptop-sleeve", "double-wall-glass-mug", "campus-backpack"],
+  ["shelf-bluetooth-speaker", "everyday-quiet-earbuds", "listening-room-headphones", "canvas-low-sneakers", "long-arm-task-lamp", "zip-work-tote"],
+  ["outdoor-carry-speaker", "trackside-sport-earbuds", "commute-on-ear-headphones", "wool-felt-laptop-sleeve", "roll-top-backpack", "court-leather-sneakers"],
+  ["hard-shell-laptop-case", "fold-away-market-tote", "enamel-camp-mug", "clip-on-reading-lamp", "knit-slip-on-sneakers"]
+];
+
 export const BRIEFS = {
   "insulated-travel-tumbler": {
     design: "A slim insulated travel tumbler, 19 cm tall and 7.5 cm wide at the top, tapering gently to a slightly narrower base so it fits a car cup holder. Straight clean sides with no handle. A low round press-on lid with one small sliding opening near the edge. One thin copper ring sits exactly where the lid meets the body.",

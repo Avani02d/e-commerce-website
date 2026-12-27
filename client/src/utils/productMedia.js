@@ -108,6 +108,7 @@ export function getSecondaryImage(product) {
 const WITH_MODEL = {
   "studio-wireless-headphones": "studio wireless headphones",
   "ceramic-pour-over-mug": "ceramic pour-over mug",
+  "insulated-travel-tumbler": "insulated travel tumbler",
   "minimal-desk-lamp": "minimal desk lamp"
 };
 

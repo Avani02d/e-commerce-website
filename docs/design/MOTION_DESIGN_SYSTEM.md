@@ -22,11 +22,18 @@ Drawers, dialogs and trays use CSS transitions with `@starting-style`, so they c
 | Home hero | Image dissolves into the 3D model, which turns to its hero pose while the key light and reflections sweep in (1.2 s, once) | `StageScene.jsx`, `createStageScene.js` |
 | Home hero | Camera and key light follow the cursor by a few degrees (mouse only) | `createStageScene.js` |
 | Scroll story | Camera moves to cushion, headband, microphone, then price and Add to cart. Each line lands as the camera settles | `StageScene.jsx` |
-| 3D viewer | Drag or swipe to turn, damped; buttons, keys, zoom and reset ease; two hotspots move the camera to a part | `ProductModelViewer.jsx` |
+| 3D viewer | Drag or swipe to turn, damped; buttons, keys, zoom and reset ease; two hotspots move the camera to a part. Lamp: light and shade. Tumbler: lid | `ProductModelViewer.jsx` |
 | Product cards | Photo leans up to 2.25°; second photo wipes in; quick-view button appears | `App.jsx`, `motion.css` |
 | Card to product page | The card's photo grows into the gallery photo (View Transitions API) | `utils/motion.js` |
 | Product gallery | Next photo wipes in from the side you are heading to; hover magnifies; full-size view opens and closes | `ProductDetailsPage.jsx` |
 | Filter and sort | Products slide from old place to new; new ones fade in | `useGridFlip.js` |
+| Show more | New products arrive as one group, first to last, within 370 ms | `useGridFlip.js` |
+| Homepage showcase | Next picture wipes in from the side you are heading to; the words follow. Only the visitor changes it | `Showcase.jsx` |
+| Departments | The picture follows the cursor by up to 9 px inside its frame (mouse only) | `App.jsx`, `motion.css` |
+| Add to comparison | The photo shrinks into its place in the tray | `utils/motion.js` |
+| Comparison table | Columns slide when a product is added or removed; rows close the gap | `useTableFlip.js` |
+| Cart numbers | Changed digits roll up or down; at rest the number is plain text | `RollingNumber.jsx` |
+| Cart rows | The remaining rows close the gap when one is removed | `useGridFlip.js` |
 | Search | A line runs under the field while results load; filter summary eases in | `motion.css` |
 | Wishlist | Heart presses in when an item is saved, not on page load | `App.jsx` |
 | Add to cart | A copy of the photo travels to the bag; the count pops; button confirms | `utils/motion.js` |

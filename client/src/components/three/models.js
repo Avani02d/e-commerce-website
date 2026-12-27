@@ -21,6 +21,16 @@ export const MODELS = {
       { id: "handle", label: "Handle", match: /handle/i, position: [1.5, 0.12, 0.02], normal: [0.55, 0.2, 0.8], view: { theta: 0.55, phi: 1.3, radius: 3.4, target: [1, 0, 0] } }
     ]
   },
+  "insulated-travel-tumbler": {
+    load: () => import("./buildTumbler.js"),
+    home: { theta: -0.1, phi: 1.12, radius: 6.5, target: [0, -0.02, 0] },
+    limits: { near: 2, far: 8.4, top: Math.PI * 0.1, bottom: Math.PI * 0.53 },
+    spots: [
+      { id: "lid", label: "Lid", match: /\blid\b/i, position: [-0.2, 1.1, 0.02], normal: [0, 0.94, 0.34], view: { theta: -0.12, phi: 0.82, radius: 2.5, target: [0, 1, 0.08] } },
+      { id: "base", label: "Base", match: /cup holder/i, position: [0, -0.86, 0.35], normal: [0, 0.05, 0.99], view: { theta: 0.25, phi: 1.38, radius: 3, target: [0, -0.72, 0] } }
+    ],
+    parts: [{ id: "lid", start: 0, whenOn: "Close lid", whenOff: "Open lid" }]
+  },
   "minimal-desk-lamp": {
     load: () => import("./buildLamp.js"),
     home: { theta: -0.12, phi: 1.54, radius: 6.9, target: [0.05, -0.02, 0] },

@@ -7,8 +7,9 @@
 - Search understands product families, laptop sizes, battery life, capacity and features, and says what it understood.
 - Comparison by family: shaded differences, "differences only", advantages and drawbacks taken from values, a match for the shopper's own priorities, links that can be shared.
 - Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
+- Images for the first three new products (tumbler, commuter backpack, trail sneakers).
 - Prompts, manifest and import tool for 78 product images (`assets/product-images`).
-- 3D models of the Ceramic Pour-Over Mug and the Minimal Desk Lamp, built from their product images. The lamp's light and shade can be operated.
+- 3D models of the Ceramic Pour-Over Mug, Insulated Travel Tumbler and Minimal Desk Lamp, built from their product images. The lamp's light and shade and the tumbler's lid can be operated.
 - Homepage showcase of four products, moved only by the visitor.
 - Motion that shows what changed: department pictures follow the cursor, new products arrive as a group, the photo shrinks into the comparison tray, quantities and totals roll. All of it is instant with reduced motion.
 - Admin area rebuilt: dashboard, product editor with options and several images, inventory with history, customers and roles, orders, coupons, reviews, notifications, analytics and an activity log.
@@ -24,6 +25,8 @@
 - `seed:products` only reports unless `--apply` is given, and refuses other computers' databases without their name.
 - Product views are counted by a separate request, once per visit, instead of on every read.
 - Product images are described as AI-generated in the shop and the documents.
+- Product cards fetch the photo size that fits: smaller files on phones, a sharper one for the large homepage photo.
+- The clickable points on 3D models are light in dark mode too, so they can be seen.
 
 ## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 
