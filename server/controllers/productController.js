@@ -1,14 +1,16 @@
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
+import { FAMILIES } from "../data/families.js";
+import { demoCatalog } from "../services/catalogSeed.js";
+import { withFamily } from "../services/familyService.js";
 import { compareProductsByIds } from "../services/comparisonService.js";
-import { getSimilarProducts } from "../services/recommendationService.js";
+import { getSimilarProducts, rankSimilar } from "../services/recommendationService.js";
 import { searchProductsHybrid } from "../services/searchService.js";
 
-export const demoProducts = [
-  { id: "demo-1", name: "Cloud Knit Sneakers", category: "Footwear", price: 2499, stock: 12, tags: ["sneakers", "shoes", "college"], features: ["Breathable knit upper"] },
-  { id: "demo-2", name: "Everyday Canvas Tote", category: "Accessories", price: 1299, stock: 24, tags: ["tote", "bag", "college"], features: ["Heavyweight canvas"] },
-  { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8, tags: ["lamp", "desk", "study"], features: ["Warm illumination"] }
-];
+// Shown when no database is configured (local runs and preview deployments). The live site never
+// shows products whose images are not finished.
+const liveSite = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production";
+export const demoProducts = demoCatalog({ includeIncomplete: !liveSite });
 
 function isSafeImageUrl(value) {
   if (value === "") return true;
@@ -108,8 +110,8 @@ function pickProductPayload(body, { partial = false } = {}) {
 }
 
 export async function listProducts(_req, res) {
-  if (mongoose.connection.readyState !== 1) return res.json(demoProducts);
-  res.json(await Product.find().sort({ createdAt: -1 }));
+  if (mongoose.connection.readyState !== 1) return res.json(demoProducts.map(withFamily));
+  res.json((await Product.find().sort({ createdAt: -1 })).map(withFamily));
 }
 
 export async function searchProducts(req, res) {
@@ -118,6 +120,7 @@ export async function searchProducts(req, res) {
   const minPrice = req.query?.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : NaN;
   const maxPrice = req.query?.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : NaN;
   const inStockOnly = req.query?.inStock === "true";
+  const family = typeof req.query?.family === "string" && Object.hasOwn(FAMILIES, req.query.family) ? req.query.family : undefined;
 
   const catalog =
     mongoose.connection.readyState === 1
@@ -128,13 +131,14 @@ export async function searchProducts(req, res) {
     category,
     minPrice: Number.isFinite(minPrice) && minPrice >= 0 ? minPrice : undefined,
     maxPrice: Number.isFinite(maxPrice) && maxPrice >= 0 ? maxPrice : undefined,
-    inStockOnly
+    inStockOnly,
+    family
   });
 
   res.json({
     ...outcome,
     results: outcome.results.map(({ product, score, matchReasons }) => ({
-      ...product,
+      ...withFamily(product),
       id: product.id || product._id?.toString(),
       score,
       matchReasons
@@ -144,7 +148,7 @@ export async function searchProducts(req, res) {
 
 export async function compareProducts(req, res) {
   const { productIds } = req.body || {};
-  const result = await compareProductsByIds(productIds);
+  const result = await compareProductsByIds(productIds, { demoProducts });
   if (result.error) {
     return res.status(result.status || 400).json({ message: result.error });
   }
@@ -152,9 +156,11 @@ export async function compareProducts(req, res) {
 }
 
 export async function similarProducts(req, res) {
-  if (mongoose.connection.readyState !== 1 || !mongoose.isValidObjectId(req.params.id)) {
-    return res.json([]);
+  if (mongoose.connection.readyState !== 1) {
+    const target = demoProducts.find((item) => item.id === req.params.id);
+    return res.json(target ? rankSimilar(target, demoProducts.filter((item) => item !== target), 4) : []);
   }
+  if (!mongoose.isValidObjectId(req.params.id)) return res.json([]);
   const items = await getSimilarProducts(req.params.id, 4);
   res.json(items);
 }
@@ -162,15 +168,18 @@ export async function similarProducts(req, res) {
 export async function getProduct(req, res) {
   if (mongoose.connection.readyState !== 1 || !mongoose.isValidObjectId(req.params.id)) {
     const product = demoProducts.find((item) => item.id === req.params.id);
-    return product ? res.json(product) : res.status(404).json({ message: "Product not found" });
+    return product ? res.json(withFamily(product)) : res.status(404).json({ message: "Product not found" });
   }
-  const product = await Product.findByIdAndUpdate(
-    req.params.id,
-    { $inc: { viewCount: 1 } },
-    { returnDocument: "after" }
-  );
+  const product = await Product.findById(req.params.id);
   if (!product) return res.status(404).json({ message: "Product not found" });
-  res.json(product);
+  res.json(withFamily(product));
+}
+
+/** Counts a view. Separate from reading the product, so tests, previews and crawlers do not count. */
+export async function countProductView(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid product identifier" });
+  await Product.updateOne({ _id: req.params.id }, { $inc: { viewCount: 1 } }, { timestamps: false });
+  res.status(204).end();
 }
 
 export async function createProduct(req, res) {

@@ -23,7 +23,7 @@ Thank you for your interest in improving **Shopwise+**! Contributions—bug fixe
    ```
 5. **Seed demo products and run locally:**
    ```bash
-   npm --prefix server run seed:products
+   npm --prefix server run seed:products -- --apply
    npm run dev
    ```
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased] v4.1.0
+
+### Added
+- Catalog of 32 fictional demo products in 9 families (26 new), with typed specifications. New products stay out of the live shop until all their images exist.
+- Search understands product families, laptop sizes, battery life, capacity and features, and says what it understood.
+- Comparison by family: shaded differences, "differences only", advantages and drawbacks taken from values, a match for the shopper's own priorities, links that can be shared.
+- Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
+- Prompts, manifest and import tool for 78 product images (`assets/product-images`).
+
+### Changed
+- `seed:products` only reports unless `--apply` is given, and refuses other computers' databases without their name.
+- Product views are counted by a separate request, once per visit, instead of on every read.
+- Product images are described as AI-generated in the shop and the documents.
+
 ## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 
 ### Added

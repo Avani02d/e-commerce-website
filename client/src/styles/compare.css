@@ -1,0 +1,60 @@
+.compare-page h1:focus { outline: none; }
+.compare-intro { max-width: 68ch; margin: 1.25rem 0 0; }
+.compare-priorities { margin: 2rem 0 0; padding: 1.25rem 0; border-block: 1px solid var(--border); }
+.compare-priorities h2 { margin: 0 0 0.85rem; font-size: 1.15rem; }
+.priority-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.priority-options .suggest-chip { min-height: 44px; }
+.priority-options [aria-pressed="true"] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+.priority-result { min-height: 3.6rem; margin-top: 0.9rem; max-width: 75ch; }
+.priority-result p { margin: 0 0 0.35rem; }
+.priority-result details { color: var(--muted); font-size: 0.9rem; }
+.priority-result summary { cursor: pointer; padding: 0.35rem 0; width: fit-content; }
+.priority-result ul { margin: 0; padding-left: 1.1rem; }
+
+.compare-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 1.25rem 0; }
+.compare-views { display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+.compare-views button { min-height: 44px; padding: 0 0.9rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 0.86rem; cursor: pointer; }
+.compare-views button + button { border-left: 1px solid var(--border-strong); }
+.compare-views button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-ink); }
+.compare-views button:focus-visible { outline-offset: -3px; }
+
+.compare-page .compare-scroll { border: 0; border-radius: 0; background: transparent; }
+.compare-page .compare-table { min-width: 0; table-layout: fixed; }
+.compare-page :is(.compare-table th, .compare-table td) { border-right: 0; background: transparent; line-height: 1.5; overflow-wrap: break-word; }
+.compare-page tbody th { width: 11rem; color: var(--muted); font-weight: 500; text-align: left; }
+.compare-page .compare-corner { width: 11rem; }
+.compare-page tbody .compare-diff { background: color-mix(in srgb, var(--surface) 78%, transparent); }
+.compare-page .compare-head-cell { padding-top: 0; padding-bottom: 0.5rem; border-bottom: 0; }
+.compare-names th { font-weight: 600; }
+.compare-names a { color: inherit; font-size: 1rem; }
+.compare-photo { display: block; }
+.compare-photo, .compare-head-cell .image-placeholder { width: 100%; height: auto; aspect-ratio: 1; max-width: 260px; object-fit: cover; border-radius: var(--radius-md); }
+.compare-price { display: block; margin-top: 0.25rem; font-size: 1.05rem; }
+.compare-remove { min-height: 32px; }
+.value-best { font-weight: 700; }
+.value-best small { margin-left: 0.45rem; color: var(--muted); font-weight: 500; }
+.value-unknown { color: var(--muted); }
+.compare-legend { margin: 1rem 0 0; color: var(--muted); font-size: 0.86rem; max-width: 75ch; }
+
+/* The product names stay in sight while the values scroll past. */
+@media (min-width: 900px) {
+  .compare-page .compare-scroll { overflow: visible; }
+  .compare-page .compare-names th { position: sticky; top: var(--topbar-h); z-index: 2; background: var(--bg); border-bottom-color: var(--border-strong); }
+}
+
+/* Phones: each property is a line of its own with the values below it, side by side. */
+@media (max-width: 899px) {
+  .compare-page .compare-scroll { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }
+  .compare-page :is(.compare-table, thead, tbody) { display: block; width: max-content; }
+  .compare-page tr { display: grid; grid-template-columns: repeat(var(--columns), max(9.5rem, calc((100vw - 2 * var(--gutter)) / 2))); border-bottom: 1px solid var(--border); }
+  .compare-page :is(.compare-table th, .compare-table td) { border-bottom: 0; padding: 0.6rem 0.75rem 0.9rem; scroll-snap-align: start; }
+  .compare-page .compare-corner { display: none; }
+  .compare-page tbody th { grid-column: 1 / -1; width: fit-content; position: sticky; left: 0; padding-bottom: 0; }
+  .compare-page tbody td::before { content: attr(data-name); display: block; margin-bottom: 0.15rem; color: var(--muted); font-size: 0.75rem; line-height: 1.3; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .compare-photo { animation: compare-photo 220ms ease; }
+}
+:root[data-motion="reduced"] .compare-photo { animation: none; }
+@keyframes compare-photo { from { opacity: 0; } }

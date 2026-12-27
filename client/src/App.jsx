@@ -34,13 +34,8 @@ import PwaManager from "./components/common/PwaManager.jsx";
 import QuickViewModal from "./components/product/QuickViewModal.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
-import {
-  CATEGORY_IMAGES,
-  getPrimaryImage,
-  getProductTone,
-  getSecondaryImage,
-  HERO_IMAGE
-} from "./utils/productMedia.js";
+import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, hasVerified3DModel, HERO_IMAGE, isWaitingForImages, pickFeatured, responsiveImage } from "./utils/productMedia.js";
+import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
@@ -66,11 +61,13 @@ const demoFallbackProducts = [
   { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8, tone: "ocean" }
 ];
 
+const PAGE_SIZE = 12;
+const BUDGETS = [1000, 2000, 3000, 5000];
 const POPULAR_SEARCHES = [
-  "Wireless headphones under ₹3000",
-  "Affordable laptop accessories",
-  "Products for coffee lovers",
-  "Minimal desk lighting"
+  "Headphones under ₹3,000",
+  "Sleeve for a 15-inch laptop",
+  "Insulated mugs for travelling",
+  "Desk lamps"
 ];
 
 function readJsonStorage(key, fallback = []) {
@@ -149,7 +146,7 @@ function Footer({ onOpenChat }) {
         <div className="footer-col">
           <h2>Demo Notice</h2>
           <p className="footer-meta">
-            Public portfolio demonstration. Online payments, live email, and cloud uploads are intentionally disabled.
+            This is a portfolio demo. Products, brands and specifications are fictional, and product images are AI-generated. Online payments, live email and cloud uploads are switched off.
           </p>
         </div>
       </div>
@@ -309,6 +306,8 @@ function Layout({ children, chatOpen, setChatOpen }) {
 }
 
 /** Search explains itself in engine terms; shoppers get plain words. */
+// Three cards per row on wide screens, two below, one on narrow phones.
+const CARD_SIZES = "(min-width: 1100px) 410px, (min-width: 640px) 46vw, 92vw";
 const PLAIN_REASONS = { "Typo-tolerant match": "Close to your search", "Semantic intent match": "Related to your search" };
 const plainReason = (text) => PLAIN_REASONS[text] || text;
 
@@ -362,13 +361,13 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
         <Link
           to={productPath}
           onClick={open}
-          className={`product-image ${primaryImg ? "has-photo" : getProductTone(product)}`}
+          className={`product-image ${primaryImg || isWaitingForImages(product) ? "has-photo" : getProductTone(product)}`}
         >
           {primaryImg ? (
             <>
               <img
                 ref={photoRef}
-                src={primaryImg.url}
+                {...responsiveImage(primaryImg, CARD_SIZES)}
                 alt={primaryImg.alt || product.name}
                 width="800"
                 height="800"
@@ -379,7 +378,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
               />
               {secondaryImg && (
                 <img
-                  src={secondaryImg.url}
+                  {...responsiveImage(secondaryImg, CARD_SIZES)}
                   alt=""
                   aria-hidden="true"
                   className="product-photo secondary"
@@ -388,6 +387,8 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
                 />
               )}
             </>
+          ) : isWaitingForImages(product) ? (
+            <ImagePlaceholder name={product.name} />
           ) : (
             <>
               <span>{product.category}</span>
@@ -436,7 +437,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
           <Link to={productPath} onClick={open}>
             <h3>{product.name}</h3>
           </Link>
-          <p className="product-cat">{outOfStock ? "Out of stock" : product.category}</p>
+          <p className="product-cat">{outOfStock ? "Out of stock" : product.familyName || product.category}</p>
           {product.ratingCount > 0 && (
             <p className="rating-inline">
               <IconStar size={12} filled />
@@ -542,7 +543,7 @@ function Home({ onOpenChat, onQuickView }) {
   }, [items]);
 
   const featuredProduct = useMemo(
-    () => items.find((p) => String(p.name || "").toLowerCase().includes("headphones")) || null,
+    () => items.find(hasVerified3DModel) || null,
     [items]
   );
   return (
@@ -559,7 +560,7 @@ function Home({ onOpenChat, onQuickView }) {
           <ProductSkeletonGrid count={6} />
         ) : (
           <section className="product-grid is-editorial">
-            {items.slice(0, 6).map((product, idx) => (
+            {pickFeatured(items, 6).map((product, idx) => (
               <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
             ))}
           </section>
@@ -644,7 +645,12 @@ function Home({ onOpenChat, onQuickView }) {
 function Products({ onQuickView }) {
   const { items, loading, error } = useProducts();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { replace: compareThese } = useCompare();
   const initialCat = new URLSearchParams(location.search).get("category") || "All";
+  const [family, setFamily] = useState(() => new URLSearchParams(location.search).get("family") || "");
+  const [budget, setBudget] = useState("");
+  const [shown, setShown] = useState(PAGE_SIZE);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(initialCat);
   const [sortBy, setSortBy] = useState("featured");
@@ -659,11 +665,21 @@ function Products({ onQuickView }) {
   const gridRef = useGridFlip(reduced);
 
   const categories = ["All", ...new Set(items.map((item) => item.category))];
+  const families = [...new Map(items.filter((p) => p.family && (category === "All" || p.category === category)).map((p) => [p.family, p.familyName])).entries()];
+
+  function changeCategory(next) {
+    setCategory(next);
+    if (next !== "All" && !items.some((p) => p.family === family && p.category === next)) setFamily("");
+  }
+
+  // A new question starts at the top of the list again.
+  useEffect(() => setShown(PAGE_SIZE), [query, category, family, budget, sortBy, inStockOnly]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const paramCat = params.get("category");
     if (paramCat) setCategory(paramCat);
+    if (params.has("family")) setFamily(params.get("family"));
     if (params.get("focus") === "search") {
       searchInputRef.current?.focus();
     }
@@ -681,7 +697,7 @@ function Products({ onQuickView }) {
     setSearching(true);
     const timer = setTimeout(() => {
       productsApi
-        .search({ q: trimmed, category })
+        .search({ q: trimmed, category, family })
         .then((res) => {
           if (reqIdRef.current !== thisReq) return;
           setSmartResult(res);
@@ -699,24 +715,43 @@ function Products({ onQuickView }) {
         });
     }, 220);
     return () => clearTimeout(timer);
-  }, [query, category]);
+  }, [query, category, family]);
 
   const filtered = useMemo(() => {
     let base = smartResult
       ? smartResult.results
-      : items.filter((item) => category === "All" || item.category === category);
+      : items.filter((item) => (category === "All" || item.category === category) && (!family || item.family === family));
+    if (budget) base = base.filter((item) => item.price <= Number(budget));
     if (inStockOnly) {
       base = base.filter((item) => !Number.isFinite(item.stock) || item.stock > 0);
     }
+    if (sortBy === "featured" && !smartResult) return pickFeatured(base, base.length);
     if (sortBy === "price-asc") return [...base].sort((a, b) => a.price - b.price);
     if (sortBy === "price-desc") return [...base].sort((a, b) => b.price - a.price);
     if (sortBy === "name") return [...base].sort((a, b) => a.name.localeCompare(b.name));
     return base;
-  }, [items, smartResult, category, sortBy, inStockOnly]);
+  }, [items, smartResult, category, family, budget, sortBy, inStockOnly]);
+
+  // Offer a comparison when a search found several products of one kind.
+  const comparable = smartResult && filtered[0]?.family ? filtered.filter((p) => p.family === filtered[0].family).slice(0, 4) : [];
+
+  const firstNewRef = useRef(null);
+  function showMore() {
+    firstNewRef.current = shown;
+    setShown((n) => n + PAGE_SIZE);
+  }
+  // Keyboard and screen reader users continue at the first new product.
+  useEffect(() => {
+    if (firstNewRef.current === null) return;
+    gridRef.current?.children[firstNewRef.current]?.querySelector(".product-meta a")?.focus({ preventScroll: true });
+    firstNewRef.current = null;
+  }, [shown, gridRef]);
 
   function resetAll() {
     setQuery("");
     setCategory("All");
+    setFamily("");
+    setBudget("");
     setSortBy("featured");
     setInStockOnly(false);
   }
@@ -726,7 +761,7 @@ function Products({ onQuickView }) {
     try { localStorage.removeItem("shopwise-searches"); } catch { /* ignore */ }
   }
 
-  const hasActiveFilters = Boolean(query.trim() || category !== "All" || sortBy !== "featured" || inStockOnly);
+  const hasActiveFilters = Boolean(query.trim() || category !== "All" || family || budget || sortBy !== "featured" || inStockOnly);
 
   return (
     <main className="page">
@@ -760,10 +795,20 @@ function Products({ onQuickView }) {
             </button>
           )}
         </div>
-        <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category">
+        <select value={category} onChange={(event) => changeCategory(event.target.value)} aria-label="Filter by category">
           {categories.map((item) => (
             <option key={item}>{item}</option>
           ))}
+        </select>
+        {families.length > 1 && (
+          <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label="Filter by type">
+            <option value="">All types</option>
+            {families.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+          </select>
+        )}
+        <select value={budget} onChange={(event) => setBudget(event.target.value)} aria-label="Filter by budget">
+          <option value="">Any price</option>
+          {BUDGETS.map((n) => <option key={n} value={n}>Up to ₹{n.toLocaleString("en-IN")}</option>)}
         </select>
         <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort products">
           <option value="featured">Featured</option>
@@ -801,9 +846,9 @@ function Products({ onQuickView }) {
 
       {smartResult && !searching && (
         <div className="search-meta">
-          {smartResult.interpreted?.category && (
-            <span className="match-chip">{smartResult.interpreted.category}</span>
-          )}
+          {smartResult.interpreted?.labels?.length > 0
+            ? smartResult.interpreted.labels.map((label) => <span className="match-chip" key={label}>{label}</span>)
+            : smartResult.interpreted?.category && <span className="match-chip">{smartResult.interpreted.category}</span>}
           {smartResult.interpreted?.maxPrice !== null && (
             <span className="match-chip">Under ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
           )}
@@ -814,11 +859,21 @@ function Products({ onQuickView }) {
             <span className="match-chip">{smartResult.interpreted.budgetIntent}</span>
           )}
           {!smartResult.interpreted?.category &&
+            !smartResult.interpreted?.labels?.length &&
             smartResult.interpreted?.maxPrice === null &&
             smartResult.interpreted?.minPrice === null &&
             !smartResult.interpreted?.budgetIntent && (
               <span className="match-chip">{filtered.length} matching item{filtered.length === 1 ? "" : "s"}</span>
             )}
+          {comparable.length > 1 && (
+            <button
+              type="button"
+              className={smartResult.interpreted?.compareIntent ? "button compare-go" : "text-button"}
+              onClick={() => { compareThese(comparable); navigate("/compare"); }}
+            >
+              Compare {comparable.length === filtered.length ? `these ${comparable.length}` : `the first ${comparable.length} ${comparable[0].familyName.toLowerCase()}`}
+            </button>
+          )}
           <button type="button" className="text-button" onClick={resetAll}>Clear</button>
         </div>
       )}
@@ -826,6 +881,8 @@ function Products({ onQuickView }) {
       {!smartResult && hasActiveFilters && (
         <div className="filter-meta">
           {category !== "All" && <span className="match-chip">{category}</span>}
+          {family && <span className="match-chip">{items.find((p) => p.family === family)?.familyName || family}</span>}
+          {budget && <span className="match-chip">Up to ₹{Number(budget).toLocaleString("en-IN")}</span>}
           {inStockOnly && <span className="match-chip">In stock</span>}
           <button type="button" className="text-button" onClick={resetAll}>Clear filters</button>
         </div>
@@ -835,11 +892,21 @@ function Products({ onQuickView }) {
       {loading || searching ? (
         <ProductSkeletonGrid count={6} />
       ) : filtered.length ? (
-        <section ref={gridRef} className="product-grid">
-          {filtered.map((product, idx) => (
-            <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
-          ))}
-        </section>
+        <>
+          <section ref={gridRef} className="product-grid">
+            {filtered.slice(0, shown).map((product, idx) => (
+              <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
+            ))}
+          </section>
+          {filtered.length > shown && (
+            <div className="show-more">
+              <p>{shown} of {filtered.length} products</p>
+              <button type="button" className="button-secondary" onClick={showMore}>
+                Show {Math.min(PAGE_SIZE, filtered.length - shown)} more
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="empty-card">
           <div className="empty-icon-circle"><IconSearch size={24} /></div>

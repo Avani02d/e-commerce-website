@@ -12,9 +12,10 @@ import { useToast } from "../context/ToastContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import ReviewSection from "../components/product/ReviewSection.jsx";
 import { productsApi, recommendationsApi } from "../services/api";
-import { getPrimaryImage, getProductGallery, getProductTone, hasVerified3DModel } from "../utils/productMedia.js";
+import { getPrimaryImage, getProductGallery, getProductTone, hasVerified3DModel, isWaitingForImages, responsiveImage } from "../utils/productMedia.js";
 
 const ProductModelViewer = lazy(() => import("../components/three/ProductModelViewer.jsx"));
+import ImagePlaceholder from "../components/product/ImagePlaceholder.jsx";
 import {
   IconArrowRight,
   IconChevronLeft,
@@ -36,12 +37,24 @@ function saveLocalRecentView(productId) {
   }
 }
 
+/** One view per product and visit. */
+function countView(productId) {
+  try {
+    const key = `shopwise-viewed-${productId}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // Without storage every visit to the page counts.
+  }
+  productsApi.countView(productId).catch(() => {});
+}
+
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const { session } = useAuth();
   const { add } = useCart();
   const { toggle, has } = useWishlist();
-  const { toggle: toggleCompare, has: isComparing } = useCompare();
+  const { toggle: toggleCompare, replace: compareThese, has: isComparing } = useCompare();
   const toast = useToast();
   const navigate = useNavigate();
   // A product card hands over what it already shows, so the page is there at once and then refreshes.
@@ -82,6 +95,7 @@ export default function ProductDetailsPage() {
         if (!active) return;
         setProduct(item);
         saveLocalRecentView(String(item.id));
+        if (item._id) countView(String(item._id));
         if (session?.token && item._id) {
           recommendationsApi.recordView(session.token, String(item._id)).catch(() => {});
         }
@@ -151,8 +165,12 @@ export default function ProductDetailsPage() {
 
   const maxStock = Number.isFinite(product.stock) ? product.stock : 10;
   const outOfStock = maxStock < 1;
-  const specsEntries =
-    product.specs && typeof product.specs === "object" ? Object.entries(product.specs) : [];
+  // Typed values first, then free-text ones that say something new.
+  const typedRows = (product.specRows || []).map((row) => [row.label, row.text]);
+  const saidAlready = ([label, value]) => typedRows.some(([l, t]) => l.toLowerCase() === label.toLowerCase() || t.toLowerCase().includes(String(value).toLowerCase()));
+  const freeRows = product.specs && typeof product.specs === "object" ? Object.entries(product.specs).filter((row) => !saidAlready(row)) : [];
+  const specsEntries = [...typedRows, ...freeRows];
+  const siblings = similar.filter((p) => p.family && p.family === product.family).slice(0, 3);
   const currentImg = galleryImages[activeImageIdx] || galleryImages[0] || null;
 
   /** The next photo wipes in over the current one, from the side the visitor is heading to. */
@@ -259,7 +277,7 @@ export default function ProductDetailsPage() {
                 onClick={() => setLightboxOpen(true)}
                 aria-label="Open fullscreen image preview"
               >
-                <img ref={photoRef} key={currentImg.url} data-turn={turn.dir} src={currentImg.url} alt={currentImg.alt || product.name} width="800" height="800" loading="eager" fetchPriority="high" />
+                <img ref={photoRef} key={currentImg.url} data-turn={turn.dir} {...responsiveImage(currentImg, "(min-width: 1000px) 640px, 92vw")} alt={currentImg.alt || product.name} width="800" height="800" loading="eager" fetchPriority="high" />
               </button>
               {galleryImages.length > 1 && (
                 <>
@@ -275,6 +293,8 @@ export default function ProductDetailsPage() {
                 </>
               )}
             </div>
+          ) : isWaitingForImages(product) ? (
+            <div className="detail-image has-photo"><ImagePlaceholder name={product.name} /></div>
           ) : (
             <div className={`detail-image ${getProductTone(product)}`}>
               <span>{product.category}</span>
@@ -293,7 +313,7 @@ export default function ProductDetailsPage() {
                   aria-label={`View image ${idx + 1} of ${galleryImages.length}`}
                   aria-pressed={idx === activeImageIdx}
                 >
-                  <img src={img.url} alt={img.alt || `${product.name} ${idx + 1}`} loading="lazy" />
+                  <img {...responsiveImage(img, "96px")} alt={img.alt || `${product.name} ${idx + 1}`} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -380,6 +400,7 @@ export default function ProductDetailsPage() {
           {specsEntries.length > 0 && (
             <div className="detail-specs-card">
               <h2>Specifications</h2>
+              {product.demoSpecs && <p className="demo-note">This product is fictional. Its specifications are made up for this demo shop.</p>}
               <dl className="spec-list">
                 {specsEntries.map(([k, v]) => (
                   <div key={k}>
@@ -406,7 +427,9 @@ export default function ProductDetailsPage() {
         <section className="rec-section">
           <div className="section-head">
             <h2>Similar products</h2>
-            <Link to="/compare">Compare selected</Link>
+            {siblings.length > 0 && product.familyName ? (
+              <Link to="/compare" onClick={() => compareThese([product, ...siblings])}>Compare these {product.familyName.toLowerCase()}</Link>
+            ) : <Link to="/compare">Compare selected</Link>}
           </div>
           <div className="product-grid">
             {similar.slice(0, 3).map((item) => {
@@ -417,9 +440,11 @@ export default function ProductDetailsPage() {
                     <Link
                       to={`/products/${item.id}`}
                       onClick={(e) => openProduct(e, { navigate, product: item, path: `/products/${item.id}`, photo: e.currentTarget.querySelector("img") })}
-                      className={`product-image ${img ? "has-photo" : getProductTone(item)}`}>
+                      className={`product-image ${img || isWaitingForImages(item) ? "has-photo" : getProductTone(item)}`}>
                       {img ? (
-                        <img src={img.url} alt={img.alt || item.name} className="product-photo primary" loading="lazy" />
+                        <img {...responsiveImage(img, "(min-width: 1100px) 410px, 46vw")} alt={img.alt || item.name} className="product-photo primary" loading="lazy" />
+                      ) : isWaitingForImages(item) ? (
+                        <ImagePlaceholder name={item.name} />
                       ) : (
                         <>
                           <span>{item.category}</span>

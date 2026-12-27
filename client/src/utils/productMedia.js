@@ -45,7 +45,8 @@ export function getProductGallery(product) {
       url: img.url,
       alt: img.alt || `${product.name} image ${idx + 1}`,
       _id: img._id || `${product.id || product._id}-${idx}`,
-      isPrimary: Boolean(img.isPrimary)
+      isPrimary: Boolean(img.isPrimary),
+      widths: img.widths
     }));
   }
   if (product.image) {
@@ -53,6 +54,28 @@ export function getProductGallery(product) {
   }
   const key = String(product.name || "").trim().toLowerCase();
   return LOCAL_PRODUCT_MEDIA[key] || [];
+}
+
+/** src, srcSet and sizes for an image that exists in several widths; just src for the others. */
+export function responsiveImage(img, sizes) {
+  if (!img?.widths?.length || !/-\d+\.webp$/.test(img.url)) return { src: img?.url };
+  return { src: img.url, srcSet: img.widths.map((w) => `${img.url.replace(/-\d+\.webp$/, `-${w}.webp`)} ${w}w`).join(", "), sizes };
+}
+
+/** A catalog product whose pictures are still being made. Only local and preview shops show these. */
+export function isWaitingForImages(product) {
+  return Boolean(product?.catalogKey) && getProductGallery(product).length === 0;
+}
+
+/** One product per family, those with pictures first, so the homepage shows the range. */
+export function pickFeatured(items, count) {
+  const ready = items.filter((p) => !isWaitingForImages(p));
+  const seen = new Set();
+  const first = ready.filter((p) => {
+    const family = p.family || p.id;
+    return seen.has(family) ? false : seen.add(family);
+  });
+  return [...new Set([...first, ...ready, ...items])].slice(0, count);
 }
 
 export function getPrimaryImage(product) {

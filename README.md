@@ -152,7 +152,7 @@ git clone https://github.com/Avani02d/e-commerce-website.git
 cd e-commerce-website
 npm ci && npm ci --prefix client && npm ci --prefix server
 cp server/.env.example server/.env && cp client/.env.example client/.env
-npm --prefix server run seed:products   # Local MongoDB only — never production
+npm --prefix server run seed:products -- --apply   # Local MongoDB only; without --apply it just reports
 npm run dev                             # API :5000 + Client :5173
 ```
 

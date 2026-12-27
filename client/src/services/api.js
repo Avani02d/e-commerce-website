@@ -70,10 +70,11 @@ function normalizeProduct(product) {
 
 export const productsApi = {
   list: async () => (await request("/products")).map(normalizeProduct),
-  search: async ({ q = "", category = "", inStock = false } = {}) => {
+  search: async ({ q = "", category = "", family = "", inStock = false } = {}) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (category && category !== "All") params.set("category", category);
+    if (family) params.set("family", family);
     if (inStock) params.set("inStock", "true");
     const result = await request(`/products/search?${params.toString()}`);
     return {
@@ -81,6 +82,7 @@ export const productsApi = {
       results: (result.results || []).map(normalizeProduct)
     };
   },
+  countView: (id) => request(`/products/${id}/view`, { method: "POST" }),
   compare: (productIds) =>
     request("/products/compare", { method: "POST", body: JSON.stringify({ productIds }) }),
   similar: async (id) => (await request(`/products/${id}/similar`)).map(normalizeProduct),

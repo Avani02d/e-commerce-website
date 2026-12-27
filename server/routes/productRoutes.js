@@ -1,6 +1,7 @@
 import express from "express";
 import {
   compareProducts,
+  countProductView,
   createProduct,
   deleteProduct,
   getProduct,
@@ -17,7 +18,8 @@ import { databaseRequired } from "../middleware/databaseMiddleware.js";
 const router = express.Router();
 router.get("/", listProducts);
 router.get("/search", searchProducts);
-router.post("/compare", databaseRequired, compareProducts);
+router.post("/compare", compareProducts);
+router.post("/:id/view", databaseRequired, countProductView);
 router.get("/:id/similar", similarProducts);
 router.get("/:productId/reviews", databaseRequired, listProductReviews);
 router.post("/:productId/reviews", protect, databaseRequired, createReview);

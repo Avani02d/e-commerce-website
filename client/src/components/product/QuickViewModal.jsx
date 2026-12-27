@@ -7,7 +7,8 @@ import { useWishlist } from "../../context/WishlistContext.jsx";
 import useDialogFocus from "../../hooks/useDialogFocus.js";
 import usePresence from "../../hooks/usePresence.js";
 import { flyToCart } from "../../utils/motion.js";
-import { getProductGallery, getProductTone } from "../../utils/productMedia.js";
+import { getProductGallery, getProductTone, isWaitingForImages } from "../../utils/productMedia.js";
+import ImagePlaceholder from "./ImagePlaceholder.jsx";
 import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "../common/Icons.jsx";
 
 export default function QuickViewModal({ product: requested, onClose }) {
@@ -68,6 +69,8 @@ export default function QuickViewModal({ product: requested, onClose }) {
           <div className="quickview-media">
             {activeImg ? (
               <img src={activeImg.url} alt={activeImg.alt || product.name} className="quickview-photo" key={activeImg.url} />
+            ) : isWaitingForImages(product) ? (
+              <div className="product-image has-photo"><ImagePlaceholder name={product.name} /></div>
             ) : (
               <div className={`product-image ${getProductTone(product)}`}>
                 <span>{product.category}</span>
@@ -82,7 +85,7 @@ export default function QuickViewModal({ product: requested, onClose }) {
                     type="button"
                     className={`qv-thumb ${idx === activeIdx ? "active" : ""}`}
                     onClick={() => setActiveIdx(idx)}
-                    aria-label={`View photo ${idx + 1}`}
+                    aria-label={`View image ${idx + 1}`}
                   >
                     <img src={img.url} alt={img.alt || product.name} />
                   </button>

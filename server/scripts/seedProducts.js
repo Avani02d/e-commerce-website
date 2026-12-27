@@ -1,106 +1,43 @@
+/**
+ * Adds missing catalog products and fills empty fields. Never changes a price, stock level, name,
+ * description, uploaded image, review or order, and never deletes.
+ *
+ *   npm run seed:products                      report only
+ *   npm run seed:products -- --apply           write to a database on this computer
+ *
+ * A database anywhere else also needs its name:  --apply --database=<name>
+ * There, products without all their images are always left out.
+ */
 import "dotenv/config";
 import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import Product from "../models/Product.js";
+import { syncCatalog } from "../services/catalogSeed.js";
 
-const products = [
-  {
-    name: "Cloud Knit Sneakers",
-    category: "Footwear",
-    price: 2499,
-    stock: 12,
-    description: "Lightweight everyday sneakers with a soft knit upper.",
-    tags: ["sneakers", "shoes", "walking", "everyday", "college", "comfortable", "knit"],
-    features: ["Breathable knit upper", "Lightweight cushioned sole", "Everyday casual design"],
-    specs: { Material: "Knit fabric", Fit: "Regular", Use: "Daily wear & commuting" }
-  },
-  {
-    name: "Everyday Canvas Tote",
-    category: "Accessories",
-    price: 1299,
-    stock: 24,
-    description: "A durable carryall for commutes, errands, and weekends.",
-    tags: ["tote", "bag", "canvas", "college", "student", "commute", "carryall", "gift"],
-    features: ["Heavyweight canvas body", "Spacious main compartment", "Reinforced shoulder straps"],
-    specs: { Material: "Cotton canvas", Capacity: "Everyday essentials & notebook", Care: "Spot clean" }
-  },
-  {
-    name: "Minimal Desk Lamp",
-    category: "Home",
-    price: 1899,
-    stock: 8,
-    description: "Warm, focused light for calm and productive spaces.",
-    tags: ["lamp", "desk", "light", "study", "office", "wfh", "reading", "minimal", "gift"],
-    features: ["Focused warm illumination", "Compact desk footprint", "Minimal matte finish"],
-    specs: { Placement: "Desk / bedside", Style: "Minimalist", Use: "Study & WFH" }
-  },
-  {
-    name: "Studio Wireless Headphones",
-    category: "Electronics",
-    price: 1999,
-    stock: 14,
-    description: "Over-ear wireless headphones designed for focused studying and work-from-home calls.",
-    tags: ["headphones", "wireless", "audio", "study", "studying", "wfh", "college", "student", "music"],
-    features: ["Wireless Bluetooth connectivity", "Over-ear cushioned fit", "Built-in microphone for calls"],
-    specs: { Type: "Over-ear wireless", Connectivity: "Bluetooth", Use: "Studying, calls & music" }
-  },
-  {
-    name: "Compact Laptop Sleeve",
-    category: "Accessories",
-    price: 899,
-    stock: 18,
-    description: "Slim padded sleeve to protect laptops during college commutes and travel.",
-    tags: ["laptop", "sleeve", "case", "college", "student", "work", "wfh", "commute", "affordable"],
-    features: ["Padded protective lining", "Slim backpack-friendly profile", "Zippered closure"],
-    specs: { Material: "Woven polyester", Protection: "Padded interior", Use: "College & remote work" }
-  },
-  {
-    name: "Ceramic Pour-Over Mug",
-    category: "Home",
-    price: 699,
-    stock: 20,
-    description: "Hand-finished matte ceramic mug suited for desks, slow mornings, and thoughtful gifts.",
-    tags: ["mug", "ceramic", "coffee", "tea", "gift", "affordable", "desk", "home", "minimal"],
-    features: ["Matte ceramic glaze", "Comfortable handle", "Gift-ready minimalist style"],
-    specs: { Material: "Ceramic", Finish: "Matte", Use: "Coffee, tea & gifting" }
-  }
-];
+const args = process.argv.slice(2);
+const apply = args.includes("--apply");
+const named = args.find((a) => a.startsWith("--database="))?.slice("--database=".length);
+const unknown = args.filter((a) => a !== "--apply" && !a.startsWith("--database="));
+if (unknown.length) throw new Error(`Unknown option: ${unknown.join(", ")}`);
 
 await connectDB();
-if (mongoose.connection.readyState !== 1) {
-  await mongoose.disconnect();
-  throw new Error("MONGO_URI is required to seed products");
-}
-
-let inserted = 0;
-let enriched = 0;
-
-for (const product of products) {
-  const existing = await Product.findOne({ name: product.name });
-  if (!existing) {
-    await Product.create(product);
-    inserted += 1;
-  } else {
-    // Non-destructively enrich missing metadata only; never overwrite stock, price, or edits.
-    let changed = false;
-    if (!existing.tags?.length && product.tags?.length) {
-      existing.tags = product.tags;
-      changed = true;
-    }
-    if (!existing.features?.length && product.features?.length) {
-      existing.features = product.features;
-      changed = true;
-    }
-    if ((!existing.specs || existing.specs.size === 0) && product.specs) {
-      existing.specs = product.specs;
-      changed = true;
-    }
-    if (changed) {
-      await existing.save();
-      enriched += 1;
-    }
+if (mongoose.connection.readyState !== 1) throw new Error("MONGO_URI is required to seed products");
+try {
+  const { host, name } = mongoose.connection;
+  const hosts = [...(mongoose.connection.getClient().options.hosts || [])].map((h) => h.host);
+  const local = hosts.length > 0 && hosts.every((h) => ["localhost", "127.0.0.1", "::1", "mongo"].includes(h));
+  if (apply && !local && named !== name) {
+    throw new Error(`This is not a database on this computer. To write to it, add --database=${name}`);
   }
+  if (apply) await Product.createIndexes();
+  const report = await syncCatalog({ apply, includeIncomplete: local });
+  console.log(`${apply ? "Written to" : "Report only, nothing written:"} ${name} on ${host}`);
+  for (const { key, id } of report.inserted) console.log(`  new      ${key}${id ? ` (${id})` : ""}`);
+  for (const { key, fields } of report.filled) console.log(`  filled   ${key}: ${fields.join(", ")}`);
+  for (const key of report.waitingForImages) console.log(`  waiting  ${key}: images are missing`);
+  for (const key of report.conflicts) console.log(`  conflict ${key}: more than one product has this name. Nothing changed`);
+  console.log(`${report.inserted.length} new, ${report.filled.length} filled, ${report.unchanged.length} unchanged, ${report.waitingForImages.length} waiting, ${report.conflicts.length} conflicts`);
+  if (!apply) console.log("Add --apply to write these changes");
+} finally {
+  await mongoose.disconnect();
 }
-
-console.log(`Seed complete: ${inserted} inserted, ${enriched} enriched, ${products.length - inserted - enriched} unchanged (total ${products.length} catalog seeds checked)`);
-await mongoose.disconnect();
