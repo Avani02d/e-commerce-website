@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { annotate } from "./lib/annotate.mjs";
 import { visit } from "./lib/visit.mjs";
 
 const BASE = process.env.E2E_BASE_URL;
@@ -436,6 +437,7 @@ await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) a
 await browser.close();
 
 for (const [name, ok, why] of results) console.log(`${ok ? "PASS" : "FAIL"}  ${name}${why ? `\n      ${why}` : ""}`);
+for (const [name, ok, why] of results) if (!ok) annotate(name, why);
 const failed = results.filter(([, ok]) => !ok).length;
 console.log(`\n${results.length - failed}/${results.length} motion checks passed`);
 process.exit(failed ? 1 : 0);

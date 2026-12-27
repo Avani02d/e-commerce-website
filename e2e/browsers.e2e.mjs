@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import playwright from "playwright-core";
+import { annotate } from "./lib/annotate.mjs";
 import { visit } from "./lib/visit.mjs";
 
 const BASE = process.env.E2E_BASE_URL;
@@ -179,6 +180,7 @@ await Promise.all([0, 1].map(async () => {
 }));
 
 for (const [label, name, ok, note] of results.sort((a, b) => a[0].localeCompare(b[0]))) console.log(`${ok ? "PASS" : "FAIL"}  ${label}: ${name}${note ? ` (${note})` : ""}`);
+for (const [label, name, ok, why] of results) if (!ok) annotate(`${label}: ${name}`, why);
 const failed = results.filter(([, , ok]) => !ok).length;
 console.log(`\n${results.length - failed}/${results.length} browser checks passed`);
 process.exit(failed ? 1 : 0);
