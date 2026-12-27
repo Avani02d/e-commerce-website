@@ -86,7 +86,7 @@ function readJsonStorage(key, fallback = []) {
 function CompareTray() {
   const { items, notice, remove, clear } = useCompare();
   const location = useLocation();
-  const { mounted, layer } = usePresence(location.pathname !== "/compare" && Boolean(items.length || notice), 180);
+  const { mounted, layer } = usePresence(!["/compare", "/checkout"].includes(location.pathname) && Boolean(items.length || notice), 180);
   if (!mounted) return null;
   return (
     <aside className="compare-tray" {...layer} aria-label="Product comparison tray">
@@ -1144,6 +1144,7 @@ function Checkout() {
       clear();
       setPendingOrderId("");
       setOrderId(activeOrderId);
+      window.scrollTo({ top: 0, behavior: "instant" });
       const okMsg = paymentsEnabled
         ? "Payment verified and order placed successfully."
         : "Order placed successfully.";
@@ -1600,7 +1601,7 @@ function Account() {
             </button>
             {!providers.googleEnabled && (
               <p className="order-reference oauth-note">
-                Google Sign-In activates automatically once GOOGLE_CLIENT_ID is configured on the server.
+                Google sign-in is not available on this site yet. Use your email instead.
               </p>
             )}
           </div>

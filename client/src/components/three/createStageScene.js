@@ -37,6 +37,7 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
   const pointer = { x: 0, y: 0, goalX: 0, goalY: 0 };
   const size = { w: 1, h: 1, photoDist: 10, photoX: 0, photoY: 0 };
   let raf = 0;
+  let dirty = false;
   let visible = true;
   let lost = false;
   let disposed = false;
@@ -85,17 +86,21 @@ export function createStageScene({ host, photo, state, coarse, onLost }) {
 
   function tick(now) {
     raf = 0;
-    if (disposed || lost || !visible || document.hidden) return;
+    if (disposed || lost || !visible || document.hidden || !dirty) return;
+    dirty = false;
     const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
     last = now;
     const ease = 1 - Math.exp(-dt * 6);
     pointer.x += (pointer.goalX - pointer.x) * ease;
     pointer.y += (pointer.goalY - pointer.y) * ease;
     draw();
-    if (Math.abs(pointer.goalX - pointer.x) + Math.abs(pointer.goalY - pointer.y) > 0.002) invalidate();
+    if (Math.abs(pointer.goalX - pointer.x) + Math.abs(pointer.goalY - pointer.y) > 0.002) dirty = true;
+    // Look once more next frame: GSAP may update after this callback, and waiting for it would halve the frame rate.
+    raf = requestAnimationFrame(tick);
   }
 
   function invalidate() {
+    dirty = true;
     if (!raf && !disposed && !lost && visible) raf = requestAnimationFrame(tick);
   }
 

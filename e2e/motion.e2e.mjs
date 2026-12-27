@@ -99,6 +99,18 @@ const tests = {
       await page.waitForFunction((p) => Number(getComputedStyle(document.querySelector(`[data-panel="${p}"]`)).opacity) > 0.97, panel);
       for (const other of ["hero", "cushion", "band", "mic", "buy"].filter((p) => p !== panel)) assert.ok((await opacity(page, other)) < 0.03, `${other} hidden during ${panel}`);
     }
+    const { drawn, frames } = await page.evaluate(async (distance) => {
+      let drawn = 0;
+      let last = window.__draws;
+      for (let i = 0; i <= 60; i += 1) {
+        window.scrollTo({ top: (distance * i) / 60, behavior: "instant" });
+        await new Promise(requestAnimationFrame);
+        if (window.__draws !== last) drawn += 1;
+        last = window.__draws;
+      }
+      return { drawn, frames: 60 };
+    }, range);
+    assert.ok(drawn > frames * 0.8, `model redrawn in ${drawn} of ${frames} frames`);
     await scrollTo(page, 4200);
     assert.ok(await idle(page), "no drawing off screen");
     const before = await draws(page);
@@ -106,7 +118,7 @@ const tests = {
     await page.waitForTimeout(300);
     assert.equal(await draws(page), before);
     await page.getByRole("link", { name: "Products", exact: true }).first().click();
-    await page.locator(".product-tile h3").first().waitFor();
+    await page.getByRole("heading", { name: "Products", exact: true, level: 1 }).waitFor();
     assert.equal(await page.locator("canvas").count(), 0, "canvas removed when leaving");
     assert.deepEqual(errors, []);
     await close();
@@ -326,6 +338,8 @@ for (const width of [320, 375, 768, 1024, 1366, 1920]) {
       window.__cls = 0;
       new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: "layout-shift", buffered: true });
     });
+    // Answers arrive late, as on a real connection, so loading states are tested too.
+    await page.route("**/api/**", async (route) => { await new Promise((done) => setTimeout(done, 500)); await route.continue().catch(() => {}); });
     for (const url of [BASE, `${BASE}/products`, pdp, `${BASE}/compare`, `${BASE}/cart`, `${BASE}/account`]) {
       await page.goto(url, { waitUntil: "networkidle" });
       const { extra, cls } = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - document.documentElement.clientWidth, cls: window.__cls }));

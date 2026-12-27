@@ -108,6 +108,9 @@
 html { scroll-behavior: smooth; }
 ::selection { background: var(--ink); color: var(--bg); }
 :root { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--border-strong) transparent; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+::placeholder { color: var(--muted); opacity: 1; }
 body {
   margin: 0;
   background: var(--bg);
@@ -1045,7 +1048,7 @@ main {
 .qv-desc { color: var(--muted); font-size: 0.9rem; margin: 0.75rem 0; }
 .qv-purchase-row { display: flex; gap: 0.65rem; margin: 1rem 0 0.85rem; }
 .qv-secondary-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.qv-full-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent); font-size: 0.86rem; font-weight: 600; }
+.qv-full-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink); font-size: 0.86rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
 
 /* Cart Drawer */
 .cart-drawer {
@@ -1398,6 +1401,7 @@ main {
 .checkout-steps .step.active { color: var(--ink); font-weight: 600; }
 .checkout-steps .step.active::before { background: var(--accent); }
 .checkout-grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 2rem; align-items: start; }
+.checkout-grid > * { width: 100%; max-width: none; margin: 0; }
 .checkout-form-card, .checkout-review-card {
   padding: 1.5rem;
   background: var(--surface);
@@ -1809,7 +1813,7 @@ main {
 
 /* Product pages have a fixed buy bar on phones: lift the assistant and compare tray clear of it. */
 @media (max-width: 760px) {
-  body:has(.mobile-buy-bar) .chatbot { bottom: 5.75rem; }
+  body:has(.mobile-buy-bar, .is-loading-product) .chatbot { bottom: 5.75rem; }
   body:has(.mobile-buy-bar) .compare-tray { right: 4.75rem; bottom: 5.75rem; }
 }
 
@@ -1817,4 +1821,22 @@ main {
   .result-count { min-width: 0; text-align: left; padding: 0; }
   /* With the cart open on a phone, messages sit above its total instead of over its items. */
   body:has(.cart-drawer) .toast-stack { top: auto; bottom: 14.5rem; }
+}
+
+/* Messages never cover the title of an open dialog. */
+body:has(.modal-backdrop) .toast-stack { top: auto; bottom: 1.5rem; }
+
+@media (pointer: coarse) {
+  .heart, .quickview-fab { width: 44px; height: 44px; }
+  .add-btn, .suggest-chip, .compare-toggle { min-height: 44px; }
+}
+
+/* Loading states hold the place of what is coming, so nothing moves when it arrives. */
+.is-loading-product { min-height: 110svh; }
+.catalog-tools select { min-width: 9.5rem; }
+@media (max-width: 640px) {
+  .catalog-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .catalog-tools .search-input-wrap { grid-column: 1 / -1; }
+  .catalog-tools select { width: 100%; min-width: 0; }
+  .catalog-tools .filter-check-chip { justify-self: start; }
 }

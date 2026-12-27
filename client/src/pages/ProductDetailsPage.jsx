@@ -121,7 +121,7 @@ export default function ProductDetailsPage() {
 
   if (loading && !product) {
     return (
-      <main className="page" aria-busy="true" aria-label="Loading product">
+      <main className="page is-loading-product" aria-busy="true" aria-label="Loading product">
         <section className="detail-grid">
           <div className="detail-gallery">
             <div className="detail-image skeleton-block" />
