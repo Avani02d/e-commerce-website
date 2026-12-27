@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { annotate } from "./lib/annotate.mjs";
 import { fastGraphics } from "./lib/graphics.mjs";
+import { MODELS } from "../client/src/components/three/models.js";
 
 const BASE = process.env.E2E_BASE_URL;
 const API = process.env.E2E_API_URL;
@@ -71,6 +72,21 @@ const tests = {
     await page.getByRole("button", { name: "Clear filters" }).click();
     assert.equal(await tiles(page).count(), 12);
     await done();
+  },
+  "loading: the catalog holds still while products arrive": async () => {
+    for (const width of [390, 768, 1366]) {
+      const { page, done } = await open({ viewport: { width, height: 820 }, ...(width < 1000 ? { hasTouch: true, isMobile: true } : {}) });
+      await page.addInitScript(() => {
+        window.__shift = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__shift += e.value; })).observe({ type: "layout-shift", buffered: true });
+      });
+      await page.route("**/api/products", async (route) => { await new Promise((go) => { setTimeout(go, 500); }); await route.continue().catch(() => {}); });
+      await catalog(page);
+      await page.waitForTimeout(400);
+      const shift = await page.evaluate(() => window.__shift);
+      assert.ok(shift < 0.02, `${width}px moved ${shift.toFixed(3)}`);
+      await done();
+    }
   },
   "search: the five example questions": async () => {
     const { page, done } = await open();
@@ -196,6 +212,150 @@ const tests = {
     }
     assert.equal(await views(), start + 1);
     await done();
+  },
+  "paging: new products arrive as one short group, and at once with reduced motion": async () => {
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      const { page, done } = await open({ reducedMotion });
+      await catalog(page);
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.id !== "flip"));
+      const delays = await page.evaluate(async () => {
+        [...document.querySelectorAll(".show-more button")][0].click();
+        await new Promise(requestAnimationFrame);
+        return document.getAnimations().filter((a) => a.id === "flip").map((a) => a.effect.getTiming().delay);
+      });
+      if (reducedMotion === "reduce") assert.deepEqual(delays, []);
+      else {
+        assert.equal(delays.length, 12, "only the new products move");
+        assert.ok(delays[0] === 0 && delays[1] > 0 && Math.max(...delays) <= 150, delays.join());
+      }
+      await done();
+    }
+  },
+  "comparison tray: the photo travels to its place, except with reduced motion": async () => {
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      const { page, done } = await open({ reducedMotion });
+      await catalog(page);
+      const card = tiles(page).filter({ hasText: "Studio Wireless Headphones" });
+      await card.scrollIntoViewIfNeeded();
+      const ghosts = await card.getByRole("button", { name: "+ Compare" }).evaluate(async (button) => {
+        button.click();
+        for (let i = 0; i < 4; i += 1) await new Promise(requestAnimationFrame);
+        return document.querySelectorAll(".cart-ghost").length;
+      });
+      assert.equal(ghosts, reducedMotion === "reduce" ? 0 : 1);
+      await page.waitForFunction(() => !document.querySelector(".cart-ghost"));
+      assert.ok(await page.locator(".compare-chip img").isVisible());
+      await done();
+    }
+  },
+  "cart: quantity and totals roll, end as plain text, and are instant with reduced motion": async () => {
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      const { page, done } = await open({ reducedMotion });
+      await page.goto(`${BASE}/products/${id("studio-wireless-headphones")}`);
+      await page.locator(".detail-copy").getByRole("button", { name: "Add to cart" }).click();
+      await page.goto(`${BASE}/cart`);
+      const total = page.locator(".cart-total strong");
+      assert.equal(await total.textContent(), "₹1,999");
+      const more = page.getByRole("button", { name: /^Increase quantity/ });
+      const rolling = await more.evaluate(async (button) => {
+        button.click();
+        await new Promise(requestAnimationFrame);
+        return [document.querySelectorAll(".cart-row .roll, .cart-total .roll").length, document.querySelector(".cart-total strong").innerText];
+      });
+      assert.deepEqual(rolling, [reducedMotion === "reduce" ? 0 : 3, "₹3,998"], "the new value is readable at once");
+      for (let i = 0; i < 3; i += 1) await more.click({ delay: 0 });
+      await page.waitForFunction(() => !document.querySelector(".roll"));
+      assert.equal(await total.textContent(), "₹9,995");
+      assert.match(await page.locator(".cart-row .quantity").textContent(), /5/);
+      await done();
+    }
+  },
+  "3D: every model opens, answers its hotspots and rests; leaving releases it": async () => {
+    for (const [key, model] of Object.entries(MODELS)) {
+      const extra = (model.parts || []).map((part) => (part.start ? part.whenOn : part.whenOff));
+      const spots = model.spots.filter((spot) => byKey(key).features.some((feature) => spot.match.test(feature))).length;
+      assert.ok(spots > 0, `${key} has a hotspot`);
+      const { page, done } = await open({ reducedMotion: "reduce" });
+      await page.goto(`${BASE}/products/${id(key)}?view=3d`);
+      await page.locator(".viewer-canvas[data-ready]").waitFor();
+      assert.equal(await page.locator("canvas").count(), 1);
+      assert.equal(await page.locator(".hotspot").count(), spots, key);
+      assert.ok(await page.getByText("3D illustration based on the product images.").isVisible());
+      const picture = () => page.locator(".model-viewer-stage").screenshot();
+      const start = await picture();
+      for (let i = 0; i < spots; i += 1) {
+        const spot = page.locator(".hotspot").nth(i);
+        const [, note] = (await spot.getAttribute("aria-label")).split(": ");
+        assert.ok(byKey(key).features.includes(note), "the note comes from the catalog");
+        await spot.focus();
+        await page.keyboard.press("Enter");
+        assert.equal(await page.locator(".viewer-note").textContent(), note);
+        assert.ok(!(await picture()).equals(start), "the camera moved");
+        await page.getByRole("button", { name: "Reset" }).click();
+      }
+      for (const name of extra) {
+        const before = await picture();
+        await page.getByRole("button", { name }).click();
+        await page.waitForTimeout(150);
+        assert.equal(await page.getByRole("button", { name }).count(), 0, "the button now offers the opposite");
+        assert.ok(!(await picture()).equals(before), name);
+      }
+      await page.getByRole("tab", { name: "Images" }).click();
+      assert.equal(await page.locator("canvas").count(), 0);
+      await done();
+    }
+    const { page, done } = await open();
+    await page.goto(`${BASE}/products/${id("campus-backpack")}?view=3d`);
+    await page.locator(".detail-copy h1").waitFor();
+    assert.equal(await page.getByRole("tab", { name: "3D view" }).count(), 0, "no 3D tab without a model");
+    await done();
+  },
+  "homepage showcase: buttons, dots and last click win; it never moves by itself": async () => {
+    const { page, done } = await open();
+    await page.goto(BASE);
+    const showcase = page.locator(".showcase");
+    await showcase.scrollIntoViewIfNeeded();
+    const heading = showcase.getByRole("heading", { level: 3 });
+    const dots = showcase.locator(".showcase-dots button");
+    assert.equal(await dots.count(), 4);
+    const all = await dots.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label").replace("Show ", "")));
+    assert.ok(!all.includes("Studio Wireless Headphones"), "the hero product is not repeated");
+    await page.waitForTimeout(2500);
+    assert.equal(await heading.textContent(), all[0]);
+    const becomes = (name) => page.waitForFunction((n) => document.querySelector(".showcase h3").textContent === n, name);
+    await showcase.getByRole("button", { name: "Next product" }).click();
+    await becomes(all[1]);
+    await showcase.getByRole("button", { name: "Previous product" }).click();
+    await becomes(all[0]);
+    await showcase.getByRole("button", { name: "Previous product" }).click();
+    await becomes(all[3]);
+    assert.equal(await dots.nth(3).getAttribute("aria-current"), "true");
+    await dots.nth(1).click();
+    await dots.nth(2).click();
+    await becomes(all[2]);
+    await page.waitForTimeout(500);
+    assert.equal(await heading.textContent(), all[2]);
+    const mug = all.indexOf("Ceramic Pour-Over Mug");
+    if (mug !== 2) await dots.nth(mug).click();
+    await becomes(all[mug]);
+    await showcase.getByRole("link", { name: "Open in 3D" }).click();
+    await page.locator(".viewer-canvas[data-ready]").waitFor();
+    await done();
+  },
+  "homepage departments: the picture follows the cursor, not with reduced motion": async () => {
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      const { page, done } = await open({ reducedMotion });
+      await page.goto(BASE);
+      const card = page.locator(".category-card").first();
+      await card.scrollIntoViewIfNeeded();
+      const box = await card.boundingBox();
+      await page.mouse.move(box.x + 20, box.y + 20);
+      await page.mouse.move(box.x + 24, box.y + 24);
+      await page.waitForTimeout(500);
+      const transform = await card.locator("img").evaluate((el) => getComputedStyle(el).transform);
+      assert.equal(transform === "none", reducedMotion === "reduce", transform);
+      await done();
+    }
   },
   "homepage: finished products first, and the 3D stage shows its own product": async () => {
     const { page, done } = await open();

@@ -2,9 +2,12 @@ import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import useDialogFocus from "../../hooks/useDialogFocus.js";
+import useGridFlip from "../../hooks/useGridFlip.js";
 import usePresence from "../../hooks/usePresence.js";
+import { useMotion } from "../../context/MotionContext.jsx";
 import { getPrimaryImage, getProductTone } from "../../utils/productMedia.js";
 import { lineName } from "../../utils/variants.js";
+import RollingNumber from "../common/RollingNumber.jsx";
 import { IconArrowRight, IconBag, IconClose, IconTrash } from "../common/Icons.jsx";
 
 export default function CartDrawer({ open, onClose }) {
@@ -14,6 +17,8 @@ export default function CartDrawer({ open, onClose }) {
   const dialogRef = useDialogFocus(open, onClose);
 
   const { mounted, layer } = usePresence(open, 200);
+  const { reduced } = useMotion();
+  const listRef = useGridFlip(reduced);
 
   if (!mounted) return null;
 
@@ -52,11 +57,11 @@ export default function CartDrawer({ open, onClose }) {
           </div>
         ) : (
           <>
-            <div className="drawer-items">
+            <div className="drawer-items" ref={listRef}>
               {items.map((item) => {
                 const img = getPrimaryImage(item);
                 return (
-                  <div className="drawer-item" key={item.id}>
+                  <div className="drawer-item" key={item.id} data-flip-id={item.id}>
                     <Link to={`/products/${item.productId || item.id}`} className="drawer-thumb" onClick={onClose}>
                       {img ? (
                         <img src={img.url} alt={img.alt || item.name} />
@@ -78,7 +83,7 @@ export default function CartDrawer({ open, onClose }) {
                           >
                             −
                           </button>
-                          <span>{item.quantity}</span>
+                          <span><RollingNumber value={item.quantity} /></span>
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
@@ -108,7 +113,7 @@ export default function CartDrawer({ open, onClose }) {
             <div className="drawer-foot">
               <div className="drawer-subtotal">
                 <span>Subtotal</span>
-                <strong>₹{subtotal.toLocaleString("en-IN")}</strong>
+                <strong><RollingNumber value={subtotal} money /></strong>
               </div>
               <p className="drawer-note">Add a coupon at checkout. We confirm the final total there.</p>
               <div className="drawer-actions">

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { disposeObject, headphoneSteps } from "./buildHeadphones.js";
+import { disposeObject } from "./shared.js";
 import { bakeEnvironmentAsync, configureRenderer, createStudio } from "./studio.js";
 
 const STEP_MS = 10; // longest stretch of set-up work before the page gets a turn
@@ -10,10 +10,10 @@ const pause = () => (window.scheduler?.yield ? window.scheduler.yield() : new Pr
 /**
  * Sets up renderer, studio and product in short steps, with textures uploaded and shaders compiled.
  *
- * Everything created is registered in `cleanups` straight away, so leaving halfway releases it too.
+ * `source` is the product's own module, or a promise of it. Everything created is registered in `cleanups` straight away, so leaving halfway releases it too.
  * Resolves to null when `stopped()` turns true on the way.
  */
-export async function prepareProduct({ attach, camera, coarse, cleanups, stopped, onLost }) {
+export async function prepareProduct({ source, attach, camera, coarse, cleanups, stopped, onLost }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
   configureRenderer(renderer);
   const canvas = renderer.domElement;
@@ -42,7 +42,9 @@ export async function prepareProduct({ attach, camera, coarse, cleanups, stopped
   const studio = createStudio(scene, env, { renderer, shadows: !coarse });
   cleanups.push(() => studio.dispose());
 
-  const steps = headphoneSteps({ detail: coarse ? "low" : "high" });
+  const { steps: build } = await source;
+  if (stopped()) return null;
+  const steps = build({ detail: coarse ? "low" : "high" });
   let step = { done: false };
   while (!step.done) {
     await pause();

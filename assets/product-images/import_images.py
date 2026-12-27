@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageCms, ImageOps
+from PIL import Image, ImageChops, ImageCms, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -52,6 +52,29 @@ def to_srgb(image):
         except ImageCms.PyCMSError:
             pass
     return image.convert("RGB")
+
+
+def standard_notes(image, view):
+    """Compares a studio picture with the approved standard. A hint for the reviewer, never a refusal."""
+    if view != "studio":
+        return []
+    small = image.resize((200, 200), Image.Resampling.BOX)
+    notes = []
+    # Background colour, from the four corners.
+    corners = [small.crop(box).resize((1, 1), Image.Resampling.BOX).getpixel((0, 0)) for box in ((0, 0, 16, 16), (184, 0, 200, 16), (0, 184, 16, 200), (184, 184, 200, 200))]
+    red, green, blue = (sum(c[i] for c in corners) / 4 for i in range(3))
+    if red - blue > 7 or blue - red > 7 or abs(green - (red + blue) / 2) > 5:
+        notes.append(f"background is tinted (red {red:.0f}, green {green:.0f}, blue {blue:.0f})")
+    # Everything clearly different from the background counts as product. Soft shadows stay below the limit.
+    flat = Image.new("RGB", small.size, (round(red), round(green), round(blue)))
+    channels = ImageChops.difference(small, flat).split()
+    strongest = ImageChops.lighter(ImageChops.lighter(channels[0], channels[1]), channels[2])
+    box = strongest.point(lambda v: 255 if v > 70 else 0).getbbox()
+    if box:
+        longest = max(box[2] - box[0], box[3] - box[1]) / 2
+        if longest > 80:
+            notes.append(f"product fills {longest:.0f}% of the picture, the standard is 70 to 75%")
+    return notes
 
 
 def load(path, rules):
@@ -113,6 +136,7 @@ def scan(incoming, manifest, pilot):
             continue
         if note:
             notes.append(f"{paths[0].name}: {note}")
+        notes += [f"{paths[0].name}: {n}" for n in standard_notes(image, wanted[name]["view"])]
         ready[name] = (image, hashlib.sha256(paths[0].read_bytes()).hexdigest())
     return ready, errors, notes, wanted
 

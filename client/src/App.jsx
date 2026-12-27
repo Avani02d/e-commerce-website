@@ -11,9 +11,11 @@ import CartDrawer from "./components/cart/CartDrawer.jsx";
 import useDialogFocus from "./hooks/useDialogFocus.js";
 import Chatbot from "./components/assistant/Chatbot.jsx";
 import HomeStage from "./components/home/HomeStage.jsx";
+import Showcase from "./components/home/Showcase.jsx";
+import RollingNumber from "./components/common/RollingNumber.jsx";
 import useGridFlip from "./hooks/useGridFlip.js";
 import usePresence from "./hooks/usePresence.js";
-import { flyToCart, openProduct } from "./utils/motion.js";
+import { flyToCart, flyToTray, openProduct } from "./utils/motion.js";
 import {
   IconArrowRight,
   IconBag,
@@ -33,7 +35,7 @@ import PwaManager from "./components/common/PwaManager.jsx";
 import QuickViewModal from "./components/product/QuickViewModal.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
-import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, hasVerified3DModel, HERO_IMAGE, isWaitingForImages, pickFeatured, responsiveImage } from "./utils/productMedia.js";
+import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, HERO_IMAGE, isWaitingForImages, modelKeyOf, pickFeatured, pickShowcase, responsiveImage } from "./utils/productMedia.js";
 import { hasOptions, lineName, orderLine, priceLabel } from "./utils/variants.js";
 import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 
@@ -95,7 +97,7 @@ function CompareTray() {
         {items.map((item) => {
           const img = getPrimaryImage(item);
           return (
-            <span className="match-chip compare-chip" key={item.id}>
+            <span className="match-chip compare-chip" key={item.id} data-id={item.id}>
               {img && <img src={img.url} alt="" className="compare-chip-img" />}
               <span className="compare-chip-name">{item.name}</span>
               <button type="button" onClick={() => remove(item.id)} aria-label={`Remove ${item.name}`}>×</button>
@@ -455,7 +457,10 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
           <button
             type="button"
             className={`compare-toggle ${isComparing(product.id) ? "active" : ""}`}
-            onClick={() => toggleCompare(product)}
+            onClick={() => {
+              toggleCompare(product);
+              if (!isComparing(product.id)) flyToTray(photoRef.current, product.id);
+            }}
           >
             {isComparing(product.id) ? "Comparing" : "+ Compare"}
           </button>
@@ -516,6 +521,33 @@ function ProductSkeletonGrid({ count = 6 }) {
   );
 }
 
+/** The picture follows the cursor by a few pixels inside its frame, like looking through a window. */
+function DepartmentCard({ category }) {
+  const { reduced } = useMotion();
+  const frameRef = useRef(null);
+  function look(event) {
+    if (reduced || event.pointerType !== "mouse") return;
+    const box = frameRef.current.getBoundingClientRect();
+    frameRef.current.style.setProperty("--look-x", (0.5 - (event.clientX - box.left) / box.width).toFixed(3));
+    frameRef.current.style.setProperty("--look-y", (0.5 - (event.clientY - box.top) / box.height).toFixed(3));
+  }
+  function rest() {
+    frameRef.current.style.removeProperty("--look-x");
+    frameRef.current.style.removeProperty("--look-y");
+  }
+  return (
+    <Link to={`/products?category=${encodeURIComponent(category.name)}`} className="category-card" onPointerMove={look} onPointerLeave={rest}>
+      <span className="category-card-frame" ref={frameRef}>
+        {category.image && <img src={category.image} alt={category.name} loading="lazy" />}
+      </span>
+      <div className="category-card-overlay">
+        <strong>{category.name}</strong>
+        <span>{category.count} item{category.count === 1 ? "" : "s"}</span>
+      </div>
+    </Link>
+  );
+}
+
 function Home({ onOpenChat, onQuickView }) {
   const { items, loading, error } = useProducts();
   const { session } = useAuth();
@@ -550,9 +582,17 @@ function Home({ onOpenChat, onQuickView }) {
   }, [items]);
 
   const featuredProduct = useMemo(
-    () => items.find(hasVerified3DModel) || null,
+    () => items.find((p) => modelKeyOf(p) === "studio-wireless-headphones") || null,
     [items]
   );
+  // Four different kinds of products get the large showcase; the grid below leads with the others.
+  const showcase = useMemo(() => pickShowcase(items, featuredProduct), [items, featuredProduct]);
+  const selected = useMemo(() => {
+    const shownAbove = new Set(showcase.map((p) => p.id));
+    const picks = pickFeatured(items, items.length);
+    return [...picks.filter((p) => !shownAbove.has(p.id) && !isWaitingForImages(p)), ...picks.filter((p) => shownAbove.has(p.id)), ...picks.filter(isWaitingForImages)].slice(0, 6);
+  }, [items, showcase]);
+
   return (
     <main className="home-main">
       <HomeStage product={featuredProduct} loading={loading} />
@@ -567,12 +607,14 @@ function Home({ onOpenChat, onQuickView }) {
           <ProductSkeletonGrid count={6} />
         ) : (
           <section className="product-grid is-editorial">
-            {pickFeatured(items, 6).map((product, idx) => (
+            {selected.map((product, idx) => (
               <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
             ))}
           </section>
         )}
       </section>
+
+      {showcase.length === 4 && <Showcase products={showcase} />}
 
       {categories.length > 0 && (
         <section className="home-section">
@@ -581,19 +623,7 @@ function Home({ onOpenChat, onQuickView }) {
             <Link to="/products">Browse the catalog</Link>
           </div>
           <div className="category-grid">
-            {categories.map((cat) => (
-              <Link
-                key={cat.name}
-                to={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="category-card"
-              >
-                {cat.image && <img src={cat.image} alt={cat.name} loading="lazy" />}
-                <div className="category-card-overlay">
-                  <strong>{cat.name}</strong>
-                  <span>{cat.count} item{cat.count === 1 ? "" : "s"}</span>
-                </div>
-              </Link>
-            ))}
+            {categories.map((cat) => <DepartmentCard key={cat.name} category={cat} />)}
           </div>
         </section>
       )}
@@ -807,12 +837,10 @@ function Products({ onQuickView }) {
             <option key={item}>{item}</option>
           ))}
         </select>
-        {families.length > 1 && (
-          <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label="Filter by type">
-            <option value="">All types</option>
-            {families.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-          </select>
-        )}
+        <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label="Filter by type" disabled={families.length < 2}>
+          <option value="">All types</option>
+          {families.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
         <select value={budget} onChange={(event) => setBudget(event.target.value)} aria-label="Filter by budget">
           <option value="">Any price</option>
           {BUDGETS.map((n) => <option key={n} value={n}>Up to ₹{n.toLocaleString("en-IN")}</option>)}
@@ -941,6 +969,8 @@ function Products({ onQuickView }) {
 function Cart() {
   const { items, cartError, updateQuantity, remove, clear } = useCart();
   const toast = useToast();
+  const { reduced } = useMotion();
+  const listRef = useGridFlip(reduced);
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   return (
     <main className="page">
@@ -958,11 +988,11 @@ function Cart() {
           <h1>Your cart</h1>
           {cartError && <p className="form-error">{cartError}</p>}
           <div className="cart-layout">
-            <div className="cart-list">
+            <div className="cart-list" ref={listRef}>
               {items.map((item) => {
                 const img = getPrimaryImage(item);
                 return (
-                  <div className="cart-row" key={item.id}>
+                  <div className="cart-row" key={item.id} data-flip-id={item.id}>
                     <div className="cart-item-info">
                       <Link to={`/products/${item.productId || item.id}`} className="cart-thumb">
                         {img ? <img src={img.url} alt={item.name} /> : <div className={`thumb-fallback ${getProductTone(item)}`} />}
@@ -980,7 +1010,7 @@ function Cart() {
                       >
                         -
                       </button>
-                      {item.quantity}
+                      <RollingNumber value={item.quantity} />
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
@@ -989,7 +1019,7 @@ function Cart() {
                         +
                       </button>
                     </span>
-                    <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
+                    <strong><RollingNumber value={item.price * item.quantity} money /></strong>
                     <button
                       type="button"
                       onClick={() => {
@@ -1008,7 +1038,7 @@ function Cart() {
               <h2>Order summary</h2>
               <div className="cart-total">
                 <span>Subtotal</span>
-                <strong>₹{total.toLocaleString("en-IN")}</strong>
+                <strong><RollingNumber value={total} money /></strong>
               </div>
               <p className="drawer-note">Add a coupon at checkout. We confirm the final total there.</p>
               <Link className="button w-full" to="/checkout">

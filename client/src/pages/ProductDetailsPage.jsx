@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ErrorBoundary from "../components/common/ErrorBoundary.jsx";
 import useDialogFocus from "../hooks/useDialogFocus.js";
 import usePresence from "../hooks/usePresence.js";
-import { flyToCart, openProduct } from "../utils/motion.js";
+import { flyToCart, flyToTray, openProduct } from "../utils/motion.js";
 import SceneFallback from "../components/three/SceneFallback.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
@@ -12,7 +12,7 @@ import { useToast } from "../context/ToastContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import ReviewSection from "../components/product/ReviewSection.jsx";
 import { productsApi, recommendationsApi } from "../services/api";
-import { getPrimaryImage, getProductGallery, getProductTone, hasVerified3DModel, isWaitingForImages, responsiveImage } from "../utils/productMedia.js";
+import { getPrimaryImage, getProductGallery, getProductTone, modelKeyOf, isWaitingForImages, responsiveImage } from "../utils/productMedia.js";
 
 const ProductModelViewer = lazy(() => import("../components/three/ProductModelViewer.jsx"));
 import OptionPicker from "../components/product/OptionPicker.jsx";
@@ -228,7 +228,7 @@ export default function ProductDetailsPage() {
 
       <section className="detail-grid">
         <div className="detail-gallery">
-          {hasVerified3DModel(product) && (
+          {modelKeyOf(product) && (
             <div className="viewer-mode-tabs" role="tablist" aria-label="Product media view">
               <button
                 type="button"
@@ -251,19 +251,21 @@ export default function ProductDetailsPage() {
             </div>
           )}
 
-          {viewMode === "3d" && hasVerified3DModel(product) ? (
+          {viewMode === "3d" && modelKeyOf(product) ? (
             <ErrorBoundary>
               <Suspense
                 fallback={
                   <SceneFallback
-                    src={currentImg?.url || "/images/products/studio-wireless-headphones-1.webp"}
+                    src={currentImg?.url}
                     alt={`${product.name} product image`}
                     note="Loading interactive 3D model…"
                   />
                 }
               >
                 <ProductModelViewer
-                  fallbackSrc={currentImg?.url || "/images/products/studio-wireless-headphones-1.webp"}
+                  key={product.id}
+                  modelKey={modelKeyOf(product)}
+                  fallbackSrc={currentImg?.url}
                   productName={product.name}
                   features={product.features}
                 />
@@ -398,7 +400,10 @@ export default function ProductDetailsPage() {
             <button
               type="button"
               className={`ghost-chip-btn ${isComparing(product.id) ? "active" : ""}`}
-              onClick={() => toggleCompare(product)}
+              onClick={() => {
+                toggleCompare(product);
+                if (!isComparing(product.id)) flyToTray(photoRef.current, product.id);
+              }}
             >
               <IconCompare size={16} />
               {isComparing(product.id) ? "Comparing" : "+ Compare"}
