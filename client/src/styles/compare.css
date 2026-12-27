@@ -23,6 +23,7 @@
 .compare-page :is(.compare-table th, .compare-table td) { border-right: 0; background: transparent; line-height: 1.5; overflow-wrap: break-word; }
 .compare-page tbody th { width: 11rem; color: var(--muted); font-weight: 500; text-align: left; }
 .compare-page .compare-corner { width: 11rem; }
+.compare-page td.compare-corner { border-bottom: 0; }
 .compare-page tbody .compare-diff { background: color-mix(in srgb, var(--surface) 78%, transparent); }
 .compare-page .compare-head-cell { padding-top: 0; padding-bottom: 0.5rem; border-bottom: 0; }
 .compare-names th { font-weight: 600; }
