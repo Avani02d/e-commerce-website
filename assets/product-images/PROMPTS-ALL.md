@@ -26,8 +26,8 @@ Materials: Matte plastic, soft foam cushions covered in smooth fabric.
 Colours: body stone grey #B9B5AC; cushions slightly darker grey #8F8B83.
 Picture: The whole headphones standing upright, cups turned slightly towards the camera.
 Camera: Three-quarter front view, 85 mm lens look, whole product in frame.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -42,7 +42,7 @@ Materials: Matte plastic, soft foam cushions covered in smooth fabric.
 Colours: body stone grey #B9B5AC; cushions slightly darker grey #8F8B83.
 Picture: The same headphones lying with both ear cups turned flat.
 Camera: Directly from above, 85 mm lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -57,7 +57,7 @@ Materials: Matte plastic, soft foam cushions covered in smooth fabric.
 Colours: body stone grey #B9B5AC; cushions slightly darker grey #8F8B83.
 Picture: The same headphones lying on a folded denim jacket on a bench. Soft daylight. No people.
 Camera: About 45 degrees from above, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -79,8 +79,8 @@ Materials: Matte soft-touch plastic, soft-grain cushion covers.
 Colours: body espresso brown #4A3A31; cushions darker brown #35291F.
 Picture: The whole headphones standing upright, cups turned slightly towards the camera.
 Camera: Three-quarter front view, 85 mm lens look, whole product in frame.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -95,7 +95,7 @@ Materials: Matte soft-touch plastic, soft-grain cushion covers.
 Colours: body espresso brown #4A3A31; cushions darker brown #35291F.
 Picture: One ear cup close up: the deep cushion, the thin groove and the microphone openings.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -110,7 +110,7 @@ Materials: Matte soft-touch plastic, soft-grain cushion covers.
 Colours: body espresso brown #4A3A31; cushions darker brown #35291F.
 Picture: The same headphones resting on a closed laptop on an oak desk by a window. No people.
 Camera: Slightly above the desk, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -132,8 +132,8 @@ Materials: Black powder-coated metal, walnut-look ear cups with visible fine gra
 Colours: metal and cushions black #1F1E1D; ear cups walnut #6B4A33.
 Picture: The whole headphones standing upright without the cable, cups turned slightly towards the camera.
 Camera: Three-quarter front view, 85 mm lens look, whole product in frame.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -148,7 +148,7 @@ Materials: Black powder-coated metal, walnut-look ear cups with visible fine gra
 Colours: metal and cushions black #1F1E1D; ear cups walnut #6B4A33.
 Picture: The left ear cup close up: the grain of the disc, the metal ring and the cable plugged in at the bottom.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -163,7 +163,7 @@ Materials: Black powder-coated metal, walnut-look ear cups with visible fine gra
 Colours: metal and cushions black #1F1E1D; ear cups walnut #6B4A33.
 Picture: The same headphones hanging over the arm of a linen armchair in a calm living room, evening lamp light. No people.
 Camera: Eye level with the chair arm, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -185,8 +185,8 @@ Materials: Matte plastic, soft silicone tips.
 Colours: case and earbuds stone grey #B9B5AC; tips light grey #D5D2CB.
 Picture: The open case with both earbuds sitting inside it.
 Camera: Three-quarter front view from slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -201,7 +201,7 @@ Materials: Matte plastic, soft silicone tips.
 Colours: case and earbuds stone grey #B9B5AC; tips light grey #D5D2CB.
 Picture: Both earbuds lying in front of the closed case, one showing its silicone tip and one showing its outer face.
 Camera: Close-up from slightly above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -216,7 +216,7 @@ Materials: Matte plastic, soft silicone tips.
 Colours: case and earbuds stone grey #B9B5AC; tips light grey #D5D2CB.
 Picture: The closed case beside a set of plain keys and a coin on a light stone shelf by the door. Soft daylight. No people.
 Camera: About 45 degrees from above, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -239,8 +239,8 @@ Materials: Satin plastic, soft silicone tips.
 Colours: case and earbuds graphite grey #3A3A3C; tips black #1F1E1D.
 Picture: The open case with both earbuds sitting inside it.
 Camera: Three-quarter front view from slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -255,7 +255,7 @@ Materials: Satin plastic, soft silicone tips.
 Colours: case and earbuds graphite grey #3A3A3C; tips black #1F1E1D.
 Picture: Both earbuds standing side by side, one turned to show the tip, one showing the stem with a small microphone slot.
 Camera: Close-up at product height, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -270,7 +270,7 @@ Materials: Satin plastic, soft silicone tips.
 Colours: case and earbuds graphite grey #3A3A3C; tips black #1F1E1D.
 Picture: The open case with the earbuds inside on a small train table by a window, a plain paper cup behind it. No people.
 Camera: Slightly above the table, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -292,8 +292,8 @@ Materials: Matte plastic, soft rubber hooks, silicone tips.
 Colours: earbuds and case black #1F1E1D; one thin line on each earbud muted copper #B5653F.
 Picture: Both earbuds standing upright side by side, hooks fully visible.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -308,7 +308,7 @@ Materials: Matte plastic, soft rubber hooks, silicone tips.
 Colours: earbuds and case black #1F1E1D; one thin line on each earbud muted copper #B5653F.
 Picture: The open case with both earbuds lying in their shaped spaces.
 Camera: From above at about 60 degrees, 85 mm lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -323,7 +323,7 @@ Materials: Matte plastic, soft rubber hooks, silicone tips.
 Colours: earbuds and case black #1F1E1D; one thin line on each earbud muted copper #B5653F.
 Picture: Both earbuds lying on a folded grey towel on a wooden gym bench, a few drops of water on them. No people.
 Camera: Close to the bench, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -345,8 +345,8 @@ Materials: Woven fabric front, matte silicone band, braided cord.
 Colours: fabric and band clay #B4694A; cord dark brown #4A3A31.
 Picture: The whole speaker standing on its edge, front facing the camera, cord loop visible.
 Camera: Three-quarter front view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -361,7 +361,7 @@ Materials: Woven fabric front, matte silicone band, braided cord.
 Colours: fabric and band clay #B4694A; cord dark brown #4A3A31.
 Picture: The top edge close up: the three round buttons, the silicone band and the weave of the front.
 Camera: Close-up from above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -376,7 +376,7 @@ Materials: Woven fabric front, matte silicone band, braided cord.
 Colours: fabric and band clay #B4694A; cord dark brown #4A3A31.
 Picture: The same speaker on a kitchen shelf between a small plant and a stack of plain bowls. Morning light. No people.
 Camera: Eye level with the shelf, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -399,8 +399,8 @@ Materials: Oak-look wood with fine grain, woven fabric, brushed metal dial.
 Colours: wood light oak #C8A679; fabric stone grey #B9B5AC; dial brushed steel #A9A8A5.
 Picture: The whole speaker, front facing the camera, dial visible on top.
 Camera: Three-quarter front view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -415,7 +415,7 @@ Materials: Oak-look wood with fine grain, woven fabric, brushed metal dial.
 Colours: wood light oak #C8A679; fabric stone grey #B9B5AC; dial brushed steel #A9A8A5.
 Picture: The top right corner close up: the dial, the wood grain and the edge of the fabric.
 Camera: Close-up from above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -430,7 +430,7 @@ Materials: Oak-look wood with fine grain, woven fabric, brushed metal dial.
 Colours: wood light oak #C8A679; fabric stone grey #B9B5AC; dial brushed steel #A9A8A5.
 Picture: The same speaker on a white shelf beside a few plain linen-bound books. Soft afternoon light. No people.
 Camera: Eye level with the shelf, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -452,8 +452,8 @@ Materials: Dense woven fabric, ribbed matte rubber, webbing strap.
 Colours: fabric graphite grey #3A3A3C; rubber black #1F1E1D; strap fixings muted copper #B5653F.
 Picture: The whole speaker lying on its side, strap resting behind it.
 Camera: Three-quarter front view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -468,7 +468,7 @@ Materials: Dense woven fabric, ribbed matte rubber, webbing strap.
 Colours: fabric graphite grey #3A3A3C; rubber black #1F1E1D; strap fixings muted copper #B5653F.
 Picture: One end close up: the ribbed rubber cap, the strap fixing and the weave.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -483,7 +483,7 @@ Materials: Dense woven fabric, ribbed matte rubber, webbing strap.
 Colours: fabric graphite grey #3A3A3C; rubber black #1F1E1D; strap fixings muted copper #B5653F.
 Picture: The same speaker on a flat stone beside a calm lake, some water drops on the fabric. Overcast daylight. No people.
 Camera: Low angle, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -505,8 +505,8 @@ Materials: Thick wool-blend felt with visible fibres, one smooth leather-look st
 Colours: felt stone grey #B9B5AC; strap espresso brown #4A3A31.
 Picture: The whole sleeve, closed, standing slightly tilted.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -521,7 +521,7 @@ Materials: Thick wool-blend felt with visible fibres, one smooth leather-look st
 Colours: felt stone grey #B9B5AC; strap espresso brown #4A3A31.
 Picture: The flap and strap close up with the felt fibres visible.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -536,7 +536,7 @@ Materials: Thick wool-blend felt with visible fibres, one smooth leather-look st
 Colours: felt stone grey #B9B5AC; strap espresso brown #4A3A31.
 Picture: The sleeve lying on an oak desk with a plain unbranded silver laptop sliding halfway out. Window light. No people.
 Camera: About 45 degrees from above, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -558,8 +558,8 @@ Materials: Smooth coated polyester with a slight sheen, matte zip pullers.
 Colours: body deep olive #474B3A; zip pullers black #1F1E1D.
 Picture: The whole sleeve, closed, standing slightly tilted.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -574,7 +574,7 @@ Materials: Smooth coated polyester with a slight sheen, matte zip pullers.
 Colours: body deep olive #474B3A; zip pullers black #1F1E1D.
 Picture: The upper corner close up with round water drops sitting on the coated fabric beside the covered zip.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -589,7 +589,7 @@ Materials: Smooth coated polyester with a slight sheen, matte zip pullers.
 Colours: body deep olive #474B3A; zip pullers black #1F1E1D.
 Picture: The same sleeve leaning against a bicycle wheel on a wet pavement. Overcast light. No people.
 Camera: Low angle, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -611,8 +611,8 @@ Materials: Matte moulded EVA with a fine texture, webbing handle, soft fleece li
 Colours: shell graphite grey #3A3A3C; lining light grey #C9C6BF.
 Picture: The whole case, closed, standing upright on its long edge.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -627,7 +627,7 @@ Materials: Matte moulded EVA with a fine texture, webbing handle, soft fleece li
 Colours: shell graphite grey #3A3A3C; lining light grey #C9C6BF.
 Picture: The case lying open like a book and empty, showing the lining and four corner straps.
 Camera: About 50 degrees from above, 50 mm lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -642,7 +642,7 @@ Materials: Matte moulded EVA with a fine texture, webbing handle, soft fleece li
 Colours: shell graphite grey #3A3A3C; lining light grey #C9C6BF.
 Picture: The closed case on an airport-style bench beside a folded coat. Soft daylight. No people, no signs.
 Camera: Eye level with the bench, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -665,8 +665,8 @@ Materials: Plain woven polyester, matte zips.
 Colours: body navy #2C3547; zips and straps darker navy #1F2633.
 Picture: The whole backpack standing upright and closed.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -681,7 +681,7 @@ Materials: Plain woven polyester, matte zips.
 Colours: body navy #2C3547; zips and straps darker navy #1F2633.
 Picture: The back of the backpack: padded straps and back panel.
 Camera: Three-quarter back view, 85 mm lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -696,7 +696,7 @@ Materials: Plain woven polyester, matte zips.
 Colours: body navy #2C3547; zips and straps darker navy #1F2633.
 Picture: The same backpack on a library chair with plain unprinted books beside it. Daylight. No people.
 Camera: Eye level with the seat, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -718,8 +718,8 @@ Materials: Coated cotton canvas with a dry, slightly waxed look, webbing strap, 
 Colours: canvas sand #C9B48F; straps espresso brown #4A3A31; hook gunmetal #55534F.
 Picture: The whole backpack standing upright with the top rolled and hooked.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -734,7 +734,7 @@ Materials: Coated cotton canvas with a dry, slightly waxed look, webbing strap, 
 Colours: canvas sand #C9B48F; straps espresso brown #4A3A31; hook gunmetal #55534F.
 Picture: The metal hook, the strap and the rolled top close up.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -749,7 +749,7 @@ Materials: Coated cotton canvas with a dry, slightly waxed look, webbing strap, 
 Colours: canvas sand #C9B48F; straps espresso brown #4A3A31; hook gunmetal #55534F.
 Picture: The same backpack hanging on a wall hook beside a bicycle in a white hallway. Daylight. No people.
 Camera: Eye level, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -771,8 +771,8 @@ Materials: Light ripstop nylon with a visible fine grid.
 Colours: everything clay #B4694A.
 Picture: The open bag standing lightly filled so that its shape is visible, straps up.
 Camera: Straight front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -787,7 +787,7 @@ Materials: Light ripstop nylon with a visible fine grid.
 Colours: everything clay #B4694A.
 Picture: The bag folded into its own small pocket, beside the open bag.
 Camera: From above at about 50 degrees, 85 mm lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -802,7 +802,7 @@ Materials: Light ripstop nylon with a visible fine grid.
 Colours: everything clay #B4694A.
 Picture: The same bag on a kitchen counter with leafy vegetables and a loaf of bread showing at the top. Morning light. No people.
 Camera: Eye level with the counter, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -824,8 +824,8 @@ Materials: Waxed canvas with natural light marks, leather-look handles, brushed 
 Colours: canvas espresso brown #4A3A31; handles dark brown #2F241D; metal muted brass #A88A55.
 Picture: The whole tote standing upright and zipped, handles up.
 Camera: Three-quarter front view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -840,7 +840,7 @@ Materials: Waxed canvas with natural light marks, leather-look handles, brushed 
 Colours: canvas espresso brown #4A3A31; handles dark brown #2F241D; metal muted brass #A88A55.
 Picture: The open top from above, showing the zip and the padded laptop pocket holding a plain silver laptop.
 Camera: From above at about 60 degrees, 50 mm lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -855,7 +855,7 @@ Materials: Waxed canvas with natural light marks, leather-look handles, brushed 
 Colours: canvas espresso brown #4A3A31; handles dark brown #2F241D; metal muted brass #A88A55.
 Picture: The same tote on an office chair beside a desk, window behind it. No people.
 Camera: Eye level with the seat, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -877,8 +877,8 @@ Materials: Glossy enamel on steel with very slight natural unevenness.
 Colours: body warm cream #E9E2D3; rim and handle edge graphite grey #3A3A3C.
 Picture: The whole empty mug, handle to the right.
 Camera: Three-quarter view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -893,7 +893,7 @@ Materials: Glossy enamel on steel with very slight natural unevenness.
 Colours: body warm cream #E9E2D3; rim and handle edge graphite grey #3A3A3C.
 Picture: The rim and the top of the handle close up.
 Camera: Close-up from above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -908,7 +908,7 @@ Materials: Glossy enamel on steel with very slight natural unevenness.
 Colours: body warm cream #E9E2D3; rim and handle edge graphite grey #3A3A3C.
 Picture: The same mug with black coffee on a tree stump at a campsite, soft morning mist. No people.
 Camera: Eye level with the mug, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -930,8 +930,8 @@ Materials: Thin clear borosilicate glass with clean reflections.
 Colours: clear glass with no tint.
 Picture: The whole mug filled two thirds with a latte in visible layers, handle to the right.
 Camera: Straight side view at product height, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -946,7 +946,7 @@ Materials: Thin clear borosilicate glass with clean reflections.
 Colours: clear glass with no tint.
 Picture: The empty mug close up, showing the air gap between the two walls.
 Camera: Close-up from slightly above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -961,7 +961,7 @@ Materials: Thin clear borosilicate glass with clean reflections.
 Colours: clear glass with no tint.
 Picture: The same mug with tea on a linen cloth by a bright window. No people.
 Camera: Slightly above the table, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -983,8 +983,8 @@ Materials: Matte plastic, smooth silicone neck.
 Colours: everything warm cream #E9E2D3; clip pads stone grey #B9B5AC.
 Picture: The whole lamp clipped to the edge of a plain pale board, neck in a gentle curve, light on.
 Camera: Three-quarter side view, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -999,7 +999,7 @@ Materials: Matte plastic, smooth silicone neck.
 Colours: everything warm cream #E9E2D3; clip pads stone grey #B9B5AC.
 Picture: The clip close up: padded jaws, spring and round button.
 Camera: Close-up at a slight angle, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1014,7 +1014,7 @@ Materials: Matte plastic, smooth silicone neck.
 Colours: everything warm cream #E9E2D3; clip pads stone grey #B9B5AC.
 Picture: The same lamp clipped to a wooden headboard, lighting an open book with blurred unreadable pages. Evening. No people.
 Camera: Slightly above the pillow, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1036,8 +1036,8 @@ Materials: Fine powder-coated metal, fabric cable.
 Colours: everything graphite grey #3A3A3C; joints muted copper #B5653F.
 Picture: The whole lamp with the arm bent in a wide angle, light on.
 Camera: Side view, slightly turned, 85 mm lens look, whole product in frame.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1052,7 +1052,7 @@ Materials: Fine powder-coated metal, fabric cable.
 Colours: everything graphite grey #3A3A3C; joints muted copper #B5653F.
 Picture: The base close up with the round dial, the start of the arm and the cable.
 Camera: Close-up from slightly above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1067,7 +1067,7 @@ Materials: Fine powder-coated metal, fabric cable.
 Colours: everything graphite grey #3A3A3C; joints muted copper #B5653F.
 Picture: The same lamp reaching over a wide wooden drawing table with plain paper and pencils. Evening light. No people.
 Camera: Eye level with the table, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1089,8 +1089,8 @@ Materials: Cotton canvas with a visible weave, matte rubber.
 Colours: canvas and laces warm cream #E9E2D3; sole off-white #EFEBE2; eyelets brushed steel #A9A8A5.
 Picture: The whole pair, side by side and slightly staggered, both pointing to the left.
 Camera: Three-quarter side view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1105,7 +1105,7 @@ Materials: Cotton canvas with a visible weave, matte rubber.
 Colours: canvas and laces warm cream #E9E2D3; sole off-white #EFEBE2; eyelets brushed steel #A9A8A5.
 Picture: The laces, eyelets and canvas weave of one shoe close up.
 Camera: Close-up from above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1120,7 +1120,7 @@ Materials: Cotton canvas with a visible weave, matte rubber.
 Colours: canvas and laces warm cream #E9E2D3; sole off-white #EFEBE2; eyelets brushed steel #A9A8A5.
 Picture: The same pair on sunny stone steps. No people.
 Camera: Low angle, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1142,8 +1142,8 @@ Materials: Fine ribbed knit, matte foam.
 Colours: knit stone grey #B9B5AC; sole off-white #EFEBE2; pull tab darker grey #8F8B83.
 Picture: The whole pair, side by side and slightly staggered, both pointing to the left.
 Camera: Three-quarter side view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1158,7 +1158,7 @@ Materials: Fine ribbed knit, matte foam.
 Colours: knit stone grey #B9B5AC; sole off-white #EFEBE2; pull tab darker grey #8F8B83.
 Picture: The ribbed collar and heel tab of one shoe close up.
 Camera: Close-up from behind and above, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1173,7 +1173,7 @@ Materials: Fine ribbed knit, matte foam.
 Colours: knit stone grey #B9B5AC; sole off-white #EFEBE2; pull tab darker grey #8F8B83.
 Picture: The same pair on a woven mat beside a small suitcase in a bright hallway. No people.
 Camera: Low angle, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1195,8 +1195,8 @@ Materials: Smooth full-grain leather, matte rubber.
 Colours: leather and laces off-white #EFEBE2; sole cream #E6DFD0; heel patch stone grey #B9B5AC.
 Picture: The whole pair, side by side and slightly staggered, both pointing to the left.
 Camera: Three-quarter side view, slightly above, 85 mm lens look.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1211,7 +1211,7 @@ Materials: Smooth full-grain leather, matte rubber.
 Colours: leather and laces off-white #EFEBE2; sole cream #E6DFD0; heel patch stone grey #B9B5AC.
 Picture: The toe of one shoe close up: leather grain and the stitching around the sole.
 Camera: Close-up from the front, 100 mm macro lens look.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -1226,7 +1226,7 @@ Materials: Smooth full-grain leather, matte rubber.
 Colours: leather and laces off-white #EFEBE2; sole cream #E6DFD0; heel patch stone grey #B9B5AC.
 Picture: The same pair on a pale wooden floor beside the leg of a linen chair. Soft window light. No people.
 Camera: Low angle, 50 mm lens look.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 

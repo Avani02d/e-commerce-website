@@ -83,6 +83,19 @@ class ImportTest(unittest.TestCase):
             self.assertIn(part, text)
         self.assertFalse(self.map.exists())
 
+    def test_studio_standard_is_reported_but_not_refused(self):
+        def shot(background, product):
+            image = Image.new("RGB", (1024, 1024), background)
+            left = (1024 - product) // 2
+            image.paste((60, 70, 50), (left, 400, left + product, 700))
+            return image
+        self.assertEqual(tool.standard_notes(shot((241, 240, 236), 750), "studio"), [])
+        notes = tool.standard_notes(shot((240, 233, 226), 950), "studio")
+        self.assertEqual(len(notes), 2)
+        self.assertIn("tinted", notes[0])
+        self.assertIn("93%", notes[1])
+        self.assertEqual(tool.standard_notes(shot((90, 140, 60), 1000), "lifestyle"), [])
+
     def test_nearly_square_is_cropped_and_complete_flag_fails(self):
         picture(1, (1040, 1024)).save(self.incoming / "commuter-backpack-1.png")
         code, text = self.run_tool("--complete", "--pilot")

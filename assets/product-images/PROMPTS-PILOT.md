@@ -24,8 +24,8 @@ Materials: Fine powder-coated steel body with a very light texture, matte plasti
 Colours: body graphite grey #3A3A3C; lid charcoal #2B2B2D; ring muted copper #B5653F.
 Picture: The whole tumbler standing upright, lid on, sliding opening closed and facing the camera.
 Camera: Three-quarter front view, camera slightly above the lid, 85 mm lens look, whole product in frame with generous space around it.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -40,7 +40,7 @@ Materials: Fine powder-coated steel body with a very light texture, matte plasti
 Colours: body graphite grey #3A3A3C; lid charcoal #2B2B2D; ring muted copper #B5653F.
 Picture: The top third of the tumbler, close up: the lid, the sliding opening half open and the copper ring.
 Camera: Close-up from about 40 degrees above, 100 mm macro lens look, shallow but sufficient focus so lid and ring are both sharp.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -55,7 +55,7 @@ Materials: Fine powder-coated steel body with a very light texture, matte plasti
 Colours: body graphite grey #3A3A3C; lid charcoal #2B2B2D; ring muted copper #B5653F.
 Picture: The same tumbler standing on a light oak café table beside a closed plain notebook, lid on. Morning window light. No people.
 Camera: Eye level with the table, 50 mm lens look, tumbler sharp and in the centre, background softly out of focus.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -79,8 +79,8 @@ Materials: Tightly woven matte recycled polyester, smooth dark webbing, matte bl
 Colours: body graphite grey #3A3A3C; straps and base charcoal #2B2B2D; zip pullers muted copper #B5653F.
 Picture: The whole backpack standing upright and closed, front facing the camera, both front pockets visible.
 Camera: Three-quarter front view from the left, camera at the height of the middle of the bag, 85 mm lens look, whole product in frame with generous space around it.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -95,7 +95,7 @@ Materials: Tightly woven matte recycled polyester, smooth dark webbing, matte bl
 Colours: body graphite grey #3A3A3C; straps and base charcoal #2B2B2D; zip pullers muted copper #B5653F.
 Picture: The upper right corner of the backpack, close up: the main zip, the vertical pocket zip, a copper woven puller and the weave of the fabric.
 Camera: Close-up at a slight angle, 100 mm macro lens look, fabric weave and zip teeth sharp.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -110,7 +110,7 @@ Materials: Tightly woven matte recycled polyester, smooth dark webbing, matte bl
 Colours: body graphite grey #3A3A3C; straps and base charcoal #2B2B2D; zip pullers muted copper #B5653F.
 Picture: The same backpack standing closed on a pale wooden bench in a bright hallway, a folded grey scarf beside it. Soft window light. No people.
 Camera: Slightly above bench height, 50 mm lens look, backpack sharp and in the centre, background softly out of focus.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -135,8 +135,8 @@ Materials: Coated technical mesh, matte rubber toe cap and outsole, foam midsole
 Colours: upper olive green #5C6148; midsole warm cream #E9E2D3; outsole and toe cap charcoal #2B2B2D; heel loop and lace tips muted copper #B5653F.
 Picture: The whole pair, side by side and slightly staggered, both pointing to the left.
 Camera: Three-quarter side view, camera low and slightly above the shoes, 85 mm lens look, both shoes fully in frame with generous space around them.
-Framing: The product, with every part of it, fills at most three quarters of the width and of the height of the picture and sits in the centre. Clear empty background on all four sides, at least one eighth of the picture wide.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Framing: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -151,7 +151,7 @@ Materials: Coated technical mesh, matte rubber toe cap and outsole, foam midsole
 Colours: upper olive green #5C6148; midsole warm cream #E9E2D3; outsole and toe cap charcoal #2B2B2D; heel loop and lace tips muted copper #B5653F.
 Picture: One shoe lying on its side so the complete outsole faces the camera, showing the deep V-shaped lugs, with the toe cap visible at the edge.
 Camera: Straight view of the sole, 100 mm lens look, all lugs sharp.
-Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink, peach or yellow tint. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
+Light and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
@@ -166,7 +166,7 @@ Materials: Coated technical mesh, matte rubber toe cap and outsole, foam midsole
 Colours: upper olive green #5C6148; midsole warm cream #E9E2D3; outsole and toe cap charcoal #2B2B2D; heel loop and lace tips muted copper #B5653F.
 Picture: The same pair standing on a flat damp grey rock beside a gravel forest path, a few drops of water on the toe caps. Overcast soft daylight. No people.
 Camera: Low angle close to the ground, 50 mm lens look, shoes sharp and in the centre, forest softly out of focus.
-Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours.
+Light and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.
 The product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design.
 ```
 
