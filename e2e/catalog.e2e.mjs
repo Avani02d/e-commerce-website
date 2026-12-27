@@ -335,12 +335,31 @@ const tests = {
     await becomes(all[2]);
     await page.waitForTimeout(500);
     assert.equal(await heading.textContent(), all[2]);
-    const mug = all.indexOf("Ceramic Pour-Over Mug");
-    if (mug !== 2) await dots.nth(mug).click();
-    await becomes(all[mug]);
+    const lamp = all.indexOf("Minimal Desk Lamp");
+    assert.ok(lamp >= 0, `the lamp is in the showcase: ${all}`);
+    if (lamp !== 2) await dots.nth(lamp).click();
+    await becomes(all[lamp]);
     await showcase.getByRole("link", { name: "Open in 3D" }).click();
     await page.locator(".viewer-canvas[data-ready]").waitFor();
     await done();
+  },
+  "photos are fetched in the right size on phones and for the large homepage photo": async () => {
+    for (const [path, width, file] of [["/products", 390, "480"], ["/", 1366, "1024"]]) {
+      const { page, done } = await open({ viewport: { width, height: 900 } });
+      // With one product in the shop it takes the large place on the homepage.
+      await page.route("**/api/products", async (route) => {
+        const response = await route.fetch();
+        const items = await response.json();
+        await route.fulfill({ response, json: items.filter((p) => p.catalogKey === "commuter-backpack") });
+      });
+      await page.goto(BASE + path);
+      const photo = page.getByRole("img", { name: /^Commuter Backpack in graphite/ }).and(page.locator(".product-grid .primary")).first();
+      await photo.scrollIntoViewIfNeeded();
+      await page.waitForFunction((el) => el.complete && el.currentSrc, await photo.elementHandle());
+      const { src, shown } = await photo.evaluate((el) => ({ src: el.currentSrc, shown: el.offsetWidth }));
+      assert.ok(src.endsWith(`-${file}.webp`) && Number(file) >= shown, `${path}: ${src} shown ${shown} px wide`);
+      await done();
+    }
   },
   "homepage departments: the picture follows the cursor, not with reduced motion": async () => {
     for (const reducedMotion of ["no-preference", "reduce"]) {
