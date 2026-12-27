@@ -337,6 +337,8 @@ try {
   await adminPage.getByText("Product created", { exact: true }).waitFor({ timeout: 8000 });
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Catalog" }).click();
   await adminPage.getByRole("link", { name: `Edit ${QA_PRODUCT_NAME}` }).click();
+  // The catalog has a "Stock" filter too, so wait for the form.
+  await adminPage.getByRole("heading", { name: QA_PRODUCT_NAME, level: 1 }).waitFor({ timeout: 8000 });
   await adminPage.getByLabel("Stock", { exact: true }).fill("9");
   await adminPage.getByRole("button", { name: /Save changes/i }).click();
   await adminPage.getByText("Product updated", { exact: true }).waitFor({ timeout: 8000 });
