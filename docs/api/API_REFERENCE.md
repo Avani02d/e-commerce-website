@@ -1,6 +1,6 @@
 # Shopwise+ v2.0.0 — REST API Reference
 
-Base URL (production): `https://shopwise-q9d2.onrender.com/api`  
+Base URL (production): `https://shopwise-plus.avanidpoojary.tech/api`  
 Base URL (local dev via Vite proxy): `http://localhost:5173/api` (proxies to `http://localhost:5000/api`)
 
 **Auth Convention:** Protected routes require `Authorization: Bearer <HS256_JWT>`. Admin routes additionally re-verify `user.role === "admin"` against MongoDB on every request.

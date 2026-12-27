@@ -6,6 +6,35 @@
 
 ---
 
+## v4.0.0, Cinematic Commerce Experience (in review; use after release)
+
+**Title:** Shopwise+: full-stack shop with a cinematic 3D product experience
+
+**Short description:** Full-stack shop (React 19, Express 5, MongoDB Atlas, Vercel) where the product photograph turns into a 3D model that visitors explore by scrolling or dragging, with photographs wherever 3D would be slow or unwanted.
+
+**Resume bullets**
+
+- Built a photograph-to-3D product hero and scroll story with Three.js and GSAP that never takes over page scrolling and falls back to photographs on phones, slow graphics, reduced motion or missing WebGL.
+- Cut main-thread blocking during 3D start-up from about 150 ms to about 10 ms in fresh-browser traces by finding a synchronous shader wait inside three.js, compiling in parallel and building the scene in short steps. The rendered image stayed identical.
+- Raised local Lighthouse performance on phones (91 to 98 in the catalog) and brought layout shift to zero on all measured pages, with accessibility, best practices and SEO at 100.
+- Added browser tests for motion, 3D clean-up, fallbacks and keyboard use, and ran the shopping journey in Chromium, Firefox and WebKit in GitHub Actions.
+
+**LinkedIn draft (do not publish before the release)**
+
+> I rebuilt the front of Shopwise+, my full-stack shop. The headphones start as a photograph, then become a 3D model you can walk around by scrolling.
+>
+> The hard part was not the 3D but keeping the page fast. One hidden shader wait froze the page for about 120 ms. Finding and removing it taught me more than building the model did.
+>
+> If your device is slow or you prefer less motion, you get the photographs. The shop works the same.
+>
+> Live: https://shopwise-plus.avanidpoojary.tech
+> Code: https://github.com/Avani02d/e-commerce-website
+> (Demo shop: online payments are switched off.)
+
+The v3.0.0 material below describes the version before this one.
+
+---
+
 ## Professional Project Title
 **Shopwise+ — Editorial 3D E-Commerce Platform, AI Discovery & Serverless PWA**
 

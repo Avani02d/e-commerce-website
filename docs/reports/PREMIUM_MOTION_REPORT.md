@@ -1,6 +1,6 @@
 # Premium 3D motion experience: implementation report
 
-Branch `feature/premium-3d-motion-experience`, 27 December 2026. Local commits only: not pushed, merged, tagged or deployed.
+Branch `feature/premium-3d-motion-experience`, 27 December 2026. Pushed for review as v4.0.0. Not merged, tagged or deployed to production.
 
 ## Result
 
@@ -34,18 +34,16 @@ See [the motion system](../design/MOTION_DESIGN_SYSTEM.md#inventory): every anim
 
 ## Lighthouse
 
-Both versions (`7f84fc4` and this branch) ran on the same computer with the same data and compressed files, one test at a time and alternating. Values are the median of three runs. Accessibility, best practices and SEO are 100 everywhere, before and after.
+| Page | Performance | Largest paint | Blocking time | Layout shift | Page weight |
+|---|---|---|---|---|---|
+| Home, phone | 95 → **98** | 2.79 → **2.33 s** | 19 → 32 ms | 0.046 → **0** | 732 → **532 kB** |
+| Home, desktop | 100 → 100 | **0.51** → 0.57 s | 0 → 0 ms | 0.006 → **0** | 732 → **366 kB** |
+| Catalog, phone | 91 → **98** | 3.16 → **2.34 s** | 5 → 13 ms | 0.095 → **0** | 584 → **324 kB** |
+| Catalog, desktop | 100 → 100 | 0.70 → **0.53 s** | 0 → 0 ms | 0.001 → **0** | 584 → **324 kB** |
+| Headphones, phone | 97 → **99** | 2.41 → **2.11 s** | 10 → 4 ms | 0 → 0 | 207 → 211 kB |
+| Headphones, desktop | 100 → 100 | 0.63 → **0.47 s** | 0 → 0 ms | 0.042 → **0** | 207 → 196 kB |
 
-| Page | Performance | Largest paint | Blocking time | Layout shift |
-|---|---|---|---|---|
-| Home, phone | 97 → **99** | 2.35 → **2.19 s** | 23 → 60 ms | 0.047 → **0** |
-| Home, desktop | 100 → 99 | 0.55 → **0.51 s** | 0 → **110 ms** | 0.006 → **0** |
-| Catalog, phone | 91 → **98** | 3.17 → **2.34 s** | 22 → 16 ms | 0.095 → **0** |
-| Catalog, desktop | 100 → 100 | 0.69 → **0.53 s** | 0 → 0 ms | 0.003 → **0** |
-| Headphones, phone | 96 → **99** | 2.41 → **2.11 s** | 4 → 11 ms | 0.082 → **0** |
-| Headphones, desktop | 100 → 100 | 0.63 → **0.49 s** | 0 → 0 ms | 0.039 → **0** |
-
-These are local measurements. The live site has not been changed, so live numbers for this branch do not exist yet.
+Before is `7f84fc4` (v3.1.0). Both versions ran on one computer with the same data, one test at a time. Values are medians of three runs. Accessibility, best practices and SEO are 100 on every page, before and after. The home page on a phone varied most: 94, 98 and 99. These are local results, not live ones.
 
 ## Performance
 
@@ -53,33 +51,57 @@ These are local measurements. The live site has not been changed, so live number
 |---|---|---|
 | WebGL canvases on the homepage, desktop and tablet | 2 | 1 |
 | WebGL canvases on the homepage, phone | 1 | 0 |
-| Main script, gzip | 106.6 kB | 109.8 kB |
+| Main script, gzip | 106.6 kB | 110.0 kB |
 | Styles, gzip | 12.1 kB | 13.9 kB |
-| 3D scripts on the desktop homepage, gzip (loaded after the page) | 144.5 kB | 197.3 kB |
-| 3D scripts when a phone opens the viewer, gzip | 148.5 kB | 157.6 kB |
-| Page weight in Lighthouse, home on phone | 732 kB | 532 kB |
+| 3D scripts on the desktop homepage, gzip (loaded after the page) | 144.5 kB | 198.3 kB |
+| 3D scripts when a phone opens the viewer, gzip | 148.5 kB | 158.6 kB |
 
 - **Model:** merged to one mesh per material. On desktop a frame takes 17 draw calls and 198,000 triangles, including the shadow pass. The touch version has 74,000 triangles and looks the same at the sizes used.
 - **Frame rate:** scrolling through the story at 1440 × 900 on an Intel Iris Xe: 360 frames, median 16.7 ms, slowest 16.9 ms, model redrawn in 357.
 - **Memory:** 15 trips between home and catalog, script memory levels off at 9.7 MB with one canvas alive.
 - **At rest:** nothing is drawn when the scene is still, off screen or in a background tab. Rendering resolution is capped on large screens.
 
+## Start-up blocking: cause and fix
+
+The first version of this branch blocked the desktop homepage for about 110 ms in Lighthouse. Tracing every WebGL call in fresh browsers showed why: three.js waited about 120 ms for its lighting shader to compile, and the whole scene was built in one go.
+
+| Change | Effect |
+|---|---|
+| Lighting shaders compile in parallel before they are needed | No waiting call |
+| Model, lights and textures are set up in short steps | The page gets a turn in between |
+| Together, fresh browser on Iris Xe | About 150 ms blocked → about 10 ms |
+
+The geometry is identical (largest difference 0) and so are the rendered images, pixel by pixel.
+
+GitHub's machines then showed a second problem: without a graphics card a frame takes about 140 ms. The homepage now times a few hidden frames first. Above 50 ms it lowers the quality, and if that is not enough it keeps the photograph for the session.
+
 ## Tests
 
 | Check | Result |
 |---|---|
-| Production build | Pass |
 | Server | 55 / 55 |
 | Database outage | 3 / 3 |
 | Client | 5 / 5 |
-| Browser suites (shop, sprint 1 to 4) | 18, 9, 12, 13, 13: all pass |
-| Motion, 3D, focus, fallback and layout (new) | 19 / 19 |
+| Shop and sprint browser suites | 18, 9, 12, 13, 13: all pass |
+| Motion, 3D, fallback, clean-up, focus and layout (new) | 21 / 21 |
+| Shopping journey in three browser engines (new) | 35 / 35 |
 | Dependency audit (root, client, server) | 0 known vulnerabilities |
-| Impeccable detector | 0 real findings (was 4). It flags the hero photograph for being invisible once the model has replaced it, which is intended |
 
-The new suite covers the mobile menu, cart and photo dialog by keyboard; reduced motion; missing and lost WebGL; and six widths from 320 to 1920 px with a slow connection.
+The motion suite also passed from a fresh clone with `npm ci`. All of these checks also run in GitHub Actions.
 
-Three existing test steps changed. The homepage check expects the approved headline, and two theme checks wait for the change, which now lands one frame after the click.
+The clean-up check leaves the homepage at different moments during 3D set-up and counts what remains: WebGL contexts, buffers, textures, programs, page-wide listeners and GSAP animations.
+
+### Browsers
+
+| Target | Kind | Homepage hero here |
+|---|---|---|
+| Chromium desktop | Real browser engine | 3D |
+| Firefox desktop | Real browser engine | 3D |
+| WebKit desktop | Real engine, close to Safari but not Safari | 3D |
+| Pixel 7 | **Emulated** in Chromium | Photograph, by design |
+| iPhone 14 | **Emulated** in WebKit | Photograph, by design |
+
+Each target runs hero, story, viewer, navigation, cart, checkout with a mock payment, and a check for page errors.
 
 ## Found and fixed during validation
 
@@ -89,10 +111,12 @@ Three existing test steps changed. The homepage check expects the approved headl
 - At 320 px the homepage scrolled sideways by 7 px.
 - After placing an order, the page stayed scrolled down past the confirmation.
 
-## Regressions and open points
+## Known limitations
 
-- **Desktop homepage blocking time rose from 0 to 110 ms**, while the 3D scene is built after the page is visible. It costs one performance point.
-- **More 3D code on desktop**, mostly GSAP. It loads after the page.
-- **One unexplained test timeout.** The shop suite once timed out opening the catalog while three suites shared the processor. It passed the next four runs, and 336 repeats of that navigation did not hang. In one of those repeat runs the test runner itself also ended without output. The cause of neither is known.
-- **Not tested:** Safari, Firefox, and physical phones or tablets. Phone and tablet results come from Chrome's emulation.
-- The motion suite is a separate command and is not part of the GitHub Actions workflow yet.
+- **Not tested on physical phones or tablets, or in Safari itself.** Emulation copies screen size, touch and browser identity, not graphics hardware.
+- Only Studio Wireless Headphones has a 3D model.
+- Desktop downloads more 3D code than v3.1.0 (198 kB instead of 145 kB, compressed), after the page has loaded.
+- The largest paint on the desktop homepage measured 0.06 s later than v3.1.0.
+- One browser test timed out once while three suites shared the processor. It never happened again in 15 traced runs and 114 quick navigations, so the cause is unknown. No retries were added; the tests now name the request that hangs.
+- GitHub's test machines have no graphics card, so Firefox and WebKit may check the photograph there instead of 3D. Locally all three show 3D.
+- Pages served by Vercel have no Content-Security-Policy header; only API answers do. This is also true of v3.1.0 and was not changed.

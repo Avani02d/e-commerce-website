@@ -259,7 +259,7 @@ flowchart LR
   Push["Push / PR"] --> CI["ubuntu-latest + MongoDB 8"]
   CI --> Check["npm ci + npm run check"]
   Check --> Tests["npm test (8) + npm run test:server (48)"]
-  Tests --> E2E["Build mock flag + Playwright --with-deps + 5 E2E suites (65)"]
+  Tests --> E2E["Build mock flag + Playwright --with-deps + E2E, motion and 3-engine browser suites"]
   E2E --> ProdBuild["Rebuild production-safe + secret scan + API smoke test + npm audit"]
 ```
 
@@ -285,19 +285,22 @@ flowchart LR
   GH -->|"Auto-deploy"| Fn
 ```
 
-## 22. 3D Rendering Pipeline & Progressive Enhancement (`v3.0.0`)
+## 22. 3D Rendering Pipeline & Progressive Enhancement (`v4.0.0`, in review)
 
 ```mermaid
 flowchart TD
-  Hero["Home Route (App.jsx)"] --> Poster["Eager Studio WebP Poster (LCP layer, CLS=0)"]
-  Hero --> Check{"Desktop / Idle / Hover<br/>& Motion=Full?"}
-  Check -->|"No (mobile / reduced)"| Poster
-  Check -->|"Yes"| Lazy["Lazy chunks: StageScene.jsx (GSAP) + studio (Three.js, model)"]
-  Detail["ProductDetailsPage (Headphones only)"] --> Tab["User clicks '3D view' tab"]
-  Tab --> Viewer["Lazy Chunk: ProductModelViewer.jsx + OrbitControls"]
-  Lazy --> WGL{"WebGL Available &<br/>No Context Loss?"}
-  Viewer --> WGL
-  WGL -->|"No"| FB["SceneFallback.jsx (Static WebP)"]
-  WGL -->|"Yes"| Render["Soft-box studio + PBR model + contact shadow<br/>(Paused via IntersectionObserver / visibilitychange)"]
-  Render --> Dispose["Unmount: disposeObject + envRT + pmrem + renderer"]
+  Page["Homepage: photograph, headline, price, actions"] --> Check{"768 px or wider, motion on,<br/>not a low-power or known slow device?"}
+  Check -->|"No"| Photo["Photograph stays"]
+  Check -->|"Yes, once the page is quiet<br/>or on first scroll or pointer move"| Chunks["Load StageScene (GSAP) + prepareProduct (Three.js)"]
+  Tab["Product page: '3D view' tab"] --> Viewer["Load ProductModelViewer + prepareProduct"]
+  Chunks --> Prep["prepareProduct: short steps<br/>lighting, model, textures, parallel shader compile"]
+  Viewer --> Prep
+  Prep -->|"No WebGL or context lost"| Photo
+  Prep -->|"Homepage"| Time{"Time hidden frames:<br/>50 ms or less?"}
+  Prep -->|"Viewer"| Show
+  Time -->|"No"| Less["Fewer pixels, no moving shadow,<br/>time again"]
+  Less -->|"Still slow: remember for the session"| Photo
+  Less -->|"Fast enough"| Show
+  Time -->|"Yes"| Show["Draw only when something changes"]
+  Show --> Leave["Leave at any moment: cancellable() releases<br/>listeners, model, lights, renderer, context"]
 ```

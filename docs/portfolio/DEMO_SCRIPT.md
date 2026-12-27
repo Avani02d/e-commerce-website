@@ -1,5 +1,21 @@
 # Shopwise+ v3.0.0 — Demonstration Scripts
 
+## v4.0.0 walkthrough, two minutes (in review; use after release)
+
+Use a laptop with a mouse. Load the homepage once beforehand.
+
+1. **Homepage:** reload. "This is the product photograph. Now it is a 3D model." Move the cursor to show the light and camera.
+2. **Scroll story:** scroll slowly through cushion, headband and microphone to the price. "I am only scrolling; the page never takes over." Mention "Skip to products".
+3. **Theme:** switch to dark mode. The studio lights dim with the page.
+4. **Product page:** open the 3D view, drag, zoom, open a hotspot, then turn it with the arrow keys.
+5. **Shopping:** search "headphones for studying under ₹2,000", add to cart, open the cart.
+6. **Reduced motion:** use the footer switch. "Same shop, photographs instead."
+7. **Engineering, if asked:** the shader wait, slow-device timing and three-browser tests. See questions 104 to 115 in the [interview guide](INTERVIEW_PREPARATION.md).
+
+Do not say that it was tested on real phones or that payments work on the live site.
+
+The v3.0.0 scripts follow.
+
 ## 30-Second Elevator Pitch
 "Shopwise+ is a full-stack serverless e-commerce platform built with React 19, Three.js, Express 5, and MongoDB Atlas. Beyond shopping, reviews, coupons, and admin analytics, it features an original procedural 3D headphone hero and interactive 360° viewer, natural-language budget search, atomic inventory and coupon concurrency guards, and distributed MongoDB rate limiting — deployed at `$0/month` on Vercel Hobby (`bom1`) with `100` Desktop and `97` Mobile Lighthouse scores."
 

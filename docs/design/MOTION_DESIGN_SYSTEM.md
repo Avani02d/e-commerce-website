@@ -53,6 +53,7 @@ Drawers, dialogs and trays use CSS transitions with `@starting-style`, so they c
 | Tablet | 3D hero, no pinned story, lighter model, no shadow map |
 | Reduced motion (system setting or footer switch) | Photographs on the homepage, no story, instant state changes. The 3D viewer still works and does not spin by itself |
 | Two cores or fewer, 2 GB memory or less, or data saver | Photographs on the homepage |
+| 3D draws too slowly (over 50 ms per frame, measured before it is shown) | First fewer pixels and no moving shadow. If still slow, photographs on the homepage for the rest of the session |
 | WebGL missing or lost | Photographs, everywhere |
 | Browser without View Transitions or `@starting-style` | Same interface, instant changes |
 

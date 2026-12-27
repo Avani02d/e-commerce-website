@@ -1,6 +1,42 @@
-# Shopwise+ — Creative Direction & AI Slop Removal
+# Shopwise+: Creative Direction
 
-> Superseded by "On the studio table" on `feature/premium-3d-motion-experience`; see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Kept as the record of the v3.0 direction.
+## On the studio table (v4.0.0, in review)
+
+The shop looks like the photo set its products were shot in. A product stands on a grey table under soft boxes; the visitor walks around it.
+
+**Idea to page**
+
+| Idea | On the page |
+|---|---|
+| The product is already on the table | The photograph is there at once. 3D takes over in the same pose, or not at all |
+| The visitor moves, the product does not | Scrolling and the cursor move the camera and the light |
+| One set, one light | The homepage and the product viewer share one lighting setup |
+| Nothing invented | The camera only visits parts visible in the photographs. No exploded views, no made-up specifications |
+
+**Look**
+
+- Studio grey for the page, graphite for text and main buttons, espresso from the cushions for the dark theme.
+- Copper, taken from the seam on the headphones, marks what is active or selected. It is not decoration.
+- Manrope at a few clear sizes. Sentence case, no labels above headings, no numbered sections.
+- Products stand on the page without boxes around them.
+
+**Motion**
+
+- One big moment, the headphones. Everything else is a short answer to something the visitor did.
+- Page scrolling is never captured or slowed.
+- With reduced motion the homepage shows photographs and changes are instant.
+
+**Copy**
+
+- Say what the thing is: "Headphones for studying and calls."
+- Page titles are plain labels without a full stop. Buttons say what happens.
+- No engine words for shoppers: "Close to your search", not "Typo-tolerant match".
+
+Values are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), motion in [MOTION_DESIGN_SYSTEM.md](MOTION_DESIGN_SYSTEM.md).
+
+---
+
+## Earlier direction (v3.0, for reference)
 
 **Branch:** `feature/cinematic-3d-motion-redesign`  
 **Direction:** Swiss-inspired editorial commerce with restrained studio 3D product presentation

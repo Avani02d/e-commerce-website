@@ -4,6 +4,21 @@ This guide ensures zero-downtime recovery if an issue is discovered during or af
 
 ---
 
+## Rolling back v4.0.0 (Cinematic Commerce Experience)
+
+v4.0.0 changes the storefront only. There are no database, API, environment-variable or payment changes, so going back needs no data work.
+
+1. **Fastest:** in Vercel, open **Deployments**, choose the last v3.1.0 deployment of `main` (commit `7f84fc4`) and select **Instant Rollback**.
+2. **In Git:** revert the merge commit on `main` with `git revert -m 1 <merge commit>` and push. Do not force-push and do not move tags.
+3. **Check:** the homepage headline is "Discover something worth keeping.", `/api/health` answers `"database":"connected"`, and a product page opens.
+4. **Installed app:** pages are always fetched from the network first, so visitors get the old version on their next visit. The v3.1.0 service worker removes the `shopwise-static-v4` cache by itself.
+
+After an instant rollback, Vercel stops assigning new `main` deployments to the live address until you undo the rollback or promote a deployment.
+
+The rest of this guide covers the earlier move from Render to Vercel.
+
+---
+
 ## 1. Safety Guarantees
 
 - **MongoDB Atlas (`shopwise-prod`) is unchanged:** No destructive migrations, drops, or reseeding were performed.

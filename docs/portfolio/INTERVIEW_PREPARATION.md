@@ -1,6 +1,6 @@
-# Shopwise+ v2.0.0 — Technical Interview Preparation (80 Q&As)
+# Shopwise+: Technical Interview Preparation (115 Q&As)
 
-Every answer below is grounded strictly in the **actual `Shopwise+ v2.0.0` codebase**. No fabricated architecture or metrics.
+Every answer below is grounded strictly in the **actual codebase**. Questions 1 to 103 were written for v2.0 to v3.0; where the 3D code has changed since, questions 104 to 115 are the current answer. No fabricated architecture or metrics.
 
 ---
 
@@ -146,3 +146,20 @@ Every answer below is grounded strictly in the **actual `Shopwise+ v2.0.0` codeb
 101. **Why avoid WebGL canvases on every product card in the catalog?** Rendering 6+ separate WebGL contexts wastes GPU memory and hits browser context limits. Instead, desktop fine pointers get a restrained CSS 3D `perspective(900px) rotateX/Y` tilt (`±2.25°`) with zero extra WebGL overhead.
 102. **How did you verify 3D visuals and contrast during QA?** Headless Playwright Chromium rendered live WebGL via SwiftShader across `320–1920px`, confirming flush yoke geometry, zero console/page errors, and zero overflows. Live Lighthouse JSON audits then caught and fixed inactive `.story-step` contrast (`opacity: 0.62` → `1` with left accent bar) and footer heading order (`h3` → `h2`).
 103. **Why exclude Three.js chunks from the PWA precache list?** Precache manifests bloat initial service-worker installs for users who never open 3D views. `client/public/sw.js` (`shopwise-static-v3`) keeps the install shell tiny and continues excluding all `/api/`, `/admin`, `/orders`, and token routes.
+
+### Cinematic 3D, Performance & Testing (`v4.0.0`, in review)
+
+These replace the 3D details in 89 to 103: `ProductScene` and `StoryShowcase` no longer exist, and the lighting is no longer `RoomEnvironment`.
+
+104. **How does the homepage hand over from a photograph to 3D?** The cut-out product photograph is in the first paint. The model starts in the same pose and at the same size, measured from the photograph's position on screen, and the two cross-fade. If 3D never arrives, the page is still complete.
+105. **The first version blocked the main thread. How did you find out why?** Lighthouse showed 110 ms of blocking on desktop. I wrapped every WebGL call with a timer in fresh browsers. One `getProgramInfoLog` call took about 120 ms: three.js's `PMREMGenerator` compiles its lighting shader on first use and waits for it.
+106. **How did you remove that wait?** `bakeEnvironmentAsync` runs the prefilter once with a recording renderer that only notes the materials. `compileAsync` compiles those in parallel, then the prefilter runs for real with programs that are ready. The model is also built by a generator that yields to the browser between steps.
+107. **How do you know the optimization did not change the picture?** Vertex positions, normals, UVs and indices were compared before and after: the largest difference was 0. Screenshots of the hero in both themes and of the story scene were identical pixel by pixel.
+108. **What happens on a computer without a graphics card?** CI showed it: 140 ms per frame. The scene now times a few hidden frames using a WebGL fence, so the page is not blocked. Slow devices get fewer pixels and no moving shadow, or keep the photograph, which is remembered for the session.
+109. **Why use GSAP for some motion and CSS for the rest?** Only the scroll story needs a timeline tied to scroll. It loads with the 3D code. Everything else is CSS transitions or the Web Animations API, which can be interrupted and add nothing to download.
+110. **How does the scroll story avoid taking over scrolling?** The section is taller than the screen and its content is `position: sticky`. ScrollTrigger only reads the position. Phones, tablets and reduced motion get a normal page.
+111. **How do you test that 3D is cleaned up?** A test counts live WebGL contexts, buffers, textures, programs, framebuffers and page-wide listeners while it leaves the homepage at different moments. It caught a mistake in my own optimization: a render target used after it was disposed, which left 36 framebuffers behind in some runs.
+112. **How did you handle a test that hung once?** I did not add retries. Fifteen traced runs of the three suites that had been running and 114 quick navigations did not reproduce it. I replaced `networkidle`, which hides the reason, with a wait on the page's own API requests that names whatever is pending. The original cause is still unknown.
+113. **What did cross-browser testing find?** The shop works in Chromium, Firefox and WebKit. WebKit applies `upgrade-insecure-requests` to local HTTP addresses, so the test leaves out that one directive for its local page. The security headers were not changed.
+114. **Is that the same as testing on an iPhone?** No. Playwright's WebKit is close to Safari's engine, and the emulated iPhone copies screen size, touch and user agent. Real devices differ in graphics, memory and browser controls. That is listed as not tested.
+115. **What would you do next?** Test on physical phones, add 3D for a second product only if accurate references exist, and measure real visitors rather than only lab scores.

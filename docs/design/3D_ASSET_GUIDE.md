@@ -6,7 +6,7 @@ Only **Studio Wireless Headphones** has a 3D model. The other products use photo
 
 `client/src/components/three/buildHeadphones.js` builds the headphones in code from the two product photographs. There is no model file to download and nothing third-party to license.
 
-`buildStudioHeadphones({ detail })` returns one mesh per material plus a contact shadow. `ANCHORS` holds the two hotspot positions. `disposeObject` frees everything.
+`headphoneSteps({ detail })` builds the product in small steps and returns one mesh per material plus a contact shadow; `buildStudioHeadphones` runs all steps at once. `ANCHORS` holds the two hotspot positions. `disposeObject` frees everything.
 
 | Detail | Used on | Drawing cost |
 |---|---|---|
@@ -23,6 +23,7 @@ Measured numbers are in [the performance report](../reports/PREMIUM_MOTION_REPOR
 
 | File | Role |
 |---|---|
+| `prepareProduct.js` | Sets up renderer, lights and model in short steps for both 3D views; handles leaving halfway; times frames |
 | `createStageScene.js` | Homepage scene. Draws a plain `state` object, nothing else |
 | `StageScene.jsx` | GSAP timelines that move `state` for the entrance and the story |
 | `ProductModelViewer.jsx` | Product page viewer |
@@ -38,3 +39,6 @@ Measured numbers are in [the performance report](../reports/PREMIUM_MOTION_REPOR
 - Draw only when something changes. Stop when off screen or in a background tab.
 - Load after the page has finished loading, or on the first scroll or pointer move.
 - On `webglcontextlost`, go back to the photograph.
+- Never build everything in one go. `prepareProduct` gives the page a turn at least every 10 ms or so, and shaders compile in parallel.
+- The homepage times hidden frames first. Above 50 ms it lowers quality; if that is not enough, the photograph stays for the session.
+- Register every resource in `cleanups` as soon as it exists. The clean-up test in `e2e/motion.e2e.mjs` counts what is left behind.

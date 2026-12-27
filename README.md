@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Shopwise+ v3.0.0 Banner](docs/assets/banner.svg)
+![Shopwise+ banner](docs/assets/banner.svg)
 
 # Shopwise+
 
@@ -99,14 +99,20 @@ Captured directly from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.
 
 ## 3D Experience
 
-> This section describes the `feature/premium-3d-motion-experience` branch, which is **in review**. The live site and the screenshots above are still `v3.1.0`. Before and after images, videos and measurements are in the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
+> **Coming in v4.0.0 (in review):** this section describes the next version. The live site and the screenshots above are `v3.1.0`. See the [draft release notes](docs/releases/v4.0.0.md) and the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
+
+| Homepage, before and after | Scroll story, before and after |
+|---|---|
+| <img src="docs/screenshots/premium-3d-motion/compare-hero.webp" alt="Homepage in v3.1.0 on the left and v4.0.0 on the right" width="100%" /> | <img src="docs/screenshots/premium-3d-motion/compare-story.webp" alt="Product story in v3.1.0 on the left and v4.0.0 on the right" width="100%" /> |
+
+Videos: [photograph to 3D](docs/media/premium-3d-motion/cinematic-hero.mp4), [scroll story](docs/media/premium-3d-motion/scroll-story.mp4), [product viewer](docs/media/premium-3d-motion/product-viewer.mp4)
 
 Only **Studio Wireless Headphones** has a 3D model. It was built in code from the two product photographs (`buildHeadphones.js`), so there is no model file to download. The other products use photographs.
 
 - **Homepage:** the product photograph appears first, then hands over to the 3D model in the same pose. On desktop, one and a half screens of scrolling move the camera to the cushion, headband and microphone, ending at the price and Add to cart. Scrolling itself is never slowed or captured, and "Skip to products" is always there.
 - **Product page:** drag, swipe or use the arrow keys to turn; zoom, reset, full screen, and two hotspots that repeat what the catalog says.
 - **Loading:** Three.js and GSAP load after the page has finished loading. Phones do not download them on the homepage. One canvas per page, drawn only when something changes.
-- **Fallbacks:** photographs are used when WebGL is missing or lost, on low-powered devices, and on the homepage when reduced motion is on.
+- **Fallbacks:** photographs are used when WebGL is missing or lost, on low-powered devices, where the scene turns out to draw too slowly, and on the homepage when reduced motion is on.
 
 Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system](docs/design/DESIGN_SYSTEM.md) · [3D assets](docs/design/3D_ASSET_GUIDE.md)
 
@@ -145,7 +151,7 @@ Detailed diagrams (20 workflows) live in [`docs/architecture/ARCHITECTURE.md`](d
 | Layer | Technologies |
 |---|---|
 | **Frontend** | React `19.3.1`, Vite `8.4.5`, React Router `7.18.8`, `Manrope`, CSS custom properties |
-| **3D & Motion** | `three` (procedural PBR, `OrbitControls`, `RoomEnvironment`), CSS 3D tilt, `MotionContext` |
+| **3D & Motion** | `three` 0.188 (model and studio lighting built in code), GSAP with ScrollTrigger for the scroll story, CSS transitions, `MotionContext` |
 | **Backend** | Node.js `22+`, Express `5.3.0`, Mongoose `9.13.6`, `pdfkit 0.21.0`, Helmet `9.0.0` |
 | **Database** | MongoDB Atlas M0 (production), MongoDB 8 (local / CI) |
 | **Auth & Security** | `jsonwebtoken` (HS256), `bcryptjs`, Google OIDC RS256 JWKS, MongoDB TTL rate limiting |
@@ -170,7 +176,8 @@ npm test               # Client security & DB-outage (HTTP 503) tests
 npm run test:server    # 16 backend & Vercel serverless suites
 npm run test:e2e:all   # 5 isolated Playwright E2E suites (temp MongoDB DBs)
 npm run audit:lighthouse
-npm run test:e2e:motion   # animation, 3D viewer, fallback and layout checks
+npm run test:e2e:motion    # Animation, 3D, fallback, clean-up and layout checks
+npm run test:e2e:browsers  # Shopping journey in Chromium, Firefox and WebKit (build with VITE_ENABLE_PAYMENTS=true)
 ```
 
 Full setup instructions live in [`docs/guides/SETUP.md`](docs/guides/SETUP.md).
@@ -184,7 +191,7 @@ e-commerce-website/
 ├── .github/                  # CI workflow, issue/PR templates, Dependabot
 ├── api/                      # Vercel serverless Express entry point
 ├── client/
-│   ├── public/               # PWA manifest, sw.js (v3), offline.html, icons, WebP photos
+│   ├── public/               # PWA manifest, sw.js, offline.html, icons, WebP photos
 │   └── src/
 │       ├── components/       # admin, assistant, cart, common, product, three
 │       ├── context/          # Auth, Cart, Compare, Motion, Theme, Toast, Wishlist
@@ -192,7 +199,7 @@ e-commerce-website/
 │       ├── services/         # API client & Razorpay loader
 │       └── utils/            # productMedia.js (incl. hasVerified3DModel)
 ├── server/                   # Express 5 API (config, controllers, middleware, models, routes, services, scripts, tests)
-├── e2e/                      # Isolated Playwright runner, 5 suites & Lighthouse audit
+├── e2e/                      # Isolated Playwright runner, 7 suites & Lighthouse audit
 ├── docs/                     # assets, architecture, api, guides, design, security, testing, portfolio, releases, reports, screenshots, archive
 ├── README.md · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE
 └── vercel.json · Dockerfile · docker-compose.yml · render.yaml (legacy)
@@ -205,13 +212,14 @@ e-commerce-website/
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · [`docs/security/V2_SECURITY_REPORT.md`](docs/security/V2_SECURITY_REPORT.md)
 - **Full Documentation Hub:** [`docs/README.md`](docs/README.md)
 - **Design & 3D Docs:** [`CREATIVE_DIRECTION.md`](docs/design/CREATIVE_DIRECTION.md) · [`MOTION_DESIGN_SYSTEM.md`](docs/design/MOTION_DESIGN_SYSTEM.md) · [`3D_ASSET_GUIDE.md`](docs/design/3D_ASSET_GUIDE.md) · [`ASSET_LICENSES.md`](docs/design/ASSET_LICENSES.md)
-- **Release & Reports:** [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
+- **Release & Reports:** [`v4.0.0.md` (draft)](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
 - **Career Resources:** [`CAREER_PORTFOLIO.md`](docs/portfolio/CAREER_PORTFOLIO.md) · [`INTERVIEW_PREPARATION.md`](docs/portfolio/INTERVIEW_PREPARATION.md) · [`DEMO_SCRIPT.md`](docs/portfolio/DEMO_SCRIPT.md)
 
 ---
 
 ## Known Limitations
 
+- v4.0.0 was tested in Chromium, Firefox and WebKit and with emulated phones, not on physical phones or in Safari itself.
 - Interactive 3D rendering is currently provided only for **Studio Wireless Headphones**; the other five products use studio photography.
 - Optional third-party integrations (Razorpay keys, Resend email, Cloudinary uploads, Google OAuth, paid OpenAI) remain disabled on the public demo.
 - `ceramic-pour-over-mug-2.webp` is a clean macro crop of the original mug studio shot due to earlier image-API quota limits.

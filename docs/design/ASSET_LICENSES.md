@@ -5,6 +5,7 @@ All visual and 3D assets included in this repository are original or generated f
 | Asset Group | Location | Source | License |
 |---|---|---|---|
 | Studio WebP product photography (13 files, `490.5 KB`) | `client/public/images/products/` | Original studio product renders generated for Shopwise+ (12 distinct + 1 clean macro crop) | MIT (repository license) |
+| Motion videos | `docs/media/premium-3d-motion/` | Recorded from this shop with test data | MIT (repository license) |
 | Procedural 3D model (`StudioWirelessHeadphones`) | `client/src/components/three/buildHeadphones.js` | Original procedural Three.js geometry & `CanvasTexture` maps authored in-repo | MIT (repository license) |
 | Brand banner & social preview | `docs/assets/banner.svg`, `docs/assets/social-preview.png` | Original SVG & Pillow composite of live Shopwise+ screenshots | MIT (repository license) |
 | UI Icons | `client/src/components/common/Icons.jsx` | Minimal custom inline SVG icons (`24×24` stroke geometry) | MIT (repository license) |
