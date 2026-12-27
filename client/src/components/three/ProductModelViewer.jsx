@@ -99,6 +99,7 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
     if (stopped() || !visible || document.hidden) return;
     let moving = controls.autoRotate;
     if (tween) {
+      tween.start ||= now;
       const t = clamp((now - tween.start) / tween.duration, 0, 1);
       const k = easeInOut(t);
       const mix = (a, b) => a + (b - a) * k;
@@ -140,7 +141,7 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
     if (reduced) {
       place(to);
       tween = null;
-    } else tween = { from, to, duration, start: performance.now() };
+    } else tween = { from, to, duration, start: 0 };
     invalidate();
   }
 

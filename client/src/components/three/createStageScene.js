@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { cancellable, prepareProduct } from "./prepareProduct.js";
+import { rememberSlowDevice } from "../../utils/device.js";
+import { cancellable, prepareProduct, SLOW_FRAME_MS, timeFrame } from "./prepareProduct.js";
 
 const FOV = 17; // long lens, like the catalog photographs
 const MAX_PIXELS = 2_600_000; // drawing-buffer budget, so 4K screens do not melt the GPU
@@ -16,6 +17,8 @@ const KEY_WARM = new THREE.Color(0xffd9b4);
  *        warm, mood (0..1), intro (0 = photograph's pose, 1 = state's pose)
  *
  * `ready` resolves once the first frame is drawn, or to null when the scene was left on the way.
+ * Before that, a few frames are timed behind the photograph: a slow device gets fewer pixels and no
+ * moving shadow, and one that is still too slow is reported through `onLost` and keeps the photograph.
  */
 export function createStageScene(options) {
   return cancellable((status, cleanups) => build(options, status, cleanups));
@@ -49,13 +52,14 @@ async function build({ host, photo, state, coarse, onLost }, status, cleanups) {
   let dirty = false;
   let visible = true;
   let started = false;
+  let quality = 1;
   let last = 0;
 
   function measure() {
     const w = Math.max(host.clientWidth, 1);
     const h = Math.max(host.clientHeight, 1);
     const cap = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2, Math.sqrt(MAX_PIXELS / (w * h)));
-    renderer.setPixelRatio(Math.max(cap, 0.75));
+    renderer.setPixelRatio(Math.max(cap, 0.75) * quality);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const box = photo.getBoundingClientRect();
@@ -144,6 +148,21 @@ async function build({ host, photo, state, coarse, onLost }, status, cleanups) {
     stage.removeEventListener("pointerleave", onLeave);
   });
 
+  measure();
+  let frame = await timeFrame(renderer, draw, stopped);
+  if (!stopped() && frame > SLOW_FRAME_MS) {
+    quality = 0.6;
+    studio.key.castShadow = false;
+    measure();
+    frame = await timeFrame(renderer, draw, stopped);
+  }
+  if (stopped()) return null;
+  if (frame > SLOW_FRAME_MS) {
+    status.lost = true;
+    rememberSlowDevice();
+    onLost();
+    return null;
+  }
   measure();
   draw();
   started = true;

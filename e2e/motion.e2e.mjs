@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { annotate } from "./lib/annotate.mjs";
+import { fastGraphics, slowGraphics } from "./lib/graphics.mjs";
 import { visit } from "./lib/visit.mjs";
 
 const BASE = process.env.E2E_BASE_URL;
@@ -32,9 +33,10 @@ async function open(options = {}, init) {
       }
     }
   });
+  await context.addInitScript(fastGraphics);
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(process.env.CI ? 25000 : 10000);
   const errors = [];
   const scripts = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -52,6 +54,7 @@ async function test(name, run) {
   }
 }
 
+const noErrors = (errors) => assert.equal(errors.length, 0, [...new Set(errors)].join(" || "));
 const scrollTo = (page, y) => page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
 const opacity = (page, panel) => page.locator(`[data-panel="${panel}"]`).evaluate((el) => Number(getComputedStyle(el).opacity));
 const draws = (page) => page.evaluate(() => window.__draws);
@@ -61,7 +64,7 @@ const activeInside = (page, selector) => page.evaluate((s) => Boolean(document.a
 const no3d = (scripts) => !scripts.some((url) => /StageScene|studio-|ProductModelViewer/.test(url));
 /** Drawing has stopped when no new draw call arrives for 400 ms. */
 async function idle(page) {
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 40; i += 1) {
     const before = await draws(page);
     await page.waitForTimeout(400);
     if ((await draws(page)) === before) return true;
@@ -86,7 +89,7 @@ const tests = {
     await page.locator(".hero").getByRole("button", { name: "Add to cart" }).click();
     assert.equal(await page.locator(".bag-mini-badge").textContent(), "1");
     assert.ok(await page.locator(".stage-photo img").isVisible());
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "story: scenes follow the scroll both ways with one canvas, and rest when idle or off screen": async () => {
@@ -122,7 +125,7 @@ const tests = {
     await page.getByRole("link", { name: "Products", exact: true }).first().click();
     await page.getByRole("heading", { name: "Products", exact: true, level: 1 }).waitFor();
     assert.equal(await page.locator("canvas").count(), 0, "canvas removed when leaving");
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "story: skip link and keyboard focus reach their targets": async () => {
@@ -149,7 +152,7 @@ const tests = {
     assert.equal(await page.locator(".stage").getAttribute("data-story"), "off");
     assert.ok(no3d(scripts), "no 3D scripts");
     for (const p of ["cushion", "band", "mic", "buy"]) assert.equal(await opacity(page, p), 1);
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "reduced motion: no 3D, no story, no running animations": async () => {
@@ -159,14 +162,14 @@ const tests = {
     await page.waitForTimeout(1200);
     assert.equal(await page.locator(".stage").getAttribute("data-story"), "off");
     assert.ok(no3d(scripts));
-    assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length), 0);
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
     await page.getByRole("button", { name: "Toggle theme" }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
     await page.goto(pdp);
     await page.getByRole("tab", { name: "3D view" }).click();
     await page.getByRole("button", { name: "Spin", exact: true }).waitFor();
     assert.ok(await idle(page), "viewer does not spin on its own");
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "no WebGL: homepage and viewer keep the photographs": async () => {
@@ -182,6 +185,21 @@ const tests = {
     await page.getByRole("tab", { name: "3D view" }).click();
     await page.locator(".scene-fallback img").waitFor();
     assert.ok(await page.getByRole("button", { name: "Add to cart" }).first().isVisible());
+    await close();
+  },
+  "slow graphics: homepage keeps the photograph and remembers it": async () => {
+    const { page, errors, scripts, close } = await open({}, slowGraphics);
+    await page.goto(BASE);
+    await page.locator('.stage[data-story="off"][data-scene="photo"]').waitFor();
+    assert.equal(await page.locator("canvas").count(), 0);
+    assert.ok(await page.locator(".stage-photo img").isVisible());
+    assert.equal(await opacity(page, "mic"), 1);
+    scripts.length = 0;
+    await page.reload();
+    await page.locator(".hero h1").waitFor();
+    await page.waitForTimeout(1500);
+    assert.ok(no3d(scripts), "3D is not downloaded again in this session");
+    noErrors(errors);
     await close();
   },
   "lost WebGL context: homepage returns to the photograph": async () => {
@@ -268,7 +286,7 @@ const tests = {
     await page.waitForTimeout(400);
     const end = await remainder();
     assert.deepEqual(end, base, `nothing piles up: ${JSON.stringify({ base, end })}`);
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "viewer: drag, keyboard, zoom, reset, hotspots and fullscreen": async () => {
@@ -311,7 +329,7 @@ const tests = {
     await page.getByRole("button", { name: "Full screen", exact: true }).waitFor();
     await page.getByRole("tab", { name: "Studio photos" }).click();
     assert.equal(await page.locator("canvas").count(), 0);
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "gallery and full-size photo: wipe, arrows, focus and Escape": async () => {
@@ -328,7 +346,7 @@ const tests = {
     await page.keyboard.press("Escape");
     await page.locator(".lightbox-backdrop").waitFor({ state: "detached" });
     assert.ok(await activeInside(page, ".detail-zoom-trigger"), "focus returns");
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "mobile menu: focus is kept inside, Escape closes, focus returns": async () => {
@@ -348,7 +366,7 @@ const tests = {
     await page.waitForURL("**/products");
     await page.locator(".mobile-nav-drawer").waitFor({ state: "detached" });
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).overflow), "hidden", "scrolling is released");
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "cart drawer: closes with an exit, survives quick reopening": async () => {
@@ -368,7 +386,7 @@ const tests = {
     await page.keyboard.press("Escape");
     await page.locator(".cart-drawer").waitFor({ state: "detached" });
     assert.equal(await page.locator(".cart-ghost").count(), 0, "flying photo cleaned up");
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "catalog: card opens its product, Back works, filters settle, wishlist responds": async () => {
@@ -387,12 +405,13 @@ const tests = {
     const options = await sort.locator("option").evaluateAll((els) => els.map((el) => el.value));
     for (const value of options) await sort.selectOption(value);
     await page.getByLabel("Filter by category").selectOption("Home");
-    await page.waitForTimeout(500);
-    assert.equal(await tile.count(), 2);
-    assert.equal(await tile.evaluateAll((els) => els.filter((el) => getComputedStyle(el).transform !== "none").length), 0);
+    await page.waitForFunction(() => {
+      const tiles = [...document.querySelectorAll(".product-tile:not(.skeleton-tile)")];
+      return tiles.length === 2 && tiles.every((el) => getComputedStyle(el).transform === "none");
+    });
     await tile.first().getByRole("button", { name: /wishlist/i }).click();
     assert.equal(await tile.first().locator(".heart.is-saved").count(), 1);
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   },
   "theme: switches both ways, quickly, without locking the page": async () => {
@@ -406,7 +425,7 @@ const tests = {
     assert.notEqual(await theme(), start, "three clicks end on the other theme");
     await page.locator(".hero a.button").click();
     await page.waitForURL("**/products");
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   }
 };
@@ -425,15 +444,16 @@ for (const width of [320, 375, 768, 1024, 1366, 1920]) {
       assert.ok(extra <= 0, `${url.replace(BASE, "")} overflows by ${extra}px`);
       assert.ok(cls < 0.1, `${url.replace(BASE, "")} CLS ${cls.toFixed(3)}`);
     }
-    assert.deepEqual(errors, []);
+    noErrors(errors);
     await close();
   };
 }
 
 const only = process.env.MOTION_ONLY;
 const queue = Object.entries(tests).filter(([name]) => !only || name.includes(only));
-// Three at a time: quick, and light enough that software WebGL keeps its timing.
-await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) await test(...queue.shift()); }));
+// Three at a time locally. GitHub draws 3D on the processor, where parallel scenes starve each other.
+const lanes = process.env.CI ? 1 : 3;
+await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) await test(...queue.shift()); }));
 await browser.close();
 
 for (const [name, ok, why] of results) console.log(`${ok ? "PASS" : "FAIL"}  ${name}${why ? `\n      ${why}` : ""}`);

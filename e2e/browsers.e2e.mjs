@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import playwright from "playwright-core";
 import { annotate } from "./lib/annotate.mjs";
+import { fastGraphics } from "./lib/graphics.mjs";
 import { visit } from "./lib/visit.mjs";
 
 const BASE = process.env.E2E_BASE_URL;
@@ -31,6 +32,7 @@ async function run(label, engine, options) {
   const phone = Boolean(options.isMobile);
   const browser = await playwright[engine].launch();
   const context = await browser.newContext({ ...options, serviceWorkers: "block" });
+  await context.addInitScript(fastGraphics);
   if (engine === "webkit") {
     // WebKit applies "upgrade-insecure-requests" to http://127.0.0.1 too and would ask for every file over
     // HTTPS. The test server has none, so that one directive is left out here. All others stay in force.
@@ -43,7 +45,7 @@ async function run(label, engine, options) {
     });
   }
   const page = await context.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(process.env.CI ? 30000 : 15000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -165,14 +167,14 @@ async function run(label, engine, options) {
     await page.locator(".success-check-circle").waitFor();
     return "mock payment, temporary database";
   });
-  await step("no page errors", () => assert.deepEqual(errors, []));
+  await step("no page errors", () => assert.equal(errors.length, 0, [...new Set(errors)].join(" || ")));
   await browser.close();
 }
 
 const only = process.env.BROWSERS?.split(",").map((s) => s.trim()).filter(Boolean);
 const queue = Object.entries(targets).filter(([label]) => !only || only.some((o) => label.startsWith(o)));
-// Two at a time keeps software 3D rendering at a realistic speed.
-await Promise.all([0, 1].map(async () => {
+// GitHub draws 3D on the processor, so browsers take turns there.
+await Promise.all((process.env.CI ? [0] : [0, 1]).map(async () => {
   while (queue.length) {
     const [label, [engine, options]] = queue.shift();
     await run(label, engine, options).catch((error) => results.push([label, "start", false, error.message.split("\n").slice(0, 3).join(" | ")]));

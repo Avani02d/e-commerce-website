@@ -69,6 +69,47 @@ export async function prepareProduct({ attach, camera, coarse, cleanups, stopped
   return stopped() ? null : { renderer, scene, studio, model, canvas };
 }
 
+/** Slowest frame that still feels smooth enough to follow a scroll: about 20 per second. */
+export const SLOW_FRAME_MS = 50;
+const GIVE_UP_MS = 400;
+
+/** Timers are throttled in background tabs, so nothing can be timed there. */
+const untilVisible = async (stopped) => {
+  while (document.hidden && !stopped()) await new Promise((next) => { setTimeout(next, 200); });
+};
+
+/**
+ * How long the graphics card needs for one frame, in ms, found without blocking the page.
+ * The first frame is not timed, because it also uploads geometry and compiles the shadow shader.
+ */
+export async function timeFrame(renderer, draw, stopped) {
+  const gl = renderer.getContext();
+  const finished = async () => {
+    const start = performance.now();
+    draw();
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    let done = false;
+    while (!done && !stopped() && performance.now() - start < GIVE_UP_MS) {
+      await new Promise((next) => { setTimeout(next, 2); });
+      const state = gl.clientWaitSync(fence, 0, 0);
+      done = state === gl.ALREADY_SIGNALED || state === gl.CONDITION_SATISFIED;
+    }
+    gl.deleteSync(fence);
+    return performance.now() - start;
+  };
+  for (;;) {
+    let hidden = false;
+    const note = () => { hidden = true; };
+    await untilVisible(stopped);
+    document.addEventListener("visibilitychange", note);
+    await finished();
+    const time = Math.min(await finished(), await finished());
+    document.removeEventListener("visibilitychange", note);
+    if (!hidden || stopped()) return time;
+  }
+}
+
 /**
  * Runs an async set-up that can be cancelled. `setUp(status, cleanups)` returns the controls, or null.
  * Disposing during set-up waits for the current step, because three.js is still using the renderer.
