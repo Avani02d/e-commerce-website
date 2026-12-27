@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { useCart } from "./context/CartContext.jsx";
@@ -11,9 +11,10 @@ import AdminSidebar from "./components/admin/AdminSidebar.jsx";
 import CartDrawer from "./components/cart/CartDrawer.jsx";
 import useDialogFocus from "./hooks/useDialogFocus.js";
 import Chatbot from "./components/assistant/Chatbot.jsx";
-import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
-import SceneFallback from "./components/three/SceneFallback.jsx";
-import StoryShowcase from "./components/three/StoryShowcase.jsx";
+import HomeStage from "./components/home/HomeStage.jsx";
+import useGridFlip from "./hooks/useGridFlip.js";
+import usePresence from "./hooks/usePresence.js";
+import { flyToCart, openProduct } from "./utils/motion.js";
 import {
   IconArrowRight,
   IconBag,
@@ -41,8 +42,6 @@ import {
   HERO_IMAGE
 } from "./utils/productMedia.js";
 
-const ProductScene = lazy(() => import("./components/three/ProductScene.jsx"));
-const HERO_MODEL_POSTER = "/images/products/studio-wireless-headphones-1.webp";
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
@@ -87,9 +86,10 @@ function readJsonStorage(key, fallback = []) {
 function CompareTray() {
   const { items, notice, remove, clear } = useCompare();
   const location = useLocation();
-  if (location.pathname === "/compare" || (!items.length && !notice)) return null;
+  const { mounted, layer } = usePresence(location.pathname !== "/compare" && Boolean(items.length || notice), 180);
+  if (!mounted) return null;
   return (
-    <aside className="compare-tray" aria-label="Product comparison tray">
+    <aside className="compare-tray" {...layer} aria-label="Product comparison tray">
       <div className="compare-tray-items">
         <strong>Compare ({items.length}/4)</strong>
         {items.map((item) => {
@@ -107,7 +107,7 @@ function CompareTray() {
       <div className="compare-tray-actions">
         {items.length >= 2 && (
           <Link className="button compare-go" to="/compare">
-            Compare now <IconArrowRight size={14} />
+            Compare now
           </Link>
         )}
         <button type="button" className="text-button" onClick={clear}>Clear</button>
@@ -160,6 +160,32 @@ function Footer({ onOpenChat }) {
   );
 }
 
+/** The copper line under the current page slides to the next one instead of blinking. */
+function DesktopNav({ children }) {
+  const navRef = useRef(null);
+  const lineRef = useRef(null);
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    const place = () => {
+      const active = navRef.current?.querySelector("a.active");
+      const line = lineRef.current;
+      if (!line) return;
+      line.style.opacity = active ? "1" : "0";
+      if (active) line.style.transform = `translateX(${active.offsetLeft}px) scaleX(${active.offsetWidth / 100})`;
+    };
+    place();
+    const resize = new ResizeObserver(place);
+    resize.observe(navRef.current);
+    return () => resize.disconnect();
+  }, [pathname]);
+  return (
+    <nav ref={navRef} className="desktop-nav" aria-label="Primary navigation">
+      {children}
+      <span ref={lineRef} className="nav-line" aria-hidden="true" />
+    </nav>
+  );
+}
+
 function Layout({ children, chatOpen, setChatOpen }) {
   const { count } = useCart();
   const { items: wishlistItems } = useWishlist();
@@ -177,15 +203,20 @@ function Layout({ children, chatOpen, setChatOpen }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const firstPath = useRef(location.pathname);
+  const [navigated, setNavigated] = useState(false);
   useEffect(() => {
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (location.pathname !== firstPath.current) setNavigated(true);
   }, [location.pathname]);
+  const menu = usePresence(mobileMenuOpen, 200);
 
   const mobileNavRef = useDialogFocus(mobileMenuOpen, () => setMobileMenuOpen(false));
 
   return (
     <>
+      <a className="skip-link" href="#content">Skip to main content</a>
       <header className={`topbar ${scrolled ? "scrolled" : ""}`}>
         <div className="topbar-inner">
           <button
@@ -202,7 +233,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
             shopwise<span>+</span>
           </Link>
 
-          <nav className="desktop-nav" aria-label="Primary navigation">
+          <DesktopNav>
             <NavLink to="/" end>Discover</NavLink>
             <NavLink to="/products">Products</NavLink>
             <NavLink to="/compare">Compare</NavLink>
@@ -210,7 +241,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
               Wishlist{wishlistItems.length > 0 && <b className="nav-count-dot" aria-label={`${wishlistItems.length} saved`}>{wishlistItems.length}</b>}
             </NavLink>
             {session?.user?.role === "admin" && <NavLink to="/admin/analytics">Admin</NavLink>}
-          </nav>
+          </DesktopNav>
 
           <div className="topbar-actions">
             <Link className="icon-btn nav-search-btn" to="/products?focus=search" aria-label="Search catalog">
@@ -223,7 +254,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
               aria-label={`Open cart (${count})`}
             >
               <IconBag size={18} />
-              {count > 0 && <span className="bag-mini-badge">{count}</span>}
+              {count > 0 && <span className="bag-mini-badge" key={count}>{count}</span>}
             </button>
             <button type="button" className="theme-toggle icon-btn" onClick={toggle} aria-label="Toggle theme">
               {dark ? <IconSun size={18} /> : <IconMoon size={18} />}
@@ -235,8 +266,8 @@ function Layout({ children, chatOpen, setChatOpen }) {
         </div>
       </header>
 
-      {mobileMenuOpen && (
-        <div className="drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
+      {menu.mounted && (
+        <div className="drawer-backdrop" {...menu.layer} role="presentation" onClick={() => setMobileMenuOpen(false)}>
           <aside ref={mobileNavRef} className="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
               <span className="brand">shopwise<span>+</span></span>
@@ -265,7 +296,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
         </div>
       )}
 
-      {children}
+      <div id="content" tabIndex={-1} data-navigated={navigated ? "yes" : "no"}>{children}</div>
 
       <CartDrawer open={cartDrawerOpen} onClose={() => setCartDrawerOpen(false)} />
       <PwaManager />
@@ -282,8 +313,12 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
   const { toggle: toggleCompare, has: isComparing } = useCompare();
   const { reduced } = useMotion();
   const toast = useToast();
+  const navigate = useNavigate();
   const [addedPulse, setAddedPulse] = useState(false);
-  const cardRef = useRef(null);
+  const [justSaved, setJustSaved] = useState(false);
+  const mediaRef = useRef(null);
+  const photoRef = useRef(null);
+  const productPath = `/products/${product.id}`;
 
   const outOfStock = Number.isFinite(product.stock) && product.stock < 1;
   const lowStock = !outOfStock && Number.isFinite(product.stock) && product.stock <= 5;
@@ -295,42 +330,39 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
   function handleAdd() {
     if (outOfStock) return;
     add(product);
+    flyToCart(photoRef.current);
     toast.success(`Added ${product.name} to cart`);
     setAddedPulse(true);
-    setTimeout(() => setAddedPulse(false), 550);
+    setTimeout(() => setAddedPulse(false), 900);
   }
 
+  // The photo leans a couple of degrees towards the cursor. Text and buttons stay still.
   function handleTiltMove(e) {
-    if (reduced || !cardRef.current) return;
-    if (window.matchMedia?.("(pointer: coarse)")?.matches) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    if (reduced || e.pointerType !== "mouse" || !mediaRef.current) return;
+    const rect = mediaRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
     const y = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
-    cardRef.current.style.setProperty("--tilt-y", `${(x * 4.5).toFixed(2)}deg`);
-    cardRef.current.style.setProperty("--tilt-x", `${(-y * 4.5).toFixed(2)}deg`);
+    mediaRef.current.style.transform = `perspective(900px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg)`;
   }
 
   function handleTiltReset() {
-    if (!cardRef.current) return;
-    cardRef.current.style.setProperty("--tilt-y", "0deg");
-    cardRef.current.style.setProperty("--tilt-x", "0deg");
+    if (mediaRef.current) mediaRef.current.style.transform = "";
   }
 
+  const open = (event) => openProduct(event, { navigate, product, path: productPath, photo: photoRef.current });
+
   return (
-    <article
-      ref={cardRef}
-      className="product-tile"
-      onPointerMove={handleTiltMove}
-      onPointerLeave={handleTiltReset}
-    >
-      <div className="product-media">
+    <article className="product-tile" data-flip-id={product.id}>
+      <div ref={mediaRef} className="product-media" onPointerMove={handleTiltMove} onPointerLeave={handleTiltReset}>
         <Link
-          to={`/products/${product.id}`}
+          to={productPath}
+          onClick={open}
           className={`product-image ${primaryImg ? "has-photo" : getProductTone(product)}`}
         >
           {primaryImg ? (
             <>
               <img
+                ref={photoRef}
                 src={primaryImg.url}
                 alt={primaryImg.alt || product.name}
                 width="800"
@@ -368,8 +400,10 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
         <div className="card-float-actions">
           <button
             type="button"
-            className={`heart ${saved ? "is-saved" : ""}`}
+            className={`heart ${saved ? "is-saved" : ""} ${justSaved ? "just-saved" : ""}`}
+            onAnimationEnd={() => setJustSaved(false)}
             onClick={() => {
+              setJustSaved(!saved);
               toggle(product);
               toast.info(saved ? `Removed ${product.name} from wishlist` : `Saved ${product.name} to wishlist`);
             }}
@@ -394,7 +428,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
 
       <div className="product-meta">
         <div className="product-meta-main">
-          <Link to={`/products/${product.id}`}>
+          <Link to={productPath} onClick={open}>
             <h3>{product.name}</h3>
           </Link>
           <p className="product-cat">{outOfStock ? "Out of stock" : product.category}</p>
@@ -410,7 +444,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
             className={`compare-toggle ${isComparing(product.id) ? "active" : ""}`}
             onClick={() => toggleCompare(product)}
           >
-            {isComparing(product.id) ? "✓ Comparing" : "+ Compare"}
+            {isComparing(product.id) ? "Comparing" : "+ Compare"}
           </button>
         </div>
 
@@ -506,79 +540,20 @@ function Home({ onOpenChat, onQuickView }) {
     () => items.find((p) => String(p.name || "").toLowerCase().includes("headphones")) || null,
     [items]
   );
-  const [hero3dEnabled, setHero3dEnabled] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    const isCoarse = window.matchMedia?.("(pointer: coarse)")?.matches;
-    if (isCoarse && window.innerWidth < 768) return undefined;
-    const id = window.setTimeout(() => setHero3dEnabled(true), 2200);
-    return () => window.clearTimeout(id);
-  }, []);
-
   return (
     <main className="home-main">
-      <section className="hero">
-        <div className="hero-content">
-          <h1>Discover something worth keeping.</h1>
-          <p className="hero-copy">
-            Explore thoughtfully selected products, compare your options and find what fits your needs.
-          </p>
-          <div className="hero-ctas">
-            <Link className="button" to="/products">
-              Explore the collection <IconArrowRight size={16} />
-            </Link>
-            <button type="button" className="button-secondary" onClick={onOpenChat}>
-              Find your next product
-            </button>
-          </div>
-          {featuredProduct && (
-            <div className="hero-featured-meta">
-              <Link to={`/products/${featuredProduct.id}`} className="hero-featured-link">
-                <span>Featured</span>
-                <strong>{featuredProduct.name}</strong>
-                <span className="hero-featured-price">₹{featuredProduct.price.toLocaleString("en-IN")}</span>
-              </Link>
-            </div>
-          )}
-        </div>
+      <HomeStage product={featuredProduct} loading={loading} />
 
-        <div className="hero-visual" onPointerEnter={() => setHero3dEnabled(true)}>
-          <img
-            src={HERO_MODEL_POSTER}
-            alt="Studio Wireless Headphones in matte warm charcoal with copper accent ring"
-            width="800"
-            height="800"
-            className="scene-static-layer"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-          {hero3dEnabled && (
-            <ErrorBoundary>
-              <Suspense fallback={null}>
-                <ProductScene
-                  fallbackSrc={HERO_MODEL_POSTER}
-                  alt="Interactive 3D view of Studio Wireless Headphones in matte warm charcoal with copper accent ring"
-                  deferMs={0}
-                  showFallbackImg={false}
-                />
-              </Suspense>
-            </ErrorBoundary>
-          )}
-        </div>
-      </section>
-
-      <section className="home-section">
+      <section className="home-section goods" id="selected-goods" tabIndex={-1} aria-labelledby="goods-title">
         <div className="section-head">
-          <h2>Selected goods</h2>
-          <Link to="/products">View all →</Link>
+          <h2 id="goods-title">Selected goods</h2>
+          <Link to="/products">View all products</Link>
         </div>
         {error && <p className="form-error">{error}</p>}
         {loading ? (
           <ProductSkeletonGrid count={6} />
         ) : (
-          <section className="product-grid">
+          <section className="product-grid is-editorial">
             {items.slice(0, 6).map((product, idx) => (
               <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
             ))}
@@ -586,13 +561,11 @@ function Home({ onOpenChat, onQuickView }) {
         )}
       </section>
 
-      <StoryShowcase product={featuredProduct} />
-
       {categories.length > 0 && (
         <section className="home-section">
           <div className="section-head">
             <h2>Departments</h2>
-            <Link to="/products">Browse catalog →</Link>
+            <Link to="/products">Browse the catalog</Link>
           </div>
           <div className="category-grid">
             {categories.map((cat) => (
@@ -612,29 +585,29 @@ function Home({ onOpenChat, onQuickView }) {
         </section>
       )}
 
-      <section className="editorial-spec-band" aria-label="Platform standards">
-        <div className="spec-band-item">
-          <span className="spec-band-num">01</span>
-          <h3>Natural search</h3>
-          <p>Understands budget queries like “headphones under ₹2,000”, synonyms, and spelling slips directly against MongoDB.</p>
-        </div>
-        <div className="spec-band-item">
-          <span className="spec-band-num">02</span>
-          <h3>Side-by-side compare</h3>
-          <p>Place up to four items together with live catalog specs and highlighted differences before adding to cart.</p>
-        </div>
-        <div className="spec-band-item">
-          <span className="spec-band-num">03</span>
-          <h3>Verified server totals</h3>
-          <p>Prices, stock reservations, and coupons are recalculated server-side in integer paise — never trusted from the browser.</p>
-        </div>
+      <section className="home-section helpers" aria-labelledby="helpers-title">
+        <h2 id="helpers-title">Three ways to decide faster</h2>
+        <ul>
+          <li>
+            <Link to="/products?focus=search">Search the way you would ask</Link>
+            <p>“Headphones under ₹2,000” works, and so does a typo.</p>
+          </li>
+          <li>
+            <Link to="/compare">Put up to four side by side</Link>
+            <p>Specifications line up in one table, with the differences marked.</p>
+          </li>
+          <li>
+            <button type="button" onClick={onOpenChat}>Ask the shopping assistant</button>
+            <p>It answers from this catalog, with links to what it suggests.</p>
+          </li>
+        </ul>
       </section>
 
       {recs?.recommendedForYou?.length > 0 && recs.strategy !== "empty" && (
         <section className="home-section">
           <div className="section-head">
             <h2>{recs.strategy === "cold-start" ? "Popular right now" : "Recommended for you"}</h2>
-            <Link to="/products">Explore all →</Link>
+            <Link to="/products">Explore all products</Link>
           </div>
           <div className="product-grid">
             {recs.recommendedForYou.slice(0, 3).map((product) => (
@@ -676,6 +649,9 @@ function Products({ onQuickView }) {
   const [recentSearches, setRecentSearches] = useState(() => readJsonStorage("shopwise-searches", []));
   const reqIdRef = useRef(0);
   const searchInputRef = useRef(null);
+
+  const { reduced } = useMotion();
+  const gridRef = useGridFlip(reduced);
 
   const categories = ["All", ...new Set(items.map((item) => item.category))];
 
@@ -756,7 +732,7 @@ function Products({ onQuickView }) {
             Search by product, category, or budget — for example, “headphones under ₹2,000”.
           </p>
         </div>
-        <span className="result-count" aria-live="polite">
+        <span className="result-count" aria-live="polite" data-busy={searching ? "yes" : "no"}>
           {loading ? "Loading…" : searching ? "Searching…" : `${filtered.length} product${filtered.length === 1 ? "" : "s"}`}
         </span>
       </div>
@@ -764,7 +740,7 @@ function Products({ onQuickView }) {
       {error && <p className="form-error">{error}</p>}
 
       <div className="catalog-tools">
-        <div className="search-input-wrap">
+        <div className="search-input-wrap" data-busy={searching ? "yes" : "no"}>
           <IconSearch size={16} />
           <input
             ref={searchInputRef}
@@ -854,7 +830,7 @@ function Products({ onQuickView }) {
       {loading || searching ? (
         <ProductSkeletonGrid count={6} />
       ) : filtered.length ? (
-        <section className="product-grid">
+        <section ref={gridRef} className="product-grid">
           {filtered.map((product, idx) => (
             <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
           ))}
@@ -866,7 +842,7 @@ function Products({ onQuickView }) {
           <p>Try widening your budget, checking spelling, or exploring all categories.</p>
           {smartResult?.suggestions?.length > 0 && (
             <>
-              <p className="eyebrow">You might consider</p>
+              <p className="suggest-label">You might consider</p>
               <div className="admin-links">
                 {smartResult.suggestions.map((s) => (
                   <Link className="button-secondary" to={`/products/${s.id}`} key={s.id}>
@@ -900,7 +876,6 @@ function Cart() {
         </div>
       ) : (
         <>
-          <p className="eyebrow">Your selections</p>
           <h1>Your cart.</h1>
           {cartError && <p className="form-error">{cartError}</p>}
           <div className="cart-layout">
@@ -956,7 +931,7 @@ function Cart() {
                 <span>Subtotal</span>
                 <strong>₹{total.toLocaleString("en-IN")}</strong>
               </div>
-              <p className="drawer-note">Coupons and authoritative pricing are calculated securely at checkout.</p>
+              <p className="drawer-note">Add a coupon at checkout. We confirm the final total there.</p>
               <Link className="button w-full" to="/checkout">
                 Checkout <IconArrowRight size={16} />
               </Link>
@@ -977,7 +952,6 @@ function Wishlist({ onQuickView }) {
   const toast = useToast();
   return (
     <main className="page">
-      <p className="eyebrow">Saved for later</p>
       <h1>Wishlist.</h1>
       {items.length ? (
         <section className="product-grid">
@@ -1029,7 +1003,6 @@ function Wishlist({ onQuickView }) {
 function NotFound() {
   return (
     <main className="page empty-card">
-      <p className="eyebrow">404</p>
       <h1>That page wandered off.</h1>
       <p>Let’s get you back to something useful.</p>
       <Link className="button" to="/">
@@ -1089,7 +1062,6 @@ function Checkout() {
   if (!session) {
     return (
       <main className="page empty-card">
-        <p className="eyebrow">Checkout</p>
         <h1>Sign in to continue.</h1>
         <p>Sign in so we can reserve stock and attach your order securely.</p>
         <Link className="button" to="/account">
@@ -1101,7 +1073,6 @@ function Checkout() {
   if (!items.length && !orderId && !pendingOrderId) {
     return (
       <main className="page empty-card">
-        <p className="eyebrow">Checkout</p>
         <h1>Your cart is empty.</h1>
         <Link className="button" to="/products">
           Browse products <IconArrowRight size={16} />
@@ -1109,6 +1080,9 @@ function Checkout() {
       </main>
     );
   }
+
+  const shippingDone = Object.values(form).every((value) => String(value).trim());
+  const step = orderId ? 3 : shippingDone ? 2 : 1;
 
   async function submit(event) {
     event.preventDefault();
@@ -1185,18 +1159,21 @@ function Checkout() {
 
   return (
     <main className="page auth-page">
-      <p className="eyebrow">Almost there</p>
       <h1>Checkout.</h1>
 
-      <div className="checkout-steps" aria-label="Checkout progress">
-        <span className="step active">1. Shipping</span>
-        <span className={`step ${orderId ? "active" : ""}`}>2. Review & Coupon</span>
-        <span className={`step ${orderId ? "active" : ""}`}>3. Confirmation</span>
-      </div>
+      <ol className="checkout-steps" aria-label="Checkout progress" style={{ "--progress": (step - 1) / 2 }}>
+        {["Shipping", "Review and coupon", "Confirmation"].map((label, i) => (
+          <li key={label} className={`step ${i + 1 <= step ? "active" : ""}`} aria-current={i + 1 === step ? "step" : undefined}>
+            {label}
+          </li>
+        ))}
+      </ol>
 
       {orderId ? (
         <div className="empty-card order-success-card">
-          <div className="success-check-circle" aria-hidden="true">✓</div>
+          <div className="success-check-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" /></svg>
+          </div>
           <p className="success-message">{message}</p>
           <p className="order-reference">
             Order reference: <strong>#{orderId.slice(-8)}</strong>
@@ -1286,12 +1263,11 @@ function Checkout() {
                   ? "Retry payment"
                   : paymentsEnabled
                     ? "Pay & place order"
-                    : "Place order"}{" "}
-              <span>→</span>
+                    : "Place order"}
             </button>
             {pendingOrderId && (
               <Link className="text-button" to={`/orders/${pendingOrderId}`}>
-                View pending order #{pendingOrderId.slice(-8)} →
+                View pending order #{pendingOrderId.slice(-8)}
               </Link>
             )}
           </form>
@@ -1342,7 +1318,6 @@ function OrderHistory() {
   if (!session) {
     return (
       <main className="page empty-card">
-        <p className="eyebrow">Orders</p>
         <h1>Sign in to view orders.</h1>
         <Link className="button" to="/account">
           Go to account <IconArrowRight size={16} />
@@ -1356,7 +1331,6 @@ function OrderHistory() {
 
   return (
     <main className="page">
-      <p className="eyebrow">Your history</p>
       <h1>Orders.</h1>
       {loading && <p className="lede">Loading orders…</p>}
       {error && <p className="form-error">{error}</p>}
@@ -1491,7 +1465,6 @@ function Account() {
         <div className="profile-header-card">
           <div className="profile-avatar-lg">{session.user.name?.[0]?.toUpperCase() || "A"}</div>
           <div>
-            <p className="eyebrow">Account profile</p>
             <h1>Hello, {session.user.name}.</h1>
             <p className="lede" style={{ marginBottom: 0 }}>
               {session.user.email} · Sign-in: {session.user.authProvider || "local"} · Role: {session.user.role}
@@ -1511,18 +1484,17 @@ function Account() {
         </div>
 
         <div className="profile-quick-grid">
-          <Link className="profile-quick-card" to="/orders"><strong>Orders</strong><span>Track history & download PDF summaries →</span></Link>
-          <Link className="profile-quick-card" to="/wishlist"><strong>Wishlist</strong><span>View & move saved essentials →</span></Link>
-          <Link className="profile-quick-card" to="/compare"><strong>Compare</strong><span>Side-by-side spec comparisons →</span></Link>
+          <Link className="profile-quick-card" to="/orders"><strong>Orders</strong><span>Track history & download PDF summaries</span></Link>
+          <Link className="profile-quick-card" to="/wishlist"><strong>Wishlist</strong><span>View & move saved essentials</span></Link>
+          <Link className="profile-quick-card" to="/compare"><strong>Compare</strong><span>Side-by-side spec comparisons</span></Link>
           {session.user.role === "admin" && (
-            <Link className="profile-quick-card admin" to="/admin/analytics"><strong>Admin Suite</strong><span>Analytics, catalog, coupons & moderation →</span></Link>
+            <Link className="profile-quick-card admin" to="/admin/analytics"><strong>Admin Suite</strong><span>Analytics, catalog, coupons & moderation</span></Link>
           )}
         </div>
 
         <section className="home-section">
           <div className="section-head">
             <div>
-              <p className="eyebrow">Your feedback</p>
               <h2>My reviews ({myReviews.length}).</h2>
             </div>
           </div>
@@ -1556,14 +1528,12 @@ function Account() {
         <div className="auth-visual-panel">
           <img src={HERO_IMAGE} alt="Shopwise+ studio lifestyle collection" loading="lazy" />
           <div className="auth-visual-overlay">
-            <span className="eyebrow">Shopwise+</span>
-            <h2>Curated essentials, smarter choices.</h2>
-            <p>Track orders, sync your cart, save favorites, and share verified product reviews.</p>
+            <h2>One account for orders, saved items and reviews.</h2>
+            <p>Your cart follows you to any device you sign in on.</p>
           </div>
         </div>
 
         <div className="auth-form-panel auth-page">
-          <p className="eyebrow">Welcome to shopwise+</p>
           <h1>{registering ? "Create your account." : "Welcome back."}</h1>
           <form
             onSubmit={async (event) => {

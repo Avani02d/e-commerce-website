@@ -128,6 +128,7 @@ try {
 
   // 8. Dark mode & mobile overflow check
   await page.getByLabel("Toggle theme").click();
+  await page.waitForFunction((t) => document.documentElement.dataset.theme === t, "dark", { timeout: 2000 }).catch(() => {});
   const darkOk = (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark";
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`${BASE_URL}/products`, { waitUntil: "networkidle" });

@@ -1,28 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
 import { useCompare } from "../../context/CompareContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { useWishlist } from "../../context/WishlistContext.jsx";
 import useDialogFocus from "../../hooks/useDialogFocus.js";
+import usePresence from "../../hooks/usePresence.js";
+import { flyToCart } from "../../utils/motion.js";
 import { getProductGallery, getProductTone } from "../../utils/productMedia.js";
 import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "../common/Icons.jsx";
 
-export default function QuickViewModal({ product, onClose }) {
+export default function QuickViewModal({ product: requested, onClose }) {
+  const { mounted, layer } = usePresence(Boolean(requested), 180);
+  const lastProduct = useRef(requested);
+  if (requested) lastProduct.current = requested;
+  const product = lastProduct.current;
   const { add } = useCart();
   const { toggle: toggleWishlist, has: isSaved } = useWishlist();
   const { toggle: toggleCompare, has: isComparing } = useCompare();
   const toast = useToast();
   const [qty, setQty] = useState(1);
   const [activeIdx, setActiveIdx] = useState(0);
-  const dialogRef = useDialogFocus(Boolean(product), onClose);
+  const dialogRef = useDialogFocus(Boolean(requested), onClose);
 
   useEffect(() => {
     setQty(1);
     setActiveIdx(0);
   }, [product]);
 
-  if (!product) return null;
+  if (!mounted || !product) return null;
 
   const gallery = getProductGallery(product);
   const activeImg = gallery[activeIdx] || gallery[0] || null;
@@ -34,12 +40,13 @@ export default function QuickViewModal({ product, onClose }) {
     for (let i = 0; i < qty; i += 1) {
       add(product);
     }
+    flyToCart(dialogRef.current?.querySelector(".quickview-photo"));
     toast.success(`Added ${qty} × ${product.name} to cart`);
     onClose();
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+    <div className="modal-backdrop" {...layer} role="presentation" onClick={onClose}>
       <div
         ref={dialogRef}
         className="quickview-dialog"
@@ -60,7 +67,7 @@ export default function QuickViewModal({ product, onClose }) {
         <div className="quickview-grid">
           <div className="quickview-media">
             {activeImg ? (
-              <img src={activeImg.url} alt={activeImg.alt || product.name} className="quickview-photo" />
+              <img src={activeImg.url} alt={activeImg.alt || product.name} className="quickview-photo" key={activeImg.url} />
             ) : (
               <div className={`product-image ${getProductTone(product)}`}>
                 <span>{product.category}</span>
@@ -85,7 +92,6 @@ export default function QuickViewModal({ product, onClose }) {
           </div>
 
           <div className="quickview-copy">
-            <p className="eyebrow">{product.category}</p>
             <h2 id="quickview-title">{product.name}</h2>
 
             <div className="qv-meta-row">

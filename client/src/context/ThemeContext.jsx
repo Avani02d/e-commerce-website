@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { withViewTransition } from "../utils/motion.js";
 
 const ThemeContext = createContext(null);
 
@@ -16,7 +17,7 @@ function getInitialDark() {
 export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(getInitialDark);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     try {
       localStorage.setItem("shopwise-theme", dark ? "dark" : "light");
@@ -25,8 +26,17 @@ export function ThemeProvider({ children }) {
     }
   }, [dark]);
 
+  /** The new theme opens as a circle from the button that was pressed. */
+  function toggle(event) {
+    const box = event?.currentTarget?.getBoundingClientRect?.();
+    const root = document.documentElement;
+    root.style.setProperty("--reveal-x", `${box ? box.left + box.width / 2 : window.innerWidth}px`);
+    root.style.setProperty("--reveal-y", `${box ? box.top + box.height / 2 : 0}px`);
+    withViewTransition("theme", () => setDark((value) => !value));
+  }
+
   return (
-    <ThemeContext.Provider value={{ dark, toggle: () => setDark((value) => !value) }}>
+    <ThemeContext.Provider value={{ dark, toggle }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -29,7 +29,7 @@ export default function OrderDetailsPage() {
       <main className="page empty">
         <h1>Sign in to view this order.</h1>
         <Link className="button" to="/account">
-          Go to account <span>→</span>
+          Go to account
         </Link>
       </main>
     );
@@ -39,7 +39,7 @@ export default function OrderDetailsPage() {
       <main className="page empty">
         <h1>{loadError}</h1>
         <Link className="button" to="/orders">
-          Back to orders <span>→</span>
+          Back to orders
         </Link>
       </main>
     );
@@ -88,10 +88,9 @@ export default function OrderDetailsPage() {
   const currentStep = statusSteps.indexOf(order.status);
   return (
     <main className="page">
-      <p className="eyebrow">Order #{order._id.slice(-8)}</p>
       <h1>Order details.</h1>
       <p className="lede">
-        Placed {new Date(order.createdAt).toLocaleDateString()} · {order.status}
+        Order #{order._id.slice(-8)}, placed {new Date(order.createdAt).toLocaleDateString()} · {order.status}
         {order.paymentStatus ? ` · Payment: ${order.paymentStatus}` : ""}
         {order.paymentMethod ? ` (${order.paymentMethod})` : ""}
       </p>
@@ -116,14 +115,18 @@ export default function OrderDetailsPage() {
           </span>
         </div>
       ) : (
-        <div className="order-timeline" aria-label={`Order status: ${order.status}`}>
+        <ol className="order-timeline" aria-label={`Order status: ${order.status}`} style={{ "--progress": Math.max(currentStep, 0) / 4 }}>
           {statusSteps.map((status, index) => (
-            <div className={index <= currentStep ? "timeline-step active" : "timeline-step"} key={status}>
-              <span>{index + 1}</span>
-              <small>{status}</small>
-            </div>
+            <li
+              className={index <= currentStep ? "timeline-step active" : "timeline-step"}
+              style={{ "--step": index }}
+              aria-current={index === currentStep ? "step" : undefined}
+              key={status}
+            >
+              {status}
+            </li>
           ))}
-        </div>
+        </ol>
       )}
       <div className="cart-list">
         {order.items.map((item, index) => (
@@ -163,7 +166,7 @@ export default function OrderDetailsPage() {
           </button>
         )}
         <Link className="button" to="/orders">
-          Back to orders <span>→</span>
+          Back to orders
         </Link>
       </div>
     </main>

@@ -7,7 +7,8 @@ export function ToastProvider({ children }) {
   const idRef = useRef(1);
 
   const dismiss = useCallback((id) => {
-    setToasts((current) => current.filter((t) => t.id !== id));
+    setToasts((current) => current.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), 180);
   }, []);
 
   const show = useCallback((message, { type = "info", duration = 3200 } = {}) => {
@@ -36,7 +37,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="toast-stack" role="region" aria-label="Notifications" aria-live="polite">
         {toasts.map((toast) => (
-          <div className={`toast toast-${toast.type}`} key={toast.id} role="status">
+          <div className={`toast toast-${toast.type}`} data-state={toast.leaving ? "closing" : "open"} key={toast.id} role="status">
             <span className="toast-dot" aria-hidden="true" />
             <span className="toast-text">{toast.message}</span>
             <button

@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ErrorBoundary from "../components/common/ErrorBoundary.jsx";
+import useDialogFocus from "../hooks/useDialogFocus.js";
+import usePresence from "../hooks/usePresence.js";
+import { flyToCart, openProduct } from "../utils/motion.js";
 import SceneFallback from "../components/three/SceneFallback.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
@@ -40,21 +43,36 @@ export default function ProductDetailsPage() {
   const { toggle, has } = useWishlist();
   const { toggle: toggleCompare, has: isComparing } = useCompare();
   const toast = useToast();
-  const [product, setProduct] = useState(null);
+  const navigate = useNavigate();
+  // A product card hands over what it already shows, so the page is there at once and then refreshes.
+  const { state: linkState, search } = useLocation();
+  const handed = linkState?.product;
+  const seed = handed && String(handed.id) === String(id) ? handed : null;
+  const [loaded, setLoaded] = useState({ id: null, item: null });
+  const product = loaded.id === id ? loaded.item : seed;
+  const setProduct = (next) =>
+    setLoaded((current) => ({ id, item: typeof next === "function" ? next(current.id === id ? current.item : seed) : next }));
   const [similar, setSimilar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [viewMode, setViewMode] = useState("photos");
+  const requestedView = new URLSearchParams(search).get("view") === "3d" ? "3d" : "photos";
+  const [viewMode, setViewMode] = useState(requestedView);
   const [qty, setQty] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef(null);
+  const photoRef = useRef(null);
+  const [turn, setTurn] = useState({ from: "", dir: "" });
+  const lightbox = usePresence(lightboxOpen, 160);
+  const lightboxRef = useDialogFocus(lightboxOpen, () => setLightboxOpen(false));
 
   useEffect(() => {
     setActiveImageIdx(0);
-    setViewMode("photos");
+    setViewMode(requestedView);
     setQty(1);
     setLightboxOpen(false);
+    setSimilar([]);
+    setTurn({ from: "", dir: "" });
     let active = true;
     setLoading(true);
     setError("");
@@ -89,10 +107,7 @@ export default function ProductDetailsPage() {
 
   useEffect(() => {
     if (!lightboxOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (e) => {
-      if (e.key === "Escape") setLightboxOpen(false);
       if (e.key === "ArrowRight" && galleryImages.length > 1) {
         setActiveImageIdx((i) => (i + 1) % galleryImages.length);
       }
@@ -101,13 +116,10 @@ export default function ProductDetailsPage() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [lightboxOpen, galleryImages.length]);
 
-  if (loading) {
+  if (loading && !product) {
     return (
       <main className="page" aria-busy="true" aria-label="Loading product">
         <section className="detail-grid">
@@ -129,7 +141,6 @@ export default function ProductDetailsPage() {
   if (error || !product) {
     return (
       <main className="page empty">
-        <p className="eyebrow">Product</p>
         <h1>{error || "Product not found."}</h1>
         <Link className="button" to="/products">
           Back to products <IconArrowRight size={16} />
@@ -144,11 +155,20 @@ export default function ProductDetailsPage() {
     product.specs && typeof product.specs === "object" ? Object.entries(product.specs) : [];
   const currentImg = galleryImages[activeImageIdx] || galleryImages[0] || null;
 
-  function goPrev() {
-    setActiveImageIdx((i) => (i - 1 + galleryImages.length) % galleryImages.length);
+  /** The next photo wipes in over the current one, from the side the visitor is heading to. */
+  function showImage(index, dir) {
+    if (index === activeImageIdx) return;
+    setTurn({ from: currentImg?.url || "", dir });
+    setActiveImageIdx(index);
   }
-  function goNext() {
-    setActiveImageIdx((i) => (i + 1) % galleryImages.length);
+  const goPrev = () => showImage((activeImageIdx - 1 + galleryImages.length) % galleryImages.length, "prev");
+  const goNext = () => showImage((activeImageIdx + 1) % galleryImages.length, "next");
+
+  /** Hovering magnifies the part of the photo under the cursor. */
+  function onZoomMove(e) {
+    if (e.pointerType !== "mouse" || !photoRef.current) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    photoRef.current.style.transformOrigin = `${((e.clientX - box.left) / box.width) * 100}% ${((e.clientY - box.top) / box.height) * 100}%`;
   }
   function onTouchStart(e) {
     touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -166,6 +186,7 @@ export default function ProductDetailsPage() {
     for (let i = 0; i < qty; i += 1) {
       add(product);
     }
+    flyToCart(photoRef.current);
     toast.success(`Added ${qty} × ${product.name} to cart`);
   }
 
@@ -175,6 +196,8 @@ export default function ProductDetailsPage() {
         <Link to="/">Home</Link>
         <span aria-hidden="true">/</span>
         <Link to="/products">Products</Link>
+        <span aria-hidden="true">/</span>
+        <Link to={`/products?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
         <span aria-hidden="true">/</span>
         <span>{product.name}</span>
       </nav>
@@ -218,6 +241,7 @@ export default function ProductDetailsPage() {
                 <ProductModelViewer
                   fallbackSrc={currentImg?.url || "/images/products/studio-wireless-headphones-1.webp"}
                   productName={product.name}
+                  features={product.features}
                 />
               </Suspense>
             </ErrorBoundary>
@@ -230,10 +254,12 @@ export default function ProductDetailsPage() {
               <button
                 type="button"
                 className="detail-zoom-trigger"
+                style={turn.from ? { backgroundImage: `url("${turn.from}")` } : undefined}
+                onPointerMove={onZoomMove}
                 onClick={() => setLightboxOpen(true)}
                 aria-label="Open fullscreen image preview"
               >
-                <img src={currentImg.url} alt={currentImg.alt || product.name} width="800" height="800" loading="eager" fetchPriority="high" />
+                <img ref={photoRef} key={currentImg.url} data-turn={turn.dir} src={currentImg.url} alt={currentImg.alt || product.name} width="800" height="800" loading="eager" fetchPriority="high" />
               </button>
               {galleryImages.length > 1 && (
                 <>
@@ -263,7 +289,7 @@ export default function ProductDetailsPage() {
                   type="button"
                   key={img._id || img.url}
                   className={`gallery-thumb ${idx === activeImageIdx ? "active" : ""}`}
-                  onClick={() => setActiveImageIdx(idx)}
+                  onClick={() => showImage(idx, idx > activeImageIdx ? "next" : "prev")}
                   aria-label={`View image ${idx + 1} of ${galleryImages.length}`}
                   aria-pressed={idx === activeImageIdx}
                 >
@@ -275,7 +301,6 @@ export default function ProductDetailsPage() {
         </div>
 
         <div className="detail-copy">
-          <p className="eyebrow">{product.category}</p>
           <h1>{product.name}</h1>
 
           <div className="detail-meta-bar">
@@ -325,7 +350,7 @@ export default function ProductDetailsPage() {
               </button>
             </div>
             <button type="button" className="button flex-1" onClick={handleAddToCart} disabled={outOfStock}>
-              {outOfStock ? "Sold out" : "Add to cart"} <IconArrowRight size={16} />
+              {outOfStock ? "Sold out" : "Add to cart"}
             </button>
           </div>
 
@@ -348,7 +373,7 @@ export default function ProductDetailsPage() {
               onClick={() => toggleCompare(product)}
             >
               <IconCompare size={16} />
-              {isComparing(product.id) ? "✓ Comparing" : "+ Compare"}
+              {isComparing(product.id) ? "Comparing" : "+ Compare"}
             </button>
           </div>
 
@@ -381,7 +406,7 @@ export default function ProductDetailsPage() {
         <section className="rec-section">
           <div className="section-head">
             <h2>Similar products</h2>
-            <Link to="/compare">Compare selected →</Link>
+            <Link to="/compare">Compare selected</Link>
           </div>
           <div className="product-grid">
             {similar.slice(0, 3).map((item) => {
@@ -389,7 +414,10 @@ export default function ProductDetailsPage() {
               return (
                 <article className="product-tile" key={item.id}>
                   <div className="product-media">
-                    <Link to={`/products/${item.id}`} className={`product-image ${img ? "has-photo" : getProductTone(item)}`}>
+                    <Link
+                      to={`/products/${item.id}`}
+                      onClick={(e) => openProduct(e, { navigate, product: item, path: `/products/${item.id}`, photo: e.currentTarget.querySelector("img") })}
+                      className={`product-image ${img ? "has-photo" : getProductTone(item)}`}>
                       {img ? (
                         <img src={img.url} alt={img.alt || item.name} className="product-photo primary" loading="lazy" />
                       ) : (
@@ -438,8 +466,8 @@ export default function ProductDetailsPage() {
       </div>
 
       {/* Fullscreen lightbox modal */}
-      {lightboxOpen && currentImg && (
-        <div className="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Fullscreen product gallery" onClick={() => setLightboxOpen(false)}>
+      {lightbox.mounted && currentImg && (
+        <div ref={lightboxRef} className="lightbox-backdrop" {...lightbox.layer} role="dialog" aria-modal="true" aria-label="Fullscreen product gallery" onClick={() => setLightboxOpen(false)}>
           <button type="button" className="lightbox-close" onClick={() => setLightboxOpen(false)} aria-label="Close fullscreen preview">
             <IconClose size={22} />
           </button>

@@ -63,9 +63,9 @@ export function createStudio(renderer, scene, { shadows = true } = {}) {
 
   /** 0 = lights-up light theme, 1 = lowered lights for the dark theme. */
   function setMood(dark) {
-    scene.environmentIntensity = THREE.MathUtils.lerp(0.95, 0.62, dark);
-    key.intensity = THREE.MathUtils.lerp(1.5, 1.9, dark);
-    fill.intensity = THREE.MathUtils.lerp(0.3, 0.12, dark);
+    scene.environmentIntensity = THREE.MathUtils.lerp(0.95, 0.85, dark);
+    key.intensity = THREE.MathUtils.lerp(1.5, 2.2, dark);
+    fill.intensity = THREE.MathUtils.lerp(0.3, 0.55, dark);
   }
   setMood(0);
 

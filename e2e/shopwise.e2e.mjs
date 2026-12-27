@@ -93,13 +93,15 @@ try {
   const heroTitle = await page.locator(".hero h1").innerText();
   const cardCount = await page.locator(".product-tile:not(.skeleton-tile)").count();
   await shot(page, "01-home-light.png");
-  record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Discover something"), `${cardCount} product tiles`);
+  record("1. Home page loads", cardCount >= 3 && heroTitle.includes("Headphones for studying"), `${cardCount} product tiles`);
 
   // 2. Dark & light theme toggle
   await page.getByLabel("Toggle theme").click();
+  await page.waitForFunction((t) => document.documentElement.dataset.theme === t, "dark", { timeout: 2000 }).catch(() => {});
   const darkAttr = await page.evaluate(() => document.documentElement.dataset.theme);
   await shot(page, "02-home-dark.png");
   await page.getByLabel("Toggle theme").click();
+  await page.waitForFunction((t) => document.documentElement.dataset.theme === t, "light", { timeout: 2000 }).catch(() => {});
   const lightAttr = await page.evaluate(() => document.documentElement.dataset.theme);
   record("2. Dark and light mode toggle", darkAttr === "dark" && lightAttr === "light", `${darkAttr} -> ${lightAttr}`);
 
