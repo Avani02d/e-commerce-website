@@ -18,6 +18,7 @@ Exit code `0xC0000409` means that Windows ended the program because it damaged i
 | 24.15.0, script with a database connection | 171 starts, 1 crash with this code |
 | 24.15.0, four programs opening connections one after another | All four crashed, after about 100 to 1,200 connections |
 | 24.24.0, the same four programs | About 7,400 connections, no crash |
+| 24.22.3 (installed now), four similar programs | 10,000 connections, no crash |
 
 Running out of memory was checked too. It gives another code (`0x80000003`) and a message.
 
@@ -25,4 +26,4 @@ Running out of memory was checked too. It gives another code (`0x80000003`) and 
 
 - **The live shop is not affected:** Vercel and GitHub Actions run Linux.
 - On this computer the local server, tests and the release commands can stop. A stopped command can simply be repeated: the release scripts report first, and running them twice changes nothing more.
-- **Update Node.js before the release:** `winget upgrade OpenJS.NodeJS.LTS`, open a new window, `node -v` must say 24.16.0 or later.
+- **Done:** this computer now runs Node.js 24.22.3. Every test suite of both branches ran on it without this crash.
