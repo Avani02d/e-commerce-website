@@ -64,7 +64,7 @@ Atlas M0 makes no backups of its own. Choose a quiet moment. The files hold cust
 
 **1. A user that can only read.** In Atlas, **Database Access**, **Add New Database User**: name `backup-reader`, a generated password, **Specific Privileges**: role `read` on database `shopwise-prod`. Choose **Temporary User**, 6 hours. Under **Connect**, **Drivers**, copy the address, put in this user and password, and write `/shopwise-prod` before the question mark: `mongodb+srv://<user>:<password>@<cluster>/shopwise-prod?...`. This user cannot change the shop, whatever goes wrong.
 
-**2. Open Windows PowerShell in the folder that has the admin branch** (`e-commerce-admin` until everything is merged), so that the `counts` command exists. Paste each block and read its answer before the next one.
+**2. Open Windows PowerShell in the folder that has the admin branch** (`e-commerce-admin` until everything is merged), so that the `counts` command exists. Paste each block and read its answer before the next one. The terminal of an editor such as Antigravity works too: open a new one, and type there yourself instead of letting an assistant do it.
 
 ```powershell
 # A. Folder that only you can open
@@ -120,9 +120,9 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 
 1. **Back up** as above. The trial restore must match. For the steps below that write, enter the owner's address as in block B, in a new window, with `$b` set to the same folder.
 2. In Vercel, **Deployments:** write down the address of the current Production deployment. That is the one to go back to.
-3. **Merge pull request 14** into `main`. Wait until Vercel says Ready.
+3. **Merge pull request 14** into `main` with **Create a merge commit**. Not "Squash" and not "Rebase": squashing was tried on a copy and makes pull request 15 conflict. Do not delete the branch yet. Wait until Vercel says Ready.
 4. **Check:** `/api/health` says `"database":"connected"`, and the shop shows its six products.
-5. **Pull request 15:** change its target to `main`, wait for all checks, merge, wait for Ready.
+5. **Pull request 15:** change its target to `main`. It must say that there are no conflicts, and all checks of its last commit must be green; changing the target does not start them again. Merge, again with **Create a merge commit**, and wait for Ready.
 6. **Fingerprint again:** `npm --prefix server run -s counts -- --compare="$b\before-<time>.json"`. Users, orders, coupons and carts must be "same", apart from what visitors did.
 7. **Indexes**, which Vercel does not create: `npm --prefix server run indexes`, read the list, then `npm --prefix server run indexes -- --apply --database=shopwise-prod`.
 8. **Administrator**, if there is none: `npm --prefix server run make:admin -- <email>`, then sign in again.
