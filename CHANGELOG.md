@@ -12,6 +12,8 @@
 - 3D models of the Ceramic Pour-Over Mug, Insulated Travel Tumbler, Minimal Desk Lamp, Palm Bluetooth Speaker and Pocket Wireless Earbuds, built from their product images. The lamp's light and shade, the tumbler's lid and the earbuds' case can be operated.
 - Homepage showcase of four products, moved only by the visitor.
 - Motion that shows what changed: department pictures follow the cursor, new products arrive as a group, the photo shrinks into the comparison tray, quantities and totals roll. All of it is instant with reduced motion.
+- Every suggested search is tested against the products on sale.
+- Draft release notes, rehearsed migration guide, screenshots and videos for v4.1.0.
 - The image import reports studio pictures with a tinted background or too little space around the product.
 
 ### Changed
@@ -20,6 +22,11 @@
 - Product images are described as AI-generated in the shop and the documents.
 - Product cards fetch the photo size that fits: smaller files on phones, a sharper one for the large homepage photo.
 - The clickable points on 3D models are light in dark mode too, so they can be seen.
+- Recommendations say "Others have ordered this" instead of "Frequently ordered", which was shown after one order.
+
+### Fixed
+- A suggested search found nothing among the products on sale.
+- The assistant button covered the footer's last line on wide screens.
 
 ## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 

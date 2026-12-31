@@ -9,7 +9,7 @@
 
 | Area | Current State | Issues Identified | v3.0 Upgrade |
 |---|---|---|---|
-| **Product Visuals** | Colored CSS gradient rectangles with 2-word labels | Looks like a prototype instead of a real commercial storefront | **18 original cohesive studio/detail/lifestyle WebP photos** (3 per product) + **1 editorial hero photo** under `client/public/images/products/` |
+| **Product Visuals** | Colored CSS gradient rectangles with 2-word labels | Looks like a prototype instead of a real commercial storefront | **18 AI-generated studio/detail/lifestyle WebP images** (3 per product) + **1 editorial hero image** under `client/public/images/products/` |
 | **Design System** | Inline hex values repeated across 1,068 lines of `styles.css` | Hard to maintain; inconsistent radii, shadows, borders, and theme transitions | Centralized CSS custom-property token architecture (`--bg`, `--surface`, `--surface-elevated`, `--ink`, `--muted`, `--accent`, `--border`, radii, shadows, spacing, motion) |
 | **Typography** | `DM Sans` + `Playfair Display` | Solid foundation; display scale and hierarchy can be sharper across cards, modals, and tables | Refined **`Plus Jakarta Sans`** (clean modern geometric UI/body) + **`Instrument Serif` / `Playfair Display`** display accent italic only where appropriate; optimized weights |
 | **Homepage** | Hero + 6-tile grid + recommendations + recent | Missing category showcase, feature pillars, AI companion intro, trust strip, and polished multi-column footer | Full editorial homepage: split image hero, trust/security strip, Shop by Category cards, Featured Products, Intelligent Discovery pillars, Recommendations, Recently Viewed, and structured footer |

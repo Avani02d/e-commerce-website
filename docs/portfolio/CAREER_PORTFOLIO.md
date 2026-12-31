@@ -6,6 +6,34 @@
 
 ---
 
+## v4.1.0, Intelligent Product Discovery & Immersive Shopping
+
+*Use this once v4.1.0 is live.*
+
+**Title:** Shopwise+: full-stack shop with search by need, comparison by product type and 3D products
+
+**Short description:** Full-stack shop (React 19, Express 5, MongoDB Atlas, Vercel) that understands requests such as "bags for a 16 inch laptop", compares products by what matters for their type, and lets visitors turn and operate six of them in 3D.
+
+**Resume bullets**
+
+- Designed one typed definition of nine product families that drives search, comparison, product pages and data import, so the four cannot disagree.
+- Built search that turns everyday requests into requirements on size, battery life, capacity and price, without a paid AI service, and tells the shopper what it understood.
+- Built a comparison that recommends a product only after the shopper states priorities, and shows the calculation.
+- Modelled six products in code with Three.js, each 1 to 3 kB compressed and loaded only when opened, with a lamp, lid and case that work.
+- Wrote a data migration that reports before it writes, never changes prices, stock or orders, and can be repeated and undone; rehearsed it against v4.0.0 data.
+
+**LinkedIn draft**
+
+> Most shops let you filter by category. I wanted mine to understand "bags for a 16 inch laptop".
+>
+> Shopwise+ now turns requests like that into requirements and checks them against the products. If you compare two, it first asks what matters to you. Only then does it recommend one, and it shows why.
+>
+> You can also open the earbuds' case and switch on the lamp in 3D.
+>
+> Live: https://shopwise-plus.avanidpoojary.tech
+> Code: https://github.com/Avani02d/e-commerce-website
+> (Demo shop: the products are fictional, their images are AI-generated, and online payments are switched off.)
+
 ## v4.0.0, Cinematic Commerce Experience
 
 **Title:** Shopwise+: full-stack shop with a cinematic 3D product experience

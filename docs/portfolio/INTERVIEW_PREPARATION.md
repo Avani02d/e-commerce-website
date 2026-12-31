@@ -1,6 +1,6 @@
-# Shopwise+: Technical Interview Preparation (115 Q&As)
+# Shopwise+: Technical Interview Preparation (127 Q&As)
 
-Every answer below is grounded strictly in the **actual codebase**. Questions 1 to 103 were written for v2.0 to v3.0; where the 3D code has changed since, questions 104 to 115 are the current answer. No fabricated architecture or metrics.
+Every answer below is grounded strictly in the **actual codebase**. Questions 1 to 103 were written for v2.0 to v3.0; where the 3D code has changed since, questions 104 to 127 are the current answer. No fabricated architecture or metrics.
 
 ---
 
@@ -163,3 +163,18 @@ These replace the 3D details in 89 to 103: `ProductScene` and `StoryShowcase` no
 113. **What did cross-browser testing find?** The shop works in Chromium, Firefox and WebKit. WebKit applies `upgrade-insecure-requests` to local HTTP addresses, so the test leaves out that one directive for its local page. The security headers were not changed.
 114. **Is that the same as testing on an iPhone?** No. Playwright's WebKit is close to Safari's engine, and the emulated iPhone copies screen size, touch and user agent. Real devices differ in graphics, memory and browser controls. That is listed as not tested.
 115. **What would you do next?** Test on physical phones, add 3D for a second product only if accurate references exist, and measure real visitors rather than only lab scores.
+
+### Discovery, Comparison & Data Migration (`v4.1.0`)
+
+116. **How does the search understand "bags for a 16 inch laptop"?** `requirementParser` turns words into requirements on typed values, here a laptop size of at least 16 inches, and "bags" into the families that are bags. Products that fail a requirement are left out, the rest are ranked by text match.
+117. **Why not use a language model or embeddings?** The catalog is small and its values are typed, so rules answer in milliseconds, cost nothing, give the same result every time and can say what they understood. The limit is wording nobody thought of. With thousands of products I would add embeddings to find candidates and keep the rules for hard limits.
+118. **What does "category-aware" mean in the comparison?** Each family has its own list of values in `families.js`. Sneakers are compared by upper, sole and weight per shoe, earbuds by battery and water rating. Different families are only compared by the values they share.
+119. **How do you avoid claiming that one product is better?** The list says "more" or "less" is better only where that helps every shopper, such as battery life. There is no overall winner until the shopper picks priorities. Ties are reported as ties, and the calculation can be opened.
+120. **How do you stop unfinished products from appearing?** The seed script writes only products with all three images. A product without them is listed as waiting. The rule is in one function, and tests cover it.
+121. **How would you change production data safely?** Report first, write only with `--apply` and the database's name, add but never overwrite, and make a second run change nothing. I rehearsed it on v4.0.0 data with edited prices, orders and reviews, and compared every one of them before and after.
+122. **What if you have to go back after the migration?** I ran the v4.0.0 server on the migrated data: it works, because the changes only add fields. New products can be deleted by the identifiers the script prints, unless somebody ordered one; then the stock is set to 0.
+123. **How are six 3D models possible without slowing the shop?** Each is a small function that builds shapes in code, 1 to 3 kB compressed. The shared viewer handles light, controls and clean-up, and nothing is loaded until the 3D view is opened. There is never more than one canvas.
+124. **Where do the 3D models come from?** I built them from the product's own images. They are labelled as illustrations, and show no internal parts, because I have no source for those.
+125. **Phones downloaded photos that were too large. How did you find that?** Lighthouse showed a later largest paint on the phone catalog. The `sizes` attribute promised a wider card than the page draws. With the real widths, phones fetch a smaller file, and the large homepage photo a sharper one.
+126. **What did a final check find that tests had not?** One suggested search returned nothing, because the matching product was not on sale yet. A label said "Frequently ordered" after a single order. Both were fixed, and a test now runs every suggestion against the products on sale.
+127. **Two branches changed the same project at once. How did you avoid conflicts?** Each had its own Git worktree. The admin branch builds on the catalog branch, so the order of merging is clear. I merged them in a temporary copy and ran the suites of both there before proposing the release.
