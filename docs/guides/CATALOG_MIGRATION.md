@@ -14,12 +14,17 @@ The new code works with the old data, so the code goes first.
 
 ## Steps
 
-1. **Back up** the whole database. This needs the [MongoDB Database Tools](https://www.mongodb.com/try/download/database-tools): `mongodump --uri "$MONGO_URI" --out backup-v4.0`. Keep the folder out of Git.
+1. **Back up** the whole database, with `MONGO_URI` set for this one terminal. This needs the MongoDB Database Tools (`winget install MongoDB.DatabaseTools`).
+   - Copy: `mongodump --uri "$MONGO_URI" --out backup-v4.0`. Keep the folder out of Git: it holds personal data.
+   - Try the copy on this computer: `mongorestore --uri mongodb://127.0.0.1:27017 --nsFrom "shopwise-prod.*" --nsTo "restore-check.*" backup-v4.0`.
+   - Count what is there, and save the answer. This only reads:
+     `mongosh "$MONGO_URI" --quiet --eval 'db.getCollectionNames().sort().forEach((n) => print(n, db[n].countDocuments())); print("stock", db.products.aggregate([{ $group: { _id: null, n: { $sum: "$stock" } } }]).toArray()[0]?.n)'`
+   - Run the same count on `restore-check`. The numbers must match. Then drop `restore-check`.
 2. **Release the code** and check the shop with its six products.
 3. **Report.** With `MONGO_URI` set for this one terminal: `npm --prefix server run seed:products`. Read the list. It should show 5 new, 6 filled, 21 waiting for images and no conflicts.
 4. **Write:** `npm --prefix server run seed:products -- --apply --database=<name>`. This also creates the new indexes. Keep the output: it lists the identifier of every new product.
 5. **Repeat step 3.** It must report 0 new and 0 filled.
-6. **Check** the shop: 11 products, one old product's price and stock, a search and a comparison.
+6. **Check** the shop: 11 products, one old product's price and stock, a search and a comparison. Repeat the count from step 1: only `products` and the stock total may have grown by the new products, apart from what visitors did in the meantime.
 
 When more images arrive, release them with the code and repeat steps 1 and 3 to 6.
 
