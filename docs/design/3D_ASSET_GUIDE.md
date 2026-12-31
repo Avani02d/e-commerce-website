@@ -1,6 +1,6 @@
 # 3D assets
 
-Four products have a 3D model. The others use images. There are no exploded views or internal parts, because there is no accurate source for them. Fabric products, backpacks and shoes stay with images, which look better.
+Six products have a 3D model. The others use images. There are no exploded views or internal parts, because there is no accurate source for them. Fabric products, backpacks and shoes stay with images, which look better.
 
 | Product | File | Can be operated |
 |---|---|---|
@@ -8,8 +8,10 @@ Four products have a 3D model. The others use images. There are no exploded view
 | Ceramic Pour-Over Mug | `buildMug.js` | |
 | Insulated Travel Tumbler | `buildTumbler.js` | Lid opens and closes |
 | Minimal Desk Lamp | `buildLamp.js` | Light, shade angle |
+| Palm Bluetooth Speaker | `buildSpeaker.js` | |
+| Pocket Wireless Earbuds | `buildEarbuds.js` | Case opens and closes |
 
-Palm Bluetooth Speaker and Pocket Wireless Earbuds follow when their images exist.
+Parts that no image shows stay plain or are left out: the back of the speaker has no details, and the earbuds stay in their case because no image shows it empty.
 
 ## Models
 
@@ -17,7 +19,7 @@ Each file in `client/src/components/three/` builds its product in code from the 
 
 - `steps({ detail })` builds the product in small steps and returns a group with one mesh per material plus a contact shadow. Parts that move stay separate; `userData.set(part, 0..1)` moves them.
 - `shared.js` holds what all models use: textures, turned shapes, shadow, merging, `disposeObject`.
-- `models.js` lists every model with its camera limits, hotspots and movable parts. Hotspot texts come from the product's features in the catalog.
+- `models.js` lists every model with its camera limits, hotspots and movable parts. Hotspot texts come from the product's features in the catalog. `needs` names a part to switch on first: the ear tips open the case.
 
 **To add a model:** write the build file, add it to `models.js`, and add its key to `WITH_MODEL` in `utils/productMedia.js`. The catalog browser suite then tests it automatically.
 

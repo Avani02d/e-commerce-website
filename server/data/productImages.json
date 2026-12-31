@@ -69,6 +69,76 @@
       "sha256": "921cfd151de2b5987a9d28c17b7def07554393ad786e6c56796264d434d89c5f"
     }
   ],
+  "palm-bluetooth-speaker": [
+    {
+      "file": "palm-bluetooth-speaker-1",
+      "view": "studio",
+      "alt": "Palm Bluetooth Speaker in clay with a woven front and cord loop",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "b05f7b74131589675629d9016d6505c640014670c32ad713749b05b280246672"
+    },
+    {
+      "file": "palm-bluetooth-speaker-2",
+      "view": "detail",
+      "alt": "Close-up of the speaker's three buttons and woven fabric",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "5747c9913d7d3ec25b03e54e147d17bedf2f9bc49b1f44b417f0d9b5bae79bac"
+    },
+    {
+      "file": "palm-bluetooth-speaker-3",
+      "view": "lifestyle",
+      "alt": "Palm Bluetooth Speaker on a kitchen shelf",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "7a0d1ef79aa381a733c6b6b893f40ef25b7d2af130cfdd015d3c9fa3d76b1852"
+    }
+  ],
+  "pocket-wireless-earbuds": [
+    {
+      "file": "pocket-wireless-earbuds-1",
+      "view": "studio",
+      "alt": "Pocket Wireless Earbuds in their open stone grey case",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "77f48676ea13ed2c482436bc39af9c0192e9ac10afe19c0acc6137c7b87881a2"
+    },
+    {
+      "file": "pocket-wireless-earbuds-2",
+      "view": "detail",
+      "alt": "Both earbuds beside the closed case",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "af0441a9cb6700c8ffabb4d7dca23fb6f948fec45673a5d7f5671e51ccc7779b"
+    },
+    {
+      "file": "pocket-wireless-earbuds-3",
+      "view": "lifestyle",
+      "alt": "The small earbud case beside keys and a coin",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "a962f813bff57ec2ac33fcbc17d892645403950dd9212e2e98369a3d90644b51"
+    }
+  ],
   "trail-grip-sneakers": [
     {
       "file": "trail-grip-sneakers-1",

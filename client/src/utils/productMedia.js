@@ -107,6 +107,8 @@ export function getSecondaryImage(product) {
 /** Products with a 3D model, by catalog key. Products stored before v4.1.0 have no key yet, so the name works too. */
 const WITH_MODEL = {
   "studio-wireless-headphones": "studio wireless headphones",
+  "pocket-wireless-earbuds": "pocket wireless earbuds",
+  "palm-bluetooth-speaker": "palm bluetooth speaker",
   "ceramic-pour-over-mug": "ceramic pour-over mug",
   "insulated-travel-tumbler": "insulated travel tumbler",
   "minimal-desk-lamp": "minimal desk lamp"

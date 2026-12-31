@@ -22,7 +22,7 @@ Drawers, dialogs and trays use CSS transitions with `@starting-style`, so they c
 | Home hero | Image dissolves into the 3D model, which turns to its hero pose while the key light and reflections sweep in (1.2 s, once) | `StageScene.jsx`, `createStageScene.js` |
 | Home hero | Camera and key light follow the cursor by a few degrees (mouse only) | `createStageScene.js` |
 | Scroll story | Camera moves to cushion, headband, microphone, then price and Add to cart. Each line lands as the camera settles | `StageScene.jsx` |
-| 3D viewer | Drag or swipe to turn, damped; buttons, keys, zoom and reset ease; two hotspots move the camera to a part. Lamp: light and shade. Tumbler: lid | `ProductModelViewer.jsx` |
+| 3D viewer | Drag or swipe to turn, damped; buttons, keys, zoom and reset ease; two hotspots move the camera to a part. Lamp: light and shade. Tumbler: lid. Earbuds: case | `ProductModelViewer.jsx` |
 | Product cards | Photo leans up to 2.25°; second photo wipes in; quick-view button appears | `App.jsx`, `motion.css` |
 | Card to product page | The card's photo grows into the gallery photo (View Transitions API) | `utils/motion.js` |
 | Product gallery | Next photo wipes in from the side you are heading to; hover magnifies; full-size view opens and closes | `ProductDetailsPage.jsx` |
