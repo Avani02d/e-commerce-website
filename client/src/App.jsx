@@ -36,6 +36,7 @@ import PwaManager from "./components/common/PwaManager.jsx";
 import QuickViewModal from "./components/product/QuickViewModal.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
+import { SUGGESTED_SEARCHES } from "./utils/suggestions.js";
 import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, HERO_IMAGE, isWaitingForImages, modelKeyOf, pickFeatured, pickShowcase, responsiveImage } from "./utils/productMedia.js";
 import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 
@@ -65,12 +66,6 @@ const demoFallbackProducts = [
 
 const PAGE_SIZE = 12;
 const BUDGETS = [1000, 2000, 3000, 5000];
-const POPULAR_SEARCHES = [
-  "Headphones under ₹3,000",
-  "Sleeve for a 15-inch laptop",
-  "Insulated mugs for travelling",
-  "Desk lamps"
-];
 
 function readJsonStorage(key, fallback = []) {
   try {
@@ -855,7 +850,7 @@ function Products({ onQuickView }) {
       {!query.trim() && (
         <div className="search-suggestions-bar">
           <span className="suggest-label">Try:</span>
-          {POPULAR_SEARCHES.map((s) => (
+          {SUGGESTED_SEARCHES.map((s) => (
             <button key={s} type="button" className="suggest-chip" onClick={() => setQuery(s)}>
               {s}
             </button>

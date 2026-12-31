@@ -1689,6 +1689,8 @@ main {
   cursor: pointer;
 }
 .footer-col a:hover, .footer-link-btn:hover { color: var(--ink); }
+/* The assistant button rests in this corner, so the last line keeps clear of it. */
+@media (min-width: 641px) { .footer-bottom span:last-child { margin-right: 8.5rem; } }
 .footer-bottom {
   max-width: var(--container-max);
   margin: 0 auto;

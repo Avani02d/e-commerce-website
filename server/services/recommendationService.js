@@ -100,7 +100,7 @@ export async function getPopularProducts(limit = 4) {
       ...product,
       id: product._id.toString(),
       reason: hasOrders
-        ? "Frequently ordered"
+        ? "Others have ordered this"
         : hasViews
           ? "Popular right now"
           : product.stock > 0
