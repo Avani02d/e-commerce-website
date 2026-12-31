@@ -19,6 +19,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [SETUP.md](guides/SETUP.md) | Local development setup, MongoDB seeding, admin promotion, and environment variables |
+| [RELEASE_V4.1.md](guides/RELEASE_V4.1.md) | Releasing the catalog and admin area: open points, steps and going back |
 | [DEPLOYMENT.md](guides/DEPLOYMENT.md) | Single-project Vercel Hobby (`bom1`) deployment guide and required secrets |
 | [MAINTENANCE.md](guides/MAINTENANCE.md) | Health checks, dependency audits, backups, credential rotation, and Atlas monitoring |
 | [ROLLBACK.md](guides/ROLLBACK.md) | Going back from v4.0.0, and the earlier Render to Vercel fallback |
