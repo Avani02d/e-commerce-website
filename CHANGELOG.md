@@ -34,6 +34,7 @@
 - Recommendations say "Others have ordered this" instead of "Frequently ordered", which was shown after one order.
 
 ### Fixed
+- Percentage coupons above 100% could be created by editing one.
 - A suggested search found nothing among the products on sale.
 - The assistant button covered the footer's last line on wide screens.
 
