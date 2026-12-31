@@ -19,7 +19,8 @@
 - Every administrator action is recorded with who did it and what changed.
 - `npm run test:e2e:admin`: the admin area in a browser.
 - `npm --prefix server run indexes` lists missing database indexes and creates them with `--apply`. Vercel does not create them.
-- Release and rollback guide: `docs/guides/RELEASE_V4.1.md`.
+- `npm --prefix server run counts` fingerprints every collection, to prove that a restore or a release changed nothing.
+- Release, backup and rollback guide: `docs/guides/RELEASE_V4.1.md`. Device checklist: `docs/testing/DEVICE_CHECKLIST_V4.1.md`.
 - The image import reports studio pictures with a tinted background or too little space around the product.
 
 ### Changed

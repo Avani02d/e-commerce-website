@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
@@ -82,5 +85,25 @@ describe("Release with the live shop's settings", () => {
     assert.match(run(["--apply"]).stdout, /4 created/);
     assert.match(run([]).stdout, /0 missing/);
     assert.equal(await Product.countDocuments(), products);
+  });
+
+  it("the record check only reads, and notices a changed or missing record", async () => {
+    const { host, port, name } = mongoose.connection;
+    const script = fileURLToPath(new URL("../scripts/recordCounts.js", import.meta.url));
+    const saved = path.join(os.tmpdir(), `${name}.json`);
+    const run = (...args) => spawnSync(process.execPath, [script, ...args], { env: { ...process.env, MONGO_URI: `mongodb://${host}:${port}/${name}` }, encoding: "utf8", timeout: 20000 }).stdout;
+    try {
+      assert.match(run(`--save=${saved}`), /Only read, nothing written/);
+      assert.doesNotMatch(fs.readFileSync(saved, "utf8"), /release-buyer|Test Road/, "no personal data in the file");
+      assert.doesNotMatch(run(`--compare=${saved}`), /different|missing now/);
+      await Product.updateOne({ name: "Live Mug" }, { price: 1 });
+      await Order.collection.drop();
+      const after = run(`--compare=${saved}`);
+      assert.match(after, /products .*different/);
+      assert.match(after, /orders: missing now, had 1/);
+      assert.match(after, /1 changed, 0 missing\s+Live Mug/);
+    } finally {
+      fs.rmSync(saved, { force: true });
+    }
   });
 });
