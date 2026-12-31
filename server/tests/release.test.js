@@ -69,6 +69,28 @@ describe("Release with the live shop's settings", () => {
     const waiting = new Set(CATALOG.filter((item) => !isComplete(item)).map((item) => item.name));
     const shown = (await app.call("GET", "/products")).data.map((p) => p.name);
     assert.deepEqual(shown.filter((name) => waiting.has(name)), []);
+    assert.equal(complete.length, 17, "products released with v4.1.0");
+    assert.equal(waiting.size, 15, "products that stay hidden");
+  });
+
+  it("the admin area manages every released product", async () => {
+    const as = (method, url, body) => app.call(method, url, { token: admin.token, body });
+    const visible = async () => (await app.call("GET", "/products")).data.map((p) => p.name);
+    const released = await Product.find({ catalogKey: { $exists: true } }).lean();
+    assert.equal(released.length, 17);
+    for (const { _id, name, price, stock, images, attributes } of released) {
+      const opened = await as("GET", `/admin/products/${_id}`);
+      assert.equal(opened.status, 200, name);
+      assert.equal((await as("PUT", `/products/${_id}`, { price: price + 1 })).status, 200, `${name}: price`);
+      assert.equal((await as("POST", "/admin/inventory/adjust", { reason: "restock", items: [{ productId: String(_id), mode: "add", value: 3 }] })).status, 200, `${name}: stock`);
+      const now = await Product.findById(_id).lean();
+      assert.deepEqual([now.price, now.stock], [price + 1, stock + 3], name);
+      assert.deepEqual([now.images, now.attributes], [images, attributes], `${name}: pictures and details stay`);
+      assert.equal((await as("PATCH", `/admin/products/${_id}/status`, { status: "archived" })).status, 200, `${name}: archive`);
+      assert.ok(!(await visible()).includes(name), `${name}: hidden when archived`);
+      assert.equal((await as("PATCH", `/admin/products/${_id}/status`, { status: "active" })).status, 200, `${name}: publish`);
+      assert.ok((await visible()).includes(name), `${name}: shown again`);
+    }
   });
 
   it("the index script reports first, creates what is missing and keeps the data", async () => {

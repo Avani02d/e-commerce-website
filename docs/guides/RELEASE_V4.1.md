@@ -11,7 +11,7 @@
 | Real phones and Safari | Recommended first | [Device checklist](../testing/DEVICE_CHECKLIST_V4.1.md) |
 | Preview shares `JWT_SECRET` and `CRON_SECRET` with Production | Recommended first | [Separate secrets](#separate-secrets-for-preview) |
 | No permanent image storage | No | Uploads stay off and are refused with a message, never lost. [Turning them on](#turning-uploads-on-later) |
-| 21 of 26 new products have no pictures | No | They are not written to the live database |
+| 15 of 26 new products have no pictures | No | They are not written to the live database |
 | **"Mark as refunded" pays nothing back** | No | It only records a refund. Send the money first, in the Razorpay dashboard or by hand, then mark the order |
 | Existing reviews count as "to check" | No | Approve them in bulk |
 
@@ -81,14 +81,14 @@ $env:MONGO_URI = $live
 6. **Fingerprint again:** `npm --prefix server run -s counts -- --compare="$b\before.json"`. Users, orders, coupons and carts must be "same", apart from what visitors did.
 7. **Indexes**, which Vercel does not create: `npm --prefix server run indexes`, read the list, then `npm --prefix server run indexes -- --apply --database=shopwise-prod`.
 8. **Administrator**, if there is none: `npm --prefix server run make:admin -- <email>`, then sign in again.
-9. **New products:** the report, write and repeat steps of [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md). The report must say 5 new, 6 filled, 21 waiting, 0 conflicts.
+9. **New products:** the report, write and repeat steps of [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md). The report must say 11 new, 6 filled, 15 waiting, 0 conflicts.
 10. **Fingerprint again.** It must say "6 kept price, stock and text, 0 changed, 0 missing". A sale in between changes the stock of that product.
 11. Go through the list below. Then close the PowerShell window, so that it forgets the address.
 
 ## Check after the release
 
 - [ ] `/api/health`: `"ok":true`, `"database":"connected"`
-- [ ] The shop shows 11 products, all with pictures. Searching for "Campus Backpack" does not show that product
+- [ ] The shop shows 17 products, all with pictures. Searching for "Campus Backpack" does not show that product
 - [ ] An existing customer can sign in and sees earlier orders
 - [ ] A coupon that existed before still works
 - [ ] A cash on delivery order works and takes one from stock. Cancel it: the stock comes back
