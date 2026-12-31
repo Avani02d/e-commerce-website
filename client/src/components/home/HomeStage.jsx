@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ErrorBoundary from "../common/ErrorBoundary.jsx";
 import useMediaQuery from "../../hooks/useMediaQuery.js";
 import { useCart } from "../../context/CartContext.jsx";
+import { hasOptions, priceLabel } from "../../utils/variants.js";
 import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -47,6 +48,7 @@ export default function HomeStage({ product, loading }) {
   const { dark } = useTheme();
   const { add } = useCart();
   const toast = useToast();
+  const navigate = useNavigate();
   const stageRef = useRef(null);
   const photoRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -57,7 +59,7 @@ export default function HomeStage({ product, loading }) {
   const story = can3d && wideAndPrecise;
   const show3d = useQuietStart(can3d);
 
-  const price = product ? `₹${product.price.toLocaleString("en-IN")}` : "";
+  const price = product ? priceLabel(product) : "";
   const stock = Number.isFinite(product?.stock) ? product.stock : null;
   const soldOut = stock !== null && stock < 1;
   const productPath = product ? `/products/${product.id}` : "/products";
@@ -65,6 +67,7 @@ export default function HomeStage({ product, loading }) {
 
   function addToCart() {
     if (!product || soldOut) return;
+    if (hasOptions(product)) return navigate(productPath);
     add(product);
     flyToCart(photoRef.current);
     toast.success(`Added ${product.name} to cart`);

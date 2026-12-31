@@ -1,3 +1,4 @@
+import { priceLabel } from "../../utils/variants.js";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPrimaryImage, modelKeyOf, responsiveImage } from "../../utils/productMedia.js";
@@ -61,7 +62,7 @@ export default function Showcase({ products }) {
             <h3>{product.name}</h3>
             <p>{product.shortDescription || product.description}</p>
             <div className="showcase-links">
-              <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+              <strong>{priceLabel(product)}</strong>
               <Link to={`/products/${product.id}`}>View product</Link>
               {modelKeyOf(product) && <Link to={`/products/${product.id}?view=3d`}>Open in 3D</Link>}
             </div>

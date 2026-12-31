@@ -19,6 +19,9 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [SETUP.md](guides/SETUP.md) | Local development setup, MongoDB seeding, admin promotion, and environment variables |
+| [RELEASE_V4.1.md](guides/RELEASE_V4.1.md) | Releasing the catalog and admin area: open points, steps and going back |
+| [DEVICE_CHECKLIST_V4.1.md](testing/DEVICE_CHECKLIST_V4.1.md) | What to try on real phones and in Safari |
+| [NODE_CRASH_WINDOWS.md](reports/NODE_CRASH_WINDOWS.md) | Why Node.js 24.15.0 sometimes stops on Windows |
 | [DEPLOYMENT.md](guides/DEPLOYMENT.md) | Single-project Vercel Hobby (`bom1`) deployment guide and required secrets |
 | [MAINTENANCE.md](guides/MAINTENANCE.md) | Health checks, dependency audits, backups, credential rotation, and Atlas monitoring |
 | [CATALOG_MIGRATION.md](guides/CATALOG_MIGRATION.md) | Adding the v4.1.0 products to the live database, and going back |

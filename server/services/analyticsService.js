@@ -5,8 +5,10 @@ import Product from "../models/Product.js";
 import Review from "../models/Review.js";
 import User from "../models/User.js";
 
+import { LOW_STOCK_THRESHOLD, lowStockRows, stockCounts } from "./inventoryService.js";
+
 const MAX_RANGE_DAYS = 366;
-const LOW_STOCK_THRESHOLD = 10;
+const LISTED = { status: { $ne: "archived" } };
 
 export function parseDateRange(query = {}) {
   const range = String(query.range || "30d").toLowerCase();
@@ -19,14 +21,10 @@ export function parseDateRange(query = {}) {
     end.setUTCHours(23, 59, 59, 999);
     return { range, start, end };
   }
-  if (range === "7d") {
-    start = new Date(now.getTime() - 7 * 86400_000);
-    return { range, start, end };
-  }
-  if (range === "90d") {
-    start = new Date(now.getTime() - 90 * 86400_000);
-    return { range, start, end };
-  }
+  // Whole UTC days, today included, so no day in a report is cut in half.
+  const lastDays = (days) => new Date(Math.floor(now.getTime() / 86400_000) * 86400_000 - (days - 1) * 86400_000);
+  if (range === "7d") return { range, start: lastDays(7), end };
+  if (range === "90d") return { range, start: lastDays(90), end };
   if (range === "custom" && query.start && query.end) {
     const parsedStart = new Date(String(query.start));
     const parsedEnd = new Date(String(query.end));
@@ -43,11 +41,10 @@ export function parseDateRange(query = {}) {
     parsedEnd.setUTCHours(23, 59, 59, 999);
     return { range: "custom", start: parsedStart, end: parsedEnd };
   }
-  start = new Date(now.getTime() - 30 * 86400_000);
-  return { range: "30d", start, end };
+  return { range: "30d", start: lastDays(30), end };
 }
 
-function orderPaise(orderExpr = "$total") {
+export function orderPaise(orderExpr = "$total") {
   return { $ifNull: ["$paymentAmount", { $round: [{ $multiply: [orderExpr, 100] }, 0] }] };
 }
 
@@ -59,7 +56,8 @@ export async function getOverviewAnalytics(start, end) {
     orderBuckets,
     productStats,
     reviewStats,
-    couponStats
+    couponStats,
+    stock
   ] = await Promise.all([
     User.countDocuments({ role: "user" }),
     Order.aggregate([
@@ -72,6 +70,7 @@ export async function getOverviewAnalytics(start, end) {
           pendingOrders: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
           cancelledOrders: { $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0] } },
           totalDiscountPaise: { $sum: { $ifNull: ["$discountAmount", 0] } },
+          orderValuePaise: { $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 0, orderPaise()] } },
           capturedOnlineRevenuePaise: {
             $sum: {
               $cond: [
@@ -139,13 +138,12 @@ export async function getOverviewAnalytics(start, end) {
       }
     ]),
     Product.aggregate([
+      { $match: LISTED },
       {
         $group: {
           _id: null,
           totalProducts: { $sum: 1 },
-          inStockProducts: { $sum: { $cond: [{ $gt: ["$stock", 0] }, 1, 0] } },
-          lowStockProducts: { $sum: { $cond: [{ $and: [{ $gt: ["$stock", 0] }, { $lte: ["$stock", LOW_STOCK_THRESHOLD] }] }, 1, 0] } },
-          outOfStockProducts: { $sum: { $cond: [{ $lte: ["$stock", 0] }, 1, 0] } }
+          inStockProducts: { $sum: { $cond: [{ $gt: ["$stock", 0] }, 1, 0] } }
         }
       }
     ]),
@@ -156,16 +154,17 @@ export async function getOverviewAnalytics(start, end) {
     CouponRedemption.aggregate([
       { $match: { createdAt: { $gte: start, $lte: end }, status: { $in: ["reserved", "redeemed"] } } },
       { $group: { _id: null, redemptions: { $sum: 1 }, discountPaise: { $sum: "$discountAmount" } } }
-    ])
+    ]),
+    stockCounts()
   ]);
 
   const o = orderBuckets[0] || {
     totalOrders: 0, completedOrders: 0, pendingOrders: 0, cancelledOrders: 0,
-    totalDiscountPaise: 0, capturedOnlineRevenuePaise: 0, simulatedCodValuePaise: 0,
+    totalDiscountPaise: 0, orderValuePaise: 0, capturedOnlineRevenuePaise: 0, simulatedCodValuePaise: 0,
     mockPaymentValuePaise: 0, razorpayTestValuePaise: 0, pendingOnlineValuePaise: 0,
     cancelledOrderValuePaise: 0, refundPendingValuePaise: 0
   };
-  const p = productStats[0] || { totalProducts: 0, inStockProducts: 0, lowStockProducts: 0, outOfStockProducts: 0 };
+  const p = productStats[0] || { totalProducts: 0, inStockProducts: 0 };
   const r = reviewStats[0] || { avg: 0, count: 0 };
   const c = couponStats[0] || { redemptions: 0, discountPaise: 0 };
 
@@ -180,8 +179,8 @@ export async function getOverviewAnalytics(start, end) {
       cancellationRate: o.totalOrders ? Math.round((o.cancelledOrders / o.totalOrders) * 1000) / 10 : 0,
       totalProducts: p.totalProducts,
       inStockProducts: p.inStockProducts,
-      lowStockProducts: p.lowStockProducts,
-      outOfStockProducts: p.outOfStockProducts,
+      lowStockProducts: stock.low,
+      outOfStockProducts: stock.out,
       averageRating: r.count ? Math.round(r.avg * 100) / 100 : 0,
       publishedReviews: r.count,
       totalCouponRedemptions: c.redemptions,
@@ -189,6 +188,7 @@ export async function getOverviewAnalytics(start, end) {
     },
     financials: {
       currency: "INR",
+      orderValuePaise: o.orderValuePaise,
       capturedOnlineRevenuePaise: o.capturedOnlineRevenuePaise,
       simulatedCodValuePaise: o.simulatedCodValuePaise,
       mockPaymentValuePaise: o.mockPaymentValuePaise,
@@ -216,6 +216,7 @@ export async function getOrdersAnalytics(start, end) {
         $group: {
           _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
           orders: { $sum: 1 },
+          valuePaise: { $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 0, orderPaise()] } },
           cancelled: { $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0] } },
           capturedPaise: {
             $sum: {
@@ -238,7 +239,7 @@ export async function getOrdersAnalytics(start, end) {
         }
       },
       { $sort: { _id: 1 } },
-      { $limit: 90 }
+      { $limit: MAX_RANGE_DAYS + 2 }
     ])
   ]);
 
@@ -248,6 +249,7 @@ export async function getOrdersAnalytics(start, end) {
       date: row._id,
       orders: row.orders,
       cancelled: row.cancelled,
+      valuePaise: row.valuePaise,
       capturedPaise: row.capturedPaise,
       simulatedPaise: row.simulatedPaise
     }))
@@ -256,10 +258,11 @@ export async function getOrdersAnalytics(start, end) {
 
 export async function getProductAndInventoryAnalytics() {
   const [topSelling, mostViewed, lowStock, byCategory] = await Promise.all([
-    Product.find().sort({ soldCount: -1, createdAt: -1 }).limit(10).select("name category price stock soldCount viewCount ratingAverage ratingCount").lean(),
-    Product.find().sort({ viewCount: -1, createdAt: -1 }).limit(10).select("name category price stock soldCount viewCount ratingAverage ratingCount").lean(),
-    Product.find({ stock: { $lte: LOW_STOCK_THRESHOLD } }).sort({ stock: 1 }).limit(20).select("name category price stock").lean(),
+    Product.find(LISTED).sort({ soldCount: -1, createdAt: -1 }).limit(10).select("name category price stock soldCount viewCount ratingAverage ratingCount").lean(),
+    Product.find(LISTED).sort({ viewCount: -1, createdAt: -1 }).limit(10).select("name category price stock soldCount viewCount ratingAverage ratingCount").lean(),
+    lowStockRows(20),
     Product.aggregate([
+      { $match: LISTED },
       {
         $group: {
           _id: "$category",
@@ -277,7 +280,7 @@ export async function getProductAndInventoryAnalytics() {
     lowStockThreshold: LOW_STOCK_THRESHOLD,
     topSelling,
     mostViewed,
-    lowStockAlerts: lowStock,
+    lowStockAlerts: lowStock.map((row) => ({ ...row, _id: row.productId })),
     byCategory: byCategory.map((c) => ({
       category: c._id,
       productCount: c.productCount,
@@ -295,7 +298,7 @@ export async function getCustomerAnalytics(start, end) {
       { $match: { role: "user", createdAt: { $gte: start, $lte: end } } },
       { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
       { $sort: { _id: 1 } },
-      { $limit: 90 }
+      { $limit: MAX_RANGE_DAYS + 2 }
     ]),
     Order.aggregate([
       { $match: { status: { $ne: "cancelled" } } },

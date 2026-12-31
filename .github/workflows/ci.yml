@@ -51,6 +51,8 @@ jobs:
         run: npm run test:e2e:motion
       - name: Catalog, search and comparison suite
         run: npm run test:e2e:catalog
+      - name: Admin area suites
+        run: npm run test:e2e:admin
       - name: Image prompts and import tool
         run: |
           npm run images:prompts -- --check

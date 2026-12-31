@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import OpenAI from "openai";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
 import { buildPriorities, buildRows, prosAndCons, valueFor } from "./comparisonFacts.js";
 
 function normalizeSpecs(specs) {
@@ -114,7 +114,7 @@ export async function compareProductsByIds(productIds, { demoProducts = [] } = {
     return { error: "Every product ID must be a valid identifier", status: 400 };
   }
 
-  const byId = new Map((await Product.find({ _id: { $in: uniqueIds } }).lean()).map((p) => [String(p._id), p]));
+  const byId = new Map((await Product.find({ _id: { $in: uniqueIds }, ...ON_SALE }).lean()).map((p) => [String(p._id), p]));
   // Keep the order the shopper chose.
   const products = uniqueIds.map((id) => byId.get(id.toLowerCase())).filter(Boolean);
   if (products.length < 2) {

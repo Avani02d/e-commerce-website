@@ -10,8 +10,10 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "seed:products": "node scripts/seedProducts.js",
+    "indexes": "node scripts/createIndexes.js",
+    "counts": "node scripts/recordCounts.js",
     "make:admin": "node scripts/promoteAdmin.js",
-    "test": "node --test tests/api.test.js tests/v2-sprint1.test.js tests/v2-sprint2.test.js tests/v2-sprint3.test.js tests/v2-sprint4.test.js tests/v4-catalog.test.js tests/vercel-serverless.test.js",
+    "test": "node --test tests/admin-catalog.test.js tests/admin-operations.test.js tests/api.test.js tests/release.test.js tests/v2-sprint1.test.js tests/v2-sprint2.test.js tests/v2-sprint3.test.js tests/v2-sprint4.test.js tests/v4-catalog.test.js tests/vercel-serverless.test.js",
     "test:outage": "node --test tests/db-outage.test.js"
   },
   "dependencies": {

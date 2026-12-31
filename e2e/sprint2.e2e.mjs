@@ -97,15 +97,18 @@ try {
   await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
   await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Coupons" }).click();
-  await adminPage.getByRole("heading", { name: "Coupons" }).waitFor({ timeout: 8000 });
-  await adminPage.getByLabel("Code").fill(COUPON_CODE);
-  await adminPage.getByLabel("Description").fill("QA 15% off footwear");
-  await adminPage.getByLabel("Percentage (1-100)").fill("15");
-  await adminPage.getByLabel(/Categories/).fill("Footwear");
-  await adminPage.getByRole("button", { name: /Create coupon/i }).click();
-  await adminPage.getByText("Coupon created.").waitFor({ timeout: 8000 });
+  await adminPage.getByRole("heading", { name: "Coupons", level: 1 }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("button", { name: "Create coupon" }).click();
+  const couponDialog = adminPage.getByRole("dialog");
+  await couponDialog.getByLabel("Code").fill(COUPON_CODE);
+  await couponDialog.getByLabel("Description").fill("QA 15% off footwear");
+  await couponDialog.getByLabel("Percent off").fill("15");
+  await couponDialog.getByLabel("Footwear").check();
+  await couponDialog.getByRole("button", { name: "Create coupon" }).click();
+  await adminPage.locator(".toast-text", { hasText: `${COUPON_CODE} created` }).waitFor({ timeout: 8000 });
+  await adminPage.locator(".admin-table").getByText(COUPON_CODE).waitFor({ timeout: 8000 });
   await shot(adminPage, "01-admin-coupons.png");
-  record("1. Admin coupon creation", await adminPage.getByText(COUPON_CODE).isVisible(), COUPON_CODE);
+  record("1. Admin coupon creation", await adminPage.locator(".admin-table").getByText(COUPON_CODE).isVisible(), COUPON_CODE);
 
   // Customer context: check Google OAuth fallback UI, login, checkout w/ coupon, review CRUD
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
@@ -186,9 +189,9 @@ try {
 
   // Admin review moderation: hide & verify deleted cleanly
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Reviews" }).click();
-  await adminPage.getByRole("heading", { name: "Reviews" }).waitFor({ timeout: 8000 });
-  await adminPage.getByLabel(/Moderation status for Updated comfort review/i).selectOption("hidden");
-  await adminPage.getByText("Review marked hidden.").waitFor({ timeout: 8000 });
+  await adminPage.getByRole("heading", { name: "Reviews", level: 1 }).waitFor({ timeout: 8000 });
+  await adminPage.getByRole("button", { name: "Hide: Updated comfort review" }).click();
+  await adminPage.getByText("1 review hidden").waitFor({ timeout: 8000 });
   await shot(adminPage, "07-admin-reviews.png");
   record("8. Admin review moderation (hide)", true);
 

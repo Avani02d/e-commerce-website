@@ -4,6 +4,9 @@ const orderItemSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 160 },
     product: { type: String, required: true },
+    variant: { type: String, default: null },
+    variantName: { type: String, trim: true, maxlength: 80, default: "" },
+    sku: { type: String, trim: true, maxlength: 40, default: "" },
     quantity: { type: Number, required: true, min: 1 },
     price: { type: Number, required: true, min: 0 }
   },
@@ -40,7 +43,7 @@ const orderSchema = new mongoose.Schema(
     shippingAddress: { type: shippingAddressSchema, required: true },
     paymentStatus: {
       type: String,
-      enum: ["unpaid", "pending", "paid", "failed", "refund_pending"],
+      enum: ["unpaid", "pending", "paid", "failed", "refund_pending", "refunded"],
       default: "unpaid"
     },
     paymentMethod: {
@@ -53,6 +56,7 @@ const orderSchema = new mongoose.Schema(
     razorpayOrderId: { type: String, sparse: true, index: true },
     razorpayPaymentId: { type: String, sparse: true, unique: true },
     paidAt: { type: Date },
+    refundedAt: { type: Date },
     reservationExpiresAt: { type: Date, index: true },
     processedWebhookEvents: { type: [String], default: [], select: false }
   },

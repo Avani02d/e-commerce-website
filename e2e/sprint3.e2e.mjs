@@ -155,11 +155,12 @@ try {
   await adminPage.getByRole("button", { name: /Sign in/i }).click();
   await adminPage.getByRole("link", { name: /Admin Suite/i }).waitFor({ timeout: 8000 });
   await adminPage.getByRole("link", { name: /Admin Suite/i }).click();
+  await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Analytics" }).click();
   await adminPage.getByText("Captured online revenue").waitFor({ timeout: 8000 });
   await adminPage.getByRole("button", { name: "7 days" }).click();
   await adminPage.waitForTimeout(300);
   await shot(adminPage, "02-admin-analytics-light.png");
-  record("3. Admin analytics dashboard & date preset work", await adminPage.getByRole("heading", { name: "Order volume trend" }).isVisible());
+  record("3. Admin analytics dashboard & date preset work", await adminPage.getByRole("heading", { name: "Orders per day" }).isVisible());
 
   // Dark mode screenshot of analytics
   await adminPage.getByLabel("Toggle theme").click();
@@ -170,7 +171,7 @@ try {
   // CSV export
   const [csvDl] = await Promise.all([
     adminPage.waitForEvent("download"),
-    adminPage.getByRole("button", { name: "Export Orders CSV" }).click()
+    adminPage.getByRole("button", { name: "Export CSV" }).click()
   ]);
   const csvText = fs.readFileSync(await csvDl.path(), "utf8");
   record("5. Admin analytics CSV export works", csvText.includes("RevenueType"), csvDl.suggestedFilename());
@@ -178,19 +179,19 @@ try {
   // Admin Notifications page & preview modal
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Notifications" }).click();
   await adminPage.getByRole("heading", { name: "Notifications" }).waitFor({ timeout: 8000 });
-  await adminPage.locator(".notification-row").first().waitFor({ timeout: 8000 });
-  await adminPage.locator(".notification-row").first().getByRole("button", { name: "Preview" }).click();
-  await adminPage.locator(".notification-preview-text").waitFor({ timeout: 8000 });
+  await adminPage.locator(".admin-table").getByRole("button", { name: /^Read / }).first().click();
+  await adminPage.getByLabel("Text of the email").waitFor({ timeout: 8000 });
   await shot(adminPage, "04-admin-notifications.png");
-  record("6. Admin notifications outbox & preview work", await adminPage.locator(".notification-preview-text").isVisible());
+  record("6. Admin notifications outbox & preview work", await adminPage.getByLabel("Text of the email").isVisible());
+  await adminPage.keyboard.press("Escape");
 
   // Admin Catalog image upload
   await adminPage.locator(".admin-sidebar-nav").getByRole("link", { name: "Catalog" }).click();
-  await adminPage.locator(".cart-row").first().getByRole("button", { name: "Edit" }).click();
-  await adminPage.getByLabel("Upload product image").setInputFiles(tmpPng);
-  await adminPage.getByText("Image uploaded successfully.").waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: /^Edit / }).first().click();
+  await adminPage.getByLabel("Upload product images").setInputFiles(tmpPng);
+  await adminPage.getByText("Image uploaded").waitFor({ timeout: 8000 });
   await shot(adminPage, "05-admin-image-upload.png");
-  record("7. Admin product image upload succeeds", await adminPage.locator(".admin-image-card").first().isVisible());
+  record("7. Admin product image upload succeeds", await adminPage.locator(".admin-image-list li").first().isVisible());
 
   // Product details gallery displays uploaded image
   const updatedProd = await (await fetch(`${API_URL}/products`)).json();
@@ -226,9 +227,10 @@ try {
 
   // Delete uploaded QA image cleanly so server/uploads stays tidy
   await visit(adminPage, `${BASE_URL}/admin/catalog`);
-  await adminPage.locator(".cart-row", { hasText: withImg.name }).getByRole("button", { name: "Edit" }).click();
-  await adminPage.locator(".admin-image-card").first().getByRole("button", { name: "Remove" }).click();
-  await adminPage.getByText("Image removed successfully.").waitFor({ timeout: 8000 });
+  await adminPage.getByRole("link", { name: `Edit ${withImg.name}` }).click();
+  await adminPage.getByRole("button", { name: "Remove image 1" }).click();
+  await adminPage.getByRole("dialog").getByRole("button", { name: "Remove", exact: true }).click();
+  await adminPage.getByText("Image removed").waitFor({ timeout: 8000 });
 
   await adminCtx.close();
   await custCtx.close();

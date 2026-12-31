@@ -4,6 +4,8 @@ This guide ensures zero-downtime recovery if an issue is discovered during or af
 
 ---
 
+**v4.1.0** (catalog and admin area): see [RELEASE_V4.1.md](RELEASE_V4.1.md#emergency-going-back).
+
 ## Rolling back v4.0.0 (Cinematic Commerce Experience)
 
 v4.0.0 changes the storefront only. There are no database, API, environment-variable or payment changes, so going back needs no data work.

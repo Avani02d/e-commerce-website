@@ -1,6 +1,7 @@
 import express from "express";
 import {
   createCouponAdmin,
+  deleteCouponAdmin,
   listCouponsAdmin,
   toggleCouponAdmin,
   updateCouponAdmin,
@@ -17,5 +18,6 @@ router.post("/validate", validateCoupon);
 router.get("/admin", adminOnly, listCouponsAdmin);
 router.post("/admin", adminOnly, createCouponAdmin);
 router.put("/admin/:id", adminOnly, updateCouponAdmin);
+router.delete("/admin/:id", adminOnly, deleteCouponAdmin);
 router.patch("/admin/:id/toggle", adminOnly, toggleCouponAdmin);
 export default router;

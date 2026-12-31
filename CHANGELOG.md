@@ -14,9 +14,19 @@
 - 3D models of the Ceramic Pour-Over Mug, Insulated Travel Tumbler, Minimal Desk Lamp, Palm Bluetooth Speaker and Pocket Wireless Earbuds, built from their product images. The lamp's light and shade, the tumbler's lid and the earbuds' case can be operated.
 - Homepage showcase of four products, moved only by the visitor.
 - Motion that shows what changed: department pictures follow the cursor, new products arrive as a group, the photo shrinks into the comparison tray, quantities and totals roll. All of it is instant with reduced motion.
+- Admin area rebuilt: dashboard, product editor with options and several images, inventory with history, customers and roles, orders, coupons, reviews, notifications, analytics and an activity log.
+- Products can have options (colour, size) with their own price, stock and SKU. They can be drafts or archived.
+- Every administrator action is recorded with who did it and what changed.
+- `npm run test:e2e:admin`: the admin area in a browser.
+- `npm --prefix server run indexes` lists missing database indexes and creates them with `--apply`. Vercel does not create them.
+- `npm --prefix server run counts` fingerprints every collection, to prove that a restore or a release changed nothing.
+- Release, backup and rollback guide: `docs/guides/RELEASE_V4.1.md`. Device checklist: `docs/testing/DEVICE_CHECKLIST_V4.1.md`.
 - The image import reports studio pictures with a tinted background or too little space around the product.
 
 ### Changed
+- The database decides an account's role on every request, so a role change applies at once.
+- Admin requests have their own rate limit (1200 per 15 minutes), separate from the shop's.
+- Reports cover whole UTC days.
 - `seed:products` only reports unless `--apply` is given, and refuses other computers' databases without their name.
 - Product views are counted by a separate request, once per visit, instead of on every read.
 - Product images are described as AI-generated in the shop and the documents.
@@ -25,6 +35,7 @@
 - Recommendations say "Others have ordered this" instead of "Frequently ordered", which was shown after one order.
 
 ### Fixed
+- Percentage coupons above 100% could be created by editing one.
 - Overlapping changes to one cart no longer lose a change or answer with an error.
 - A suggested search found nothing among the products on sale.
 - The assistant button covered the footer's last line on wide screens.
