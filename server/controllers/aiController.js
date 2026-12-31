@@ -10,7 +10,7 @@ const MAX_MESSAGE_LENGTH = 1000;
 const MAX_HISTORY_TURNS = 10;
 const MAX_HISTORY_ITEM_LENGTH = 500;
 
-const SUGGESTED_QUESTIONS = [
+export const SUGGESTED_QUESTIONS = [
   "Best headphones for studying under ₹2,000",
   "Affordable products for college students",
   "Compare sneakers and canvas tote",
