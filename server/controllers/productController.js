@@ -7,10 +7,10 @@ import { compareProductsByIds } from "../services/comparisonService.js";
 import { getSimilarProducts, rankSimilar } from "../services/recommendationService.js";
 import { searchProductsHybrid } from "../services/searchService.js";
 
-// Shown when no database is configured (local runs and preview deployments). The live site never
-// shows products whose images are not finished.
-const liveSite = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production";
-export const demoProducts = demoCatalog({ includeIncomplete: !liveSite });
+// Shown when no database is configured. Deployed sites, previews included, never show products whose
+// images are not finished; only local runs do.
+const deployed = process.env.VERCEL_ENV ? process.env.VERCEL_ENV !== "development" : process.env.NODE_ENV === "production";
+export const demoProducts = demoCatalog({ includeIncomplete: !deployed });
 
 function isSafeImageUrl(value) {
   if (value === "") return true;

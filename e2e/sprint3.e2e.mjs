@@ -206,7 +206,7 @@ try {
   await visit(guestPage, `${BASE_URL}/forgot-password`);
   await guestPage.getByLabel("Email").fill("unknown-user@test.local");
   await guestPage.getByRole("button", { name: /Request reset link/i }).click();
-  await guestPage.getByText(/If an account exists/i).waitFor({ timeout: 8000 });
+  await guestPage.locator(".success-message", { hasText: "If an account exists" }).waitFor({ timeout: 8000 });
   record("9. Forgot password anti-enumeration UI works", true);
   await guestCtx.close();
 
