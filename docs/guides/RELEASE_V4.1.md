@@ -7,7 +7,7 @@
 | Point | Blocks the release? | What to do |
 |---|---|---|
 | Owner's approval | **Yes** | Each merge into `main` goes live at once |
-| Backup of the live database | **Yes** | The tools are installed. [Back up](#back-up-and-try-the-copy) |
+| Backup of the live database | Done on 31 December 2026 | Repeat it if the fingerprint in step 5 differs. [Back up](#back-up-and-try-the-copy) |
 | Real phones and Safari | Recommended first | [Device checklist](../testing/DEVICE_CHECKLIST_V4.1.md) |
 | Preview shares `JWT_SECRET` and `CRON_SECRET` with Production | Recommended first. **Required before a preview gets a database** | [Separate secrets](#separate-secrets-for-preview) |
 | No permanent image storage | No | Uploads stay off and are refused with a message, never lost. [Turning them on](#turning-uploads-on-later) |
@@ -119,13 +119,13 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 ## Release
 
 1. **Back up** as above. The trial restore must match. For the steps below that write, enter the owner's address as in block B, in a new window, with `$b` set to the same folder.
-2. In Vercel, **Deployments:** write down the address of the current Production deployment. That is the one to go back to.
-3. **Merge pull request 14** into `main` with **Create a merge commit**. Not "Squash" and not "Rebase": squashing was tried on a copy and makes pull request 15 conflict. Do not delete the branch yet. Wait until Vercel says Ready.
-4. **Check:** `/api/health` says `"database":"connected"`, and the shop shows its six products.
-5. **Pull request 15:** change its target to `main`. It must say that there are no conflicts, and all checks of its last commit must be green; changing the target does not start them again. Merge, again with **Create a merge commit**, and wait for Ready.
-6. **Fingerprint again:** `npm --prefix server run -s counts -- --compare="$b\before-<time>.json"`. Users, orders, coupons and carts must be "same", apart from what visitors did.
+2. Vercel puts every push to `main` live by itself. The deployment to go back to is v4.0.0, commit `90a544b`. **On the Hobby plan Vercel can only roll back to the deployment directly before the current one**, so `main` is changed only once.
+3. **Merge pull request 15 into the branch of 14**, its present target. This is not live. Wait until all checks of pull request 14 are green again.
+4. **Merge pull request 14 into `main`.** This goes live, catalog and admin area together. Both merges with **Create a merge commit**, not "Squash" and not "Rebase": squashing was tried on a copy and gives conflicts. Wait until Vercel says Ready, then check: `/api/health` says `"database":"connected"`, and the shop shows its six products.
+5. **Fingerprint again**, before anything is written: `npm --prefix server run -s counts -- --compare="$b\before-<time>.json"`. Users, orders, coupons and carts must be "same", apart from what visitors did. If there are new customers or orders, make a new backup first.
+6. Until the end of the checks, push nothing else to `main` and do not redeploy: that would use up the one step back.
 7. **Indexes**, which Vercel does not create: `npm --prefix server run indexes`, read the list, then `npm --prefix server run indexes -- --apply --database=shopwise-prod`.
-8. **Administrator**, if there is none: `npm --prefix server run make:admin -- <email>`, then sign in again.
+8. **Administrator.** The live database has no accounts yet, so register in the live shop first. Then `npm --prefix server run make:admin -- <email>`, then sign in again.
 9. **New products:** the report, write and repeat steps of [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md). The report must say 11 new, 6 filled, 15 waiting, 0 conflicts.
 10. **Fingerprint again.** It must say "6 kept price, stock and text, 0 changed, 0 missing". A sale in between changes the stock of that product.
 11. Go through the list below. Then close the PowerShell window, so that it forgets the address.
@@ -148,10 +148,10 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 
 **The shop is broken, the data is fine. About a minute.**
 
-1. Vercel, **Deployments**, the one written down in step 2, **Instant Rollback**.
+1. Vercel, **Deployments**, v4.0.0 (`90a544b`), **Instant Rollback**. If it is not offered, because something was deployed in between, do step 4 at once: it brings v4.0.0 back in the time of one build.
 2. If there are drafts or archived products, v4.0.0 would sell them. In `mongosh`: `db.products.find({ status: { $in: ["draft", "archived"] } }, { name: 1, stock: 1 })`. Write the stock down, then set it to 0.
 3. Check `/api/health`, the shop, and a sign-in.
-4. In Git, afterwards: `git revert -m 1 <merge commit>`, for pull request 15 first, then 14. Never force-push. New versions only go live again after the rollback is undone in Vercel.
+4. In Git, afterwards: `git revert -m 1 <merge commit of pull request 14 on main>`. This one revert removes both parts. Never force-push. New versions only go live again after the rollback is undone in Vercel.
 
 Leave the new fields, collections and indexes. The v4.0.0 server was run on data from this version and works, except:
 - Products with options are sold as one product, at the lowest price and without the chosen option. Count those again after returning to v4.1.0.

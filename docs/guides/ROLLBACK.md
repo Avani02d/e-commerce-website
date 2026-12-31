@@ -4,7 +4,7 @@ This guide ensures zero-downtime recovery if an issue is discovered during or af
 
 ---
 
-**v4.1.0** (catalog and admin area): see [RELEASE_V4.1.md](RELEASE_V4.1.md#going-back).
+**v4.1.0** (catalog and admin area): see [RELEASE_V4.1.md](RELEASE_V4.1.md#emergency-going-back).
 
 ## Rolling back v4.0.0 (Cinematic Commerce Experience)
 
