@@ -120,7 +120,7 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 
 1. **Back up** as above. The trial restore must match. For the steps below that write, enter the owner's address as in block B, in a new window, with `$b` set to the same folder.
 2. Vercel puts every push to `main` live by itself. The deployment to go back to is v4.0.0, commit `90a544b`. **On the Hobby plan Vercel can only roll back to the deployment directly before the current one**, so `main` is changed only once.
-3. **Merge pull request 15 into the branch of 14**, its present target. This is not live. Wait until all checks of pull request 14 are green again.
+3. **Merge pull request 15 into the branch of 14.** Done on 31 December 2026 (`8557371`), not live. All checks of pull request 14 must be green on its last commit.
 4. **Merge pull request 14 into `main`.** This goes live, catalog and admin area together. Both merges with **Create a merge commit**, not "Squash" and not "Rebase": squashing was tried on a copy and gives conflicts. Wait until Vercel says Ready, then check: `/api/health` says `"database":"connected"`, and the shop shows its six products.
 5. **Fingerprint again**, before anything is written: `npm --prefix server run -s counts -- --compare="$b\before-<time>.json"`. Users, orders, coupons and carts must be "same", apart from what visitors did. If there are new customers or orders, make a new backup first.
 6. Until the end of the checks, push nothing else to `main` and do not redeploy: that would use up the one step back.
