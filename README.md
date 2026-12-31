@@ -89,7 +89,7 @@ Screenshots of [v3.0.0](docs/screenshots/3d-redesign/production) are kept for re
 
 | Catalog | Comparison by family |
 |---|---|
-| <img src="docs/screenshots/v4.1/storefront/catalog-desktop.webp" alt="Catalog with eleven products" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/compare-sneakers-desktop.webp" alt="Two pairs of sneakers compared by upper, sole, weight and use" width="100%" /> |
+| <img src="docs/screenshots/v4.1/storefront/catalog-desktop.webp" alt="Catalog with seventeen products" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/compare-sneakers-desktop.webp" alt="Two pairs of sneakers compared by upper, sole, weight and use" width="100%" /> |
 
 | Earbuds in 3D | Homepage showcase |
 |---|---|
@@ -101,7 +101,7 @@ Screenshots of [v3.0.0](docs/screenshots/3d-redesign/production) are kept for re
 
 Videos: [3D models](docs/media/v4.1/3d-models.mp4), [search and compare](docs/media/v4.1/search-and-compare.mp4), [homepage and cart](docs/media/v4.1/homepage-and-cart.mp4)
 
-- **More to choose from:** 11 products in 9 families, five of them new. Another 21 stay hidden until their images exist.
+- **More to choose from:** 17 products in 9 families, eleven of them new. Another 15 stay hidden until their images exist.
 - **Search that understands needs:** "bags for a 16 inch laptop", "waterproof speaker", "longer battery earbuds".
 - **Comparison that fits the product:** its own values, shaded differences, and a recommendation only after the shopper says what matters.
 - **Six products in 3D:** headphones, mug, tumbler, desk lamp, speaker and earbuds, with a lid, case and light that work.
@@ -232,7 +232,7 @@ e-commerce-website/
 ## Known Limitations
 
 - v4.0.0 and v4.1.0 were tested in Chromium, Firefox and WebKit and with emulated phones, not on physical phones or in Safari itself.
-- Interactive 3D rendering is live for **Studio Wireless Headphones** only. v4.1.0 brings it to six of eleven products; the others use AI-generated images.
+- Interactive 3D rendering is live for **Studio Wireless Headphones** only. v4.1.0 brings it to six of seventeen products; the others use AI-generated images.
 - Optional third-party integrations (Razorpay keys, Resend email, Cloudinary uploads, Google OAuth, paid OpenAI) remain disabled on the public demo.
 - `ceramic-pour-over-mug-2.webp` is a clean macro crop of the original mug studio shot due to earlier image-API quota limits.
 - Free-tier serverless cold starts can occur after idle periods on Vercel Hobby.

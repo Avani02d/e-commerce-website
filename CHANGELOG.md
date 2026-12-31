@@ -9,7 +9,7 @@
 - Every suggested search is tested against the products on sale.
 - Draft release notes, rehearsed migration guide, screenshots and videos for v4.1.0.
 - Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
-- Images for the first five new products (tumbler, commuter backpack, trail sneakers, palm speaker, pocket earbuds).
+- Images for the first eleven new products, three each. The other 15 stay out of the shop.
 - Prompts, manifest and import tool for 78 product images (`assets/product-images`).
 - 3D models of the Ceramic Pour-Over Mug, Insulated Travel Tumbler, Minimal Desk Lamp, Palm Bluetooth Speaker and Pocket Wireless Earbuds, built from their product images. The lamp's light and shade, the tumbler's lid and the earbuds' case can be operated.
 - Homepage showcase of four products, moved only by the visitor.
@@ -36,6 +36,7 @@
 
 ### Fixed
 - Percentage coupons above 100% could be created by editing one.
+- Overlapping changes to one cart no longer lose a change or answer with an error.
 - A suggested search found nothing among the products on sale.
 - The assistant button covered the footer's last line on wide screens.
 

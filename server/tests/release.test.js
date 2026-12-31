@@ -52,6 +52,17 @@ describe("Release with the live shop's settings", () => {
     }
   });
 
+  it("keeps every option when several are put into the cart at the same moment", async () => {
+    const sizes = ["S", "M", "L", "XL"].map((name) => ({ name, sku: `LS-${name}`, price: 100, stock: 5 }));
+    const { data: product, status } = await app.call("POST", "/products", { token: admin.token, body: { name: "Live Shirt", description: "Plain shirt", category: "Clothing", price: 100, stock: 20, variants: sizes } });
+    assert.equal(status, 201);
+    const answers = await Promise.all(product.variants.map((v) => app.call("POST", "/cart/items", { token: buyer.token, body: { productId: product._id, variantId: v._id, quantity: 1 } })));
+    assert.deepEqual(answers.map((r) => r.status < 300), [true, true, true, true], JSON.stringify(answers.map((r) => r.data.message)));
+    const { data: cart } = await app.call("GET", "/cart", { token: buyer.token });
+    assert.equal(cart.items.length, 4);
+    assert.equal((await app.call("DELETE", "/cart", { token: buyer.token })).status < 300, true);
+  });
+
   it("refuses uploads instead of losing them, and keeps the rest of the product editor working", async () => {
     const product = await Product.create({ name: "Live Lamp", category: "Home", price: 100, stock: 5 });
     assert.equal((await app.call("GET", "/uploads/status", { token: admin.token })).data.mode, "disabled");

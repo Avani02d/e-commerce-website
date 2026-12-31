@@ -6,6 +6,8 @@
 
 Twice in several hundred runs a test stopped with exit code `3221226505` (`0xC0000409`) and no message: once `v2-sprint4.test.js`, once a helper script in the Shopwise suite. Both passed when repeated. The code was recorded only the second time, so the first is assumed to be the same.
 
+It happened again on 31 December 2026, in `admin-operations.e2e.mjs`, with the same code; the repeated run passed 14 / 14. The same day a rehearsal lost its connection to the test server once. The server's exit code was not recorded, so that cause is not proven; three complete repeats passed.
+
 ## Findings
 
 Exit code `0xC0000409` means that Windows ended the program because it damaged its own memory. In Node.js 24.15.0, switching on "keep-alive" for a network connection asks Windows for its version with a structure that was not filled in. The MongoDB driver does this for every connection. See [the correction in libuv](https://github.com/libuv/libuv/commit/aabb7651de73ec2f1a74361ca3430eed1a62e402), taken over [by Node.js](https://github.com/nodejs/node/pull/62561) in 24.16.0.

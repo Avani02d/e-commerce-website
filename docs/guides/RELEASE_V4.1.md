@@ -135,7 +135,9 @@ Leave the new fields, collections and indexes. The v4.0.0 server was run on data
 | Users, orders, coupons, carts after starting the new version | Identical, by fingerprint |
 | After adding the products | Still identical. The 6 old products kept price, stock and text |
 | Old password, old session, old orders, old cart, old coupon | Work |
-| Shown products | 11. None of the 21 others is in the shop, the database or the search |
+| Added products | 11 new, 6 filled, 15 waiting, 0 conflicts. A second run changes nothing |
+| Shown products | 17. None of the 15 others is in the shop, the database or the search |
+| Going back: v4.0.0 on the new data | Shows the 17 products. Sign-in, earlier orders and cash on delivery work |
 | Cash on delivery / online payment / uploads | Works / refused / refused |
 | The PowerShell commands of this guide, tools 100.20.1: backup and trial restore | All 13 collections identical |
 | Emergency restore after removing the orders and changing all prices | All 13 collections identical |
