@@ -132,7 +132,7 @@ Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system]
 ## Core Features
 
 - **Discovery:** Hybrid natural-language search (`hybrid-local` with budgets, typos, synonyms, product families and measurements), content-based recommendations, recently viewed history, comparison of 2 to 4 products by family, and catalog-grounded demo assistant.
-- **Storefront:** AI-generated WebP product images in several sizes, Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
+- **Storefront:** 13 bundled AI-generated WebP product images (`490.5 KB` total), Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
 - **Admin Console:** Collapsible `AdminSidebar` across analytics (strict revenue separation, CSV export), catalog CRUD & image uploads, orders, reviews moderation, coupons, and notification outbox.
 - **Security & Reliability:** HS256 JWT + DB-backed RBAC, single-use SHA-256 password reset invalidation, integer-paise server pricing, atomic stock & coupon concurrency guards, MongoDB TTL distributed rate limiting (`RateLimitCounter`), Helmet 9 CSP, strict CORS, and `PAYMENT_MODE=disabled` safety.
 - **PWA & Serverless:** Installable manifest, `sw.js` (`shopwise-static-v4`, strict private-API exclusions, Three.js excluded from precache), CSP-clean `/offline.html`, single-project Vercel Hobby (`bom1`), and `CRON_SECRET`-protected daily maintenance sweep.
