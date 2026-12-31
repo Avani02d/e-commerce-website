@@ -4,6 +4,8 @@
 **Hosting & Database:** Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`shopwise-prod`, `$0/month`)  
 **Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`, `v3.0.0`, `v3.1.0`
 
+**Next Version:** `v4.1.0`, tested locally and waiting for approval. See the [readiness report](V4.1_RELEASE_READINESS.md).
+
 ---
 
 ## Live Production (`v4.0.0`)

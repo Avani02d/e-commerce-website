@@ -83,6 +83,31 @@ Screenshots of [v3.0.0](docs/screenshots/3d-redesign/production) are kept for re
 
 ---
 
+## Coming in `v4.1.0`
+
+**Intelligent Product Discovery & Immersive Shopping.** Finished on its branch and tested locally, not live yet. See the [draft release notes](docs/releases/v4.1.0.md).
+
+| Catalog | Comparison by family |
+|---|---|
+| <img src="docs/screenshots/v4.1/storefront/catalog-desktop.webp" alt="Catalog with eleven products" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/compare-sneakers-desktop.webp" alt="Two pairs of sneakers compared by upper, sole, weight and use" width="100%" /> |
+
+| Earbuds in 3D | Homepage showcase |
+|---|---|
+| <img src="docs/screenshots/v4.1/storefront/earbuds-3d-desktop.webp" alt="Pocket Wireless Earbuds in the 3D view with the case open" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/showcase-desktop.webp" alt="Homepage showcase with the travel tumbler" width="100%" /> |
+
+| Phone catalog | Phone comparison | Phone 3D view |
+|---|---|---|
+| <img src="docs/screenshots/v4.1/storefront/catalog-phone.webp" alt="Catalog on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/compare-phone.webp" alt="Comparison on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/earbuds-3d-phone.webp" alt="3D view on a phone" width="100%" /> |
+
+Videos: [3D models](docs/media/v4.1/3d-models.mp4), [search and compare](docs/media/v4.1/search-and-compare.mp4), [homepage and cart](docs/media/v4.1/homepage-and-cart.mp4)
+
+- **More to choose from:** 11 products in 9 families, five of them new. Another 21 stay hidden until their images exist.
+- **Search that understands needs:** "bags for a 16 inch laptop", "waterproof speaker", "longer battery earbuds".
+- **Comparison that fits the product:** its own values, shaded differences, and a recommendation only after the shopper says what matters.
+- **Six products in 3D:** headphones, mug, tumbler, desk lamp, speaker and earbuds, with a lid, case and light that work.
+
+---
+
 ## 3D Experience
 
 New in `v4.0.0`. See the [release notes](docs/releases/v4.0.0.md) and the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
@@ -106,7 +131,7 @@ Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system]
 
 ## Core Features
 
-- **Discovery:** Hybrid natural-language search (`hybrid-local` with budget/typo/synonym parsing), content-based recommendations, recently viewed history, 2–4 item side-by-side comparison, and catalog-grounded demo assistant.
+- **Discovery:** Hybrid natural-language search (`hybrid-local` with budgets, typos, synonyms, product families and measurements), content-based recommendations, recently viewed history, comparison of 2 to 4 products by family, and catalog-grounded demo assistant.
 - **Storefront:** 13 bundled AI-generated WebP product images (`490.5 KB` total), Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
 - **Admin area:** Dashboard, products with options and images, inventory with history, orders, customers and roles, coupons, review moderation, notifications, analytics with CSV export, and an activity log.
 - **Security & Reliability:** HS256 JWT + DB-backed RBAC, single-use SHA-256 password reset invalidation, integer-paise server pricing, atomic stock & coupon concurrency guards, MongoDB TTL distributed rate limiting (`RateLimitCounter`), Helmet 9 CSP, strict CORS, and `PAYMENT_MODE=disabled` safety.
@@ -119,7 +144,7 @@ Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system]
 ```mermaid
 flowchart LR
     U["Customer / Admin"] --> CDN["Vercel Edge CDN<br/>(React 19 + Vite 8 + PWA)"]
-    CDN -.->|"async lazy chunk"| WGL["Three.js PBR Scene & 360° Viewer<br/>(Studio Wireless Headphones only)"]
+    CDN -.->|"async lazy chunk"| WGL["Three.js PBR Scene & 360° Viewer<br/>(six products, built in code)"]
     CDN -->|"/api/*"| API["Express 5 Serverless Function<br/>(api/index.js · bom1 Mumbai)"]
     API --> SEC["Helmet 9 CSP · CORS · Sanitizer<br/>JWT · RBAC · Mongo Rate Limit"]
     SEC --> SVC["Discovery & Commerce Services<br/>Search · Recs · Orders · Coupons · PDF"]
@@ -162,6 +187,7 @@ npm test               # Client security & DB-outage (HTTP 503) tests
 npm run test:server    # 16 backend & Vercel serverless suites
 npm run test:e2e:all   # 5 isolated Playwright E2E suites (temp MongoDB DBs)
 npm run audit:lighthouse
+npm run test:e2e:catalog   # Catalog, search, comparison and 3D models
 npm run test:e2e:motion    # Animation, 3D, fallback, clean-up and layout checks
 npm run test:e2e:browsers  # Shopping journey in Chromium, Firefox and WebKit (build with VITE_ENABLE_PAYMENTS=true)
 ```
@@ -185,7 +211,7 @@ e-commerce-website/
 │       ├── services/         # API client & Razorpay loader
 │       └── utils/            # productMedia.js (images, 3D models)
 ├── server/                   # Express 5 API (config, controllers, middleware, models, routes, services, scripts, tests)
-├── e2e/                      # Isolated Playwright runner, 7 suites & Lighthouse audit
+├── e2e/                      # Isolated Playwright runner, 8 suites & Lighthouse audit
 ├── docs/                     # assets, architecture, api, guides, design, security, testing, portfolio, releases, reports, screenshots, archive
 ├── README.md · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE
 └── vercel.json · Dockerfile · docker-compose.yml · render.yaml (legacy)
@@ -198,15 +224,15 @@ e-commerce-website/
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · [`docs/security/V2_SECURITY_REPORT.md`](docs/security/V2_SECURITY_REPORT.md)
 - **Full Documentation Hub:** [`docs/README.md`](docs/README.md)
 - **Design & 3D Docs:** [`CREATIVE_DIRECTION.md`](docs/design/CREATIVE_DIRECTION.md) · [`MOTION_DESIGN_SYSTEM.md`](docs/design/MOTION_DESIGN_SYSTEM.md) · [`3D_ASSET_GUIDE.md`](docs/design/3D_ASSET_GUIDE.md) · [`ASSET_LICENSES.md`](docs/design/ASSET_LICENSES.md)
-- **Release & Reports:** [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
+- **Release & Reports:** [`v4.1.0.md` (draft)](docs/releases/v4.1.0.md) · [`V4.1_RELEASE_READINESS.md`](docs/reports/V4.1_RELEASE_READINESS.md) · [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
 - **Career Resources:** [`CAREER_PORTFOLIO.md`](docs/portfolio/CAREER_PORTFOLIO.md) · [`INTERVIEW_PREPARATION.md`](docs/portfolio/INTERVIEW_PREPARATION.md) · [`DEMO_SCRIPT.md`](docs/portfolio/DEMO_SCRIPT.md)
 
 ---
 
 ## Known Limitations
 
-- v4.0.0 was tested in Chromium, Firefox and WebKit and with emulated phones, not on physical phones or in Safari itself.
-- Interactive 3D rendering is currently provided only for **Studio Wireless Headphones**; the other five products use AI-generated product images.
+- v4.0.0 and v4.1.0 were tested in Chromium, Firefox and WebKit and with emulated phones, not on physical phones or in Safari itself.
+- Interactive 3D rendering is live for **Studio Wireless Headphones** only. v4.1.0 brings it to six of eleven products; the others use AI-generated images.
 - Optional third-party integrations (Razorpay keys, Resend email, Cloudinary uploads, Google OAuth, paid OpenAI) remain disabled on the public demo.
 - `ceramic-pour-over-mug-2.webp` is a clean macro crop of the original mug studio shot due to earlier image-API quota limits.
 - Free-tier serverless cold starts can occur after idle periods on Vercel Hobby.

@@ -6,6 +6,8 @@
 - Catalog of 32 fictional demo products in 9 families (26 new), with typed specifications. New products stay out of the live shop until all their images exist.
 - Search understands product families, laptop sizes, battery life, capacity and features, and says what it understood.
 - Comparison by family: shaded differences, "differences only", advantages and drawbacks taken from values, a match for the shopper's own priorities, links that can be shared.
+- Every suggested search is tested against the products on sale.
+- Draft release notes, rehearsed migration guide, screenshots and videos for v4.1.0.
 - Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
 - Images for the first five new products (tumbler, commuter backpack, trail sneakers, palm speaker, pocket earbuds).
 - Prompts, manifest and import tool for 78 product images (`assets/product-images`).
@@ -29,6 +31,11 @@
 - Product images are described as AI-generated in the shop and the documents.
 - Product cards fetch the photo size that fits: smaller files on phones, a sharper one for the large homepage photo.
 - The clickable points on 3D models are light in dark mode too, so they can be seen.
+- Recommendations say "Others have ordered this" instead of "Frequently ordered", which was shown after one order.
+
+### Fixed
+- A suggested search found nothing among the products on sale.
+- The assistant button covered the footer's last line on wide screens.
 
 ## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 

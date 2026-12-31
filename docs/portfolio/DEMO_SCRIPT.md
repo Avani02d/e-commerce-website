@@ -1,5 +1,18 @@
 # Shopwise+ v3.0.0 — Demonstration Scripts
 
+## v4.1.0 walkthrough, two minutes
+
+*Use this once v4.1.0 is live.* Short recordings are in [`docs/media/v4.1`](../media/v4.1).
+
+1. **Search:** type "bags for a 16 inch laptop". "It understood the size. The 14-inch sleeve is not shown, because it would not fit."
+2. **Compare:** search "sneakers", add both pairs, compare. "It does not name a winner." Choose "Water-resistant". "Now it does, and it says why."
+3. **3D:** open the Pocket Wireless Earbuds in 3D, turn them, close and open the case. Then switch the desk lamp off and on.
+4. **Homepage:** move the showcase with its arrows. "Nothing moves by itself."
+5. **Cart:** change a quantity and watch the total roll. Switch to reduced motion in the footer: same shop, no movement.
+6. **Engineering, if asked:** one list of product families behind search, comparison and import. See questions 116 to 127 in the [interview guide](INTERVIEW_PREPARATION.md).
+
+Say that the products and specifications are fictional. Do not say that every product has a 3D model.
+
 ## v4.0.0 walkthrough, two minutes
 
 Use a laptop with a mouse. Load the homepage once beforehand.
