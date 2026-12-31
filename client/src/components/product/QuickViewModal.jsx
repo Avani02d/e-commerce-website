@@ -7,7 +7,10 @@ import { useWishlist } from "../../context/WishlistContext.jsx";
 import useDialogFocus from "../../hooks/useDialogFocus.js";
 import usePresence from "../../hooks/usePresence.js";
 import { flyToCart } from "../../utils/motion.js";
-import { getProductGallery, getProductTone } from "../../utils/productMedia.js";
+import { getProductGallery, getProductTone, isWaitingForImages } from "../../utils/productMedia.js";
+import { firstOption } from "../../utils/variants.js";
+import OptionPicker from "./OptionPicker.jsx";
+import ImagePlaceholder from "./ImagePlaceholder.jsx";
 import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "../common/Icons.jsx";
 
 export default function QuickViewModal({ product: requested, onClose }) {
@@ -20,11 +23,13 @@ export default function QuickViewModal({ product: requested, onClose }) {
   const { toggle: toggleCompare, has: isComparing } = useCompare();
   const toast = useToast();
   const [qty, setQty] = useState(1);
+  const [optionId, setOptionId] = useState(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const dialogRef = useDialogFocus(Boolean(requested), onClose);
 
   useEffect(() => {
     setQty(1);
+    setOptionId(null);
     setActiveIdx(0);
   }, [product]);
 
@@ -32,16 +37,18 @@ export default function QuickViewModal({ product: requested, onClose }) {
 
   const gallery = getProductGallery(product);
   const activeImg = gallery[activeIdx] || gallery[0] || null;
-  const maxStock = Number.isFinite(product.stock) ? product.stock : 10;
+  const option = product.variants?.find((v) => v._id === optionId) || firstOption(product);
+  const { price, stock } = option || product;
+  const maxStock = Number.isFinite(stock) ? stock : 10;
   const outOfStock = maxStock < 1;
 
   function handleAdd() {
     if (outOfStock) return;
     for (let i = 0; i < qty; i += 1) {
-      add(product);
+      add(product, option);
     }
     flyToCart(dialogRef.current?.querySelector(".quickview-photo"));
-    toast.success(`Added ${qty} × ${product.name} to cart`);
+    toast.success(`Added ${qty} × ${product.name}${option ? ` (${option.name})` : ""} to cart`);
     onClose();
   }
 
@@ -68,6 +75,8 @@ export default function QuickViewModal({ product: requested, onClose }) {
           <div className="quickview-media">
             {activeImg ? (
               <img src={activeImg.url} alt={activeImg.alt || product.name} className="quickview-photo" key={activeImg.url} />
+            ) : isWaitingForImages(product) ? (
+              <div className="product-image has-photo"><ImagePlaceholder name={product.name} /></div>
             ) : (
               <div className={`product-image ${getProductTone(product)}`}>
                 <span>{product.category}</span>
@@ -82,7 +91,7 @@ export default function QuickViewModal({ product: requested, onClose }) {
                     type="button"
                     className={`qv-thumb ${idx === activeIdx ? "active" : ""}`}
                     onClick={() => setActiveIdx(idx)}
-                    aria-label={`View photo ${idx + 1}`}
+                    aria-label={`View image ${idx + 1}`}
                   >
                     <img src={img.url} alt={img.alt || product.name} />
                   </button>
@@ -95,7 +104,7 @@ export default function QuickViewModal({ product: requested, onClose }) {
             <h2 id="quickview-title">{product.name}</h2>
 
             <div className="qv-meta-row">
-              <strong className="qv-price">₹{Number(product.price).toLocaleString("en-IN")}</strong>
+              <strong className="qv-price">₹{Number(price).toLocaleString("en-IN")}</strong>
               {product.ratingCount > 0 && (
                 <span className="rating-pill">
                   <IconStar size={14} filled />
@@ -119,6 +128,8 @@ export default function QuickViewModal({ product: requested, onClose }) {
                 ))}
               </ul>
             )}
+
+            {option && <OptionPicker product={product} value={option} onChange={(next) => { setOptionId(next._id); setQty(1); }} />}
 
             <div className="qv-purchase-row">
               <div className="qty-stepper" aria-label="Select quantity">

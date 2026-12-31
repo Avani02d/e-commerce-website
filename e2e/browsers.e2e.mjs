@@ -150,7 +150,7 @@ async function run(label, engine, options) {
     return "3D";
   });
   await step("cart", async () => {
-    await page.getByRole("tab", { name: "Studio photos" }).click();
+    await page.getByRole("tab", { name: "Images" }).click();
     await page.getByRole("button", { name: "Add to cart" }).first().click();
     await page.getByRole("button", { name: /open cart/i }).click();
     await page.locator(".cart-drawer", { hasText: "Studio Wireless Headphones" }).waitFor();

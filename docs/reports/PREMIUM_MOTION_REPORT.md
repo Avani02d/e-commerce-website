@@ -4,13 +4,13 @@ Branch `feature/premium-3d-motion-experience`, 27 December 2026. Merged in pull 
 
 ## Result
 
-The homepage opens on the product photograph, which hands over to a 3D model that follows the cursor and, on desktop, leads a one-and-a-half-screen scroll story. The product viewer, cart, search, filters, compare, checkout and theme switch share one motion system. All existing features remain and every test suite passes.
+The homepage opens on the product image, which hands over to a 3D model that follows the cursor and, on desktop, leads a one-and-a-half-screen scroll story. The product viewer, cart, search, filters, compare, checkout and theme switch share one motion system. All existing features remain and every test suite passes.
 
 ## Videos
 
 | Video | Shows |
 |---|---|
-| [cinematic-hero.mp4](../media/premium-3d-motion/cinematic-hero.mp4) | Photograph to 3D, cursor response, theme switch |
+| [cinematic-hero.mp4](../media/premium-3d-motion/cinematic-hero.mp4) | Image to 3D, cursor response, theme switch |
 | [scroll-story.mp4](../media/premium-3d-motion/scroll-story.mp4) | The five scenes and the hand-off to products |
 | [product-viewer.mp4](../media/premium-3d-motion/product-viewer.mp4) | Drag, zoom, reset, hotspots |
 
@@ -73,7 +73,7 @@ The first version of this branch blocked the desktop homepage for about 110 ms i
 
 The geometry is identical (largest difference 0) and so are the rendered images, pixel by pixel.
 
-GitHub's machines then showed a second problem: without a graphics card a frame takes about 140 ms. The homepage now times a few hidden frames first. Above 50 ms it lowers the quality, and if that is not enough it keeps the photograph for the session.
+GitHub's machines then showed a second problem: without a graphics card a frame takes about 140 ms. The homepage now times a few hidden frames first. Above 50 ms it lowers the quality, and if that is not enough it keeps the image for the session.
 
 ## Tests
 
@@ -98,8 +98,8 @@ The clean-up check leaves the homepage at different moments during 3D set-up and
 | Chromium desktop | Real browser engine | 3D |
 | Firefox desktop | Real browser engine | 3D |
 | WebKit desktop | Real engine, close to Safari but not Safari | 3D |
-| Pixel 7 | **Emulated** in Chromium | Photograph, by design |
-| iPhone 14 | **Emulated** in WebKit | Photograph, by design |
+| Pixel 7 | **Emulated** in Chromium | Image, by design |
+| iPhone 14 | **Emulated** in WebKit | Image, by design |
 
 Each target runs hero, story, viewer, navigation, cart, checkout with a mock payment, and a check for page errors.
 
@@ -159,6 +159,6 @@ Screenshots are in [`preview/`](../screenshots/premium-3d-motion/preview).
 - Desktop downloads more 3D code than v3.1.0 (198 kB instead of 145 kB, compressed), after the page has loaded.
 - The largest paint on the desktop homepage measured 0.06 s later than v3.1.0.
 - One browser test timed out once while three suites shared the processor. It never happened again in 15 traced runs and 114 quick navigations, so the cause is unknown. No retries were added; the tests now name the request that hangs.
-- GitHub's test machines have no graphics card, so Firefox and WebKit may check the photograph there instead of 3D. Locally all three show 3D.
+- GitHub's test machines have no graphics card, so Firefox and WebKit may check the image there instead of 3D. Locally all three show 3D.
 - Pages served by Vercel have no Content-Security-Policy header; only API answers do. This is also true of v3.1.0 and was not changed.
 - The offline page still has the cream background of the old design.

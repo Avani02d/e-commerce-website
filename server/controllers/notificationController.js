@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
+import { recordAudit } from "../services/auditService.js";
 import { getEmailMode } from "../services/emailService.js";
 import { deliverNotification } from "../services/notificationService.js";
 
@@ -7,7 +8,7 @@ export async function listNotifications(req, res) {
   const page = Math.max(1, Number.parseInt(req.query?.page, 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query?.limit, 10) || 20));
   const filter = {};
-  if (typeof req.query?.status === "string" && ["pending", "preview", "sent", "failed", "disabled"].includes(req.query.status)) {
+  if (typeof req.query?.status === "string" && ["pending", "processing", "preview", "sent", "failed", "disabled"].includes(req.query.status)) {
     filter.status = req.query.status;
   }
   if (typeof req.query?.type === "string" && req.query.type.trim()) {
@@ -32,7 +33,7 @@ export async function listNotifications(req, res) {
     emailMode = "invalid";
   }
 
-  const byStatus = { pending: 0, preview: 0, sent: 0, failed: 0, disabled: 0 };
+  const byStatus = { pending: 0, processing: 0, preview: 0, sent: 0, failed: 0, disabled: 0 };
   for (const row of counts) {
     if (row._id in byStatus) byStatus[row._id] = row.count;
   }
@@ -92,6 +93,7 @@ export async function retryNotification(req, res) {
   }
 
   const updated = await deliverNotification(existing._id);
+  await recordAudit(req, { action: "notification.retry", entityType: "notification", entityId: existing._id, summary: `Retried "${existing.subject}": ${updated.status}` });
   res.json({
     id: updated._id,
     type: updated.type,

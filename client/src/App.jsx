@@ -7,14 +7,15 @@ import { useMotion } from "./context/MotionContext.jsx";
 import { useTheme } from "./context/ThemeContext.jsx";
 import { useToast } from "./context/ToastContext.jsx";
 import { useWishlist } from "./context/WishlistContext.jsx";
-import AdminSidebar from "./components/admin/AdminSidebar.jsx";
 import CartDrawer from "./components/cart/CartDrawer.jsx";
 import useDialogFocus from "./hooks/useDialogFocus.js";
 import Chatbot from "./components/assistant/Chatbot.jsx";
 import HomeStage from "./components/home/HomeStage.jsx";
+import Showcase from "./components/home/Showcase.jsx";
+import RollingNumber from "./components/common/RollingNumber.jsx";
 import useGridFlip from "./hooks/useGridFlip.js";
 import usePresence from "./hooks/usePresence.js";
-import { flyToCart, openProduct } from "./utils/motion.js";
+import { flyToCart, flyToTray, openProduct } from "./utils/motion.js";
 import {
   IconArrowRight,
   IconBag,
@@ -34,18 +35,23 @@ import PwaManager from "./components/common/PwaManager.jsx";
 import QuickViewModal from "./components/product/QuickViewModal.jsx";
 import { authApi, couponsApi, orderApi, paymentApi, productsApi, recommendationsApi, reviewsApi } from "./services/api";
 import { loadRazorpay } from "./services/razorpay.js";
-import {
-  CATEGORY_IMAGES,
-  getPrimaryImage,
-  getProductTone,
-  getSecondaryImage,
-  HERO_IMAGE
-} from "./utils/productMedia.js";
+import { SUGGESTED_SEARCHES } from "./utils/suggestions.js";
+import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, HERO_IMAGE, isWaitingForImages, modelKeyOf, pickFeatured, pickShowcase, responsiveImage } from "./utils/productMedia.js";
+import { hasOptions, lineName, orderLine, priceLabel } from "./utils/variants.js";
+import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
 
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
 // ProductDetailsPage stays eagerly loaded to avoid a cold-chunk waterfall on mobile LCP.
 const ComparePage = lazy(() => import("./pages/ComparePage.jsx"));
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout.jsx"));
+const AdminDashboardPage = lazy(() => import("./components/admin/AdminDashboardPage.jsx"));
+const AdminInventoryPage = lazy(() => import("./components/admin/AdminInventoryPage.jsx"));
+const AdminOrderPage = lazy(() => import("./components/admin/AdminOrderPage.jsx"));
+const AdminCustomersPage = lazy(() => import("./components/admin/AdminCustomersPage.jsx"));
+const AdminCustomerPage = lazy(() => import("./components/admin/AdminCustomerPage.jsx"));
+const AdminActivityPage = lazy(() => import("./components/admin/AdminActivityPage.jsx"));
+const AdminProductFormPage = lazy(() => import("./components/admin/AdminProductFormPage.jsx"));
 const AdminOrders = lazy(() => import("./components/admin/AdminOrders.jsx"));
 const AdminAnalyticsPage = lazy(() => import("./components/admin/AdminAnalyticsPage.jsx"));
 const AdminCatalogPage = lazy(() => import("./components/admin/AdminCatalogPage.jsx"));
@@ -66,12 +72,8 @@ const demoFallbackProducts = [
   { id: "demo-3", name: "Minimal Desk Lamp", category: "Home", price: 1899, stock: 8, tone: "ocean" }
 ];
 
-const POPULAR_SEARCHES = [
-  "Wireless headphones under ₹3000",
-  "Affordable laptop accessories",
-  "Products for coffee lovers",
-  "Minimal desk lighting"
-];
+const PAGE_SIZE = 12;
+const BUDGETS = [1000, 2000, 3000, 5000];
 
 function readJsonStorage(key, fallback = []) {
   try {
@@ -96,7 +98,7 @@ function CompareTray() {
         {items.map((item) => {
           const img = getPrimaryImage(item);
           return (
-            <span className="match-chip compare-chip" key={item.id}>
+            <span className="match-chip compare-chip" key={item.id} data-id={item.id}>
               {img && <img src={img.url} alt="" className="compare-chip-img" />}
               <span className="compare-chip-name">{item.name}</span>
               <button type="button" onClick={() => remove(item.id)} aria-label={`Remove ${item.name}`}>×</button>
@@ -149,7 +151,7 @@ function Footer({ onOpenChat }) {
         <div className="footer-col">
           <h2>Demo Notice</h2>
           <p className="footer-meta">
-            Public portfolio demonstration. Online payments, live email, and cloud uploads are intentionally disabled.
+            This is a portfolio demo. Products, brands and specifications are fictional, and product images are AI-generated. Online payments, live email and cloud uploads are switched off.
           </p>
         </div>
       </div>
@@ -241,7 +243,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
             <NavLink to="/wishlist">
               Wishlist{wishlistItems.length > 0 && <b className="nav-count-dot" aria-label={`${wishlistItems.length} saved`}>{wishlistItems.length}</b>}
             </NavLink>
-            {session?.user?.role === "admin" && <NavLink to="/admin/analytics">Admin</NavLink>}
+            {session?.user?.role === "admin" && <NavLink to="/admin">Admin</NavLink>}
           </DesktopNav>
 
           <div className="topbar-actions">
@@ -285,7 +287,7 @@ function Layout({ children, chatOpen, setChatOpen }) {
               <NavLink to="/orders" onClick={() => setMobileMenuOpen(false)}>Orders</NavLink>
               <NavLink to="/account" onClick={() => setMobileMenuOpen(false)}>Account</NavLink>
               {session?.user?.role === "admin" && (
-                <NavLink to="/admin/analytics" onClick={() => setMobileMenuOpen(false)}>Admin Suite</NavLink>
+                <NavLink to="/admin" onClick={() => setMobileMenuOpen(false)}>Admin Suite</NavLink>
               )}
             </nav>
             <div className="mobile-nav-foot">
@@ -308,11 +310,15 @@ function Layout({ children, chatOpen, setChatOpen }) {
   );
 }
 
+// Three cards per row on wide screens, two below. The first card on the homepage is twice as wide.
+const CARD_SIZES = "(min-width: 1360px) 400px, (min-width: 901px) 30vw, 46vw";
+const LARGE_CARD_SIZES = "(min-width: 1360px) 820px, (min-width: 901px) 61vw, 46vw";
+
 /** Search explains itself in engine terms; shoppers get plain words. */
 const PLAIN_REASONS = { "Typo-tolerant match": "Close to your search", "Semantic intent match": "Related to your search" };
 const plainReason = (text) => PLAIN_REASONS[text] || text;
 
-function ProductCard({ product, reason, onQuickView, priority = false }) {
+function ProductCard({ product, reason, onQuickView, priority = false, large = false }) {
   const { add } = useCart();
   const { toggle, has } = useWishlist();
   const { toggle: toggleCompare, has: isComparing } = useCompare();
@@ -334,6 +340,11 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
 
   function handleAdd() {
     if (outOfStock) return;
+    if (hasOptions(product)) {
+      if (onQuickView) onQuickView(product);
+      else navigate(productPath);
+      return;
+    }
     add(product);
     flyToCart(photoRef.current);
     toast.success(`Added ${product.name} to cart`);
@@ -362,13 +373,13 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
         <Link
           to={productPath}
           onClick={open}
-          className={`product-image ${primaryImg ? "has-photo" : getProductTone(product)}`}
+          className={`product-image ${primaryImg || isWaitingForImages(product) ? "has-photo" : getProductTone(product)}`}
         >
           {primaryImg ? (
             <>
               <img
                 ref={photoRef}
-                src={primaryImg.url}
+                {...responsiveImage(primaryImg, large ? LARGE_CARD_SIZES : CARD_SIZES)}
                 alt={primaryImg.alt || product.name}
                 width="800"
                 height="800"
@@ -379,7 +390,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
               />
               {secondaryImg && (
                 <img
-                  src={secondaryImg.url}
+                  {...responsiveImage(secondaryImg, large ? LARGE_CARD_SIZES : CARD_SIZES)}
                   alt=""
                   aria-hidden="true"
                   className="product-photo secondary"
@@ -388,6 +399,8 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
                 />
               )}
             </>
+          ) : isWaitingForImages(product) ? (
+            <ImagePlaceholder name={product.name} />
           ) : (
             <>
               <span>{product.category}</span>
@@ -436,7 +449,7 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
           <Link to={productPath} onClick={open}>
             <h3>{product.name}</h3>
           </Link>
-          <p className="product-cat">{outOfStock ? "Out of stock" : product.category}</p>
+          <p className="product-cat">{outOfStock ? "Out of stock" : product.familyName || product.category}</p>
           {product.ratingCount > 0 && (
             <p className="rating-inline">
               <IconStar size={12} filled />
@@ -447,21 +460,24 @@ function ProductCard({ product, reason, onQuickView, priority = false }) {
           <button
             type="button"
             className={`compare-toggle ${isComparing(product.id) ? "active" : ""}`}
-            onClick={() => toggleCompare(product)}
+            onClick={() => {
+              toggleCompare(product);
+              if (!isComparing(product.id)) flyToTray(photoRef.current, product.id);
+            }}
           >
             {isComparing(product.id) ? "Comparing" : "+ Compare"}
           </button>
         </div>
 
         <div className="product-price">
-          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+          <strong>{priceLabel(product)}</strong>
           <button
             type="button"
             className={`add-btn ${addedPulse ? "is-added" : ""}`}
             onClick={handleAdd}
             disabled={outOfStock}
           >
-            {outOfStock ? "Sold out" : addedPulse ? "Added" : "Add"}
+            {outOfStock ? "Sold out" : hasOptions(product) ? "Options" : addedPulse ? "Added" : "Add"}
           </button>
         </div>
       </div>
@@ -508,6 +524,33 @@ function ProductSkeletonGrid({ count = 6 }) {
   );
 }
 
+/** The picture follows the cursor by a few pixels inside its frame, like looking through a window. */
+function DepartmentCard({ category }) {
+  const { reduced } = useMotion();
+  const frameRef = useRef(null);
+  function look(event) {
+    if (reduced || event.pointerType !== "mouse") return;
+    const box = frameRef.current.getBoundingClientRect();
+    frameRef.current.style.setProperty("--look-x", (0.5 - (event.clientX - box.left) / box.width).toFixed(3));
+    frameRef.current.style.setProperty("--look-y", (0.5 - (event.clientY - box.top) / box.height).toFixed(3));
+  }
+  function rest() {
+    frameRef.current.style.removeProperty("--look-x");
+    frameRef.current.style.removeProperty("--look-y");
+  }
+  return (
+    <Link to={`/products?category=${encodeURIComponent(category.name)}`} className="category-card" onPointerMove={look} onPointerLeave={rest}>
+      <span className="category-card-frame" ref={frameRef}>
+        {category.image && <img src={category.image} alt={category.name} loading="lazy" />}
+      </span>
+      <div className="category-card-overlay">
+        <strong>{category.name}</strong>
+        <span>{category.count} item{category.count === 1 ? "" : "s"}</span>
+      </div>
+    </Link>
+  );
+}
+
 function Home({ onOpenChat, onQuickView }) {
   const { items, loading, error } = useProducts();
   const { session } = useAuth();
@@ -542,9 +585,17 @@ function Home({ onOpenChat, onQuickView }) {
   }, [items]);
 
   const featuredProduct = useMemo(
-    () => items.find((p) => String(p.name || "").toLowerCase().includes("headphones")) || null,
+    () => items.find((p) => modelKeyOf(p) === "studio-wireless-headphones") || null,
     [items]
   );
+  // Four different kinds of products get the large showcase; the grid below leads with the others.
+  const showcase = useMemo(() => pickShowcase(items, featuredProduct), [items, featuredProduct]);
+  const selected = useMemo(() => {
+    const shownAbove = new Set(showcase.map((p) => p.id));
+    const picks = pickFeatured(items, items.length);
+    return [...picks.filter((p) => !shownAbove.has(p.id) && !isWaitingForImages(p)), ...picks.filter((p) => shownAbove.has(p.id)), ...picks.filter(isWaitingForImages)].slice(0, 6);
+  }, [items, showcase]);
+
   return (
     <main className="home-main">
       <HomeStage product={featuredProduct} loading={loading} />
@@ -559,12 +610,14 @@ function Home({ onOpenChat, onQuickView }) {
           <ProductSkeletonGrid count={6} />
         ) : (
           <section className="product-grid is-editorial">
-            {items.slice(0, 6).map((product, idx) => (
-              <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
+            {selected.map((product, idx) => (
+              <ProductCard key={product.id} product={product} onQuickView={onQuickView} large={idx === 0} priority={idx < 3} />
             ))}
           </section>
         )}
       </section>
+
+      {showcase.length === 4 && <Showcase products={showcase} />}
 
       {categories.length > 0 && (
         <section className="home-section">
@@ -573,19 +626,7 @@ function Home({ onOpenChat, onQuickView }) {
             <Link to="/products">Browse the catalog</Link>
           </div>
           <div className="category-grid">
-            {categories.map((cat) => (
-              <Link
-                key={cat.name}
-                to={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="category-card"
-              >
-                {cat.image && <img src={cat.image} alt={cat.name} loading="lazy" />}
-                <div className="category-card-overlay">
-                  <strong>{cat.name}</strong>
-                  <span>{cat.count} item{cat.count === 1 ? "" : "s"}</span>
-                </div>
-              </Link>
-            ))}
+            {categories.map((cat) => <DepartmentCard key={cat.name} category={cat} />)}
           </div>
         </section>
       )}
@@ -644,7 +685,12 @@ function Home({ onOpenChat, onQuickView }) {
 function Products({ onQuickView }) {
   const { items, loading, error } = useProducts();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { replace: compareThese } = useCompare();
   const initialCat = new URLSearchParams(location.search).get("category") || "All";
+  const [family, setFamily] = useState(() => new URLSearchParams(location.search).get("family") || "");
+  const [budget, setBudget] = useState("");
+  const [shown, setShown] = useState(PAGE_SIZE);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(initialCat);
   const [sortBy, setSortBy] = useState("featured");
@@ -659,11 +705,21 @@ function Products({ onQuickView }) {
   const gridRef = useGridFlip(reduced);
 
   const categories = ["All", ...new Set(items.map((item) => item.category))];
+  const families = [...new Map(items.filter((p) => p.family && (category === "All" || p.category === category)).map((p) => [p.family, p.familyName])).entries()];
+
+  function changeCategory(next) {
+    setCategory(next);
+    if (next !== "All" && !items.some((p) => p.family === family && p.category === next)) setFamily("");
+  }
+
+  // A new question starts at the top of the list again.
+  useEffect(() => setShown(PAGE_SIZE), [query, category, family, budget, sortBy, inStockOnly]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const paramCat = params.get("category");
     if (paramCat) setCategory(paramCat);
+    if (params.has("family")) setFamily(params.get("family"));
     if (params.get("focus") === "search") {
       searchInputRef.current?.focus();
     }
@@ -681,7 +737,7 @@ function Products({ onQuickView }) {
     setSearching(true);
     const timer = setTimeout(() => {
       productsApi
-        .search({ q: trimmed, category })
+        .search({ q: trimmed, category, family })
         .then((res) => {
           if (reqIdRef.current !== thisReq) return;
           setSmartResult(res);
@@ -699,24 +755,43 @@ function Products({ onQuickView }) {
         });
     }, 220);
     return () => clearTimeout(timer);
-  }, [query, category]);
+  }, [query, category, family]);
 
   const filtered = useMemo(() => {
     let base = smartResult
       ? smartResult.results
-      : items.filter((item) => category === "All" || item.category === category);
+      : items.filter((item) => (category === "All" || item.category === category) && (!family || item.family === family));
+    if (budget) base = base.filter((item) => item.price <= Number(budget));
     if (inStockOnly) {
       base = base.filter((item) => !Number.isFinite(item.stock) || item.stock > 0);
     }
+    if (sortBy === "featured" && !smartResult) return pickFeatured(base, base.length);
     if (sortBy === "price-asc") return [...base].sort((a, b) => a.price - b.price);
     if (sortBy === "price-desc") return [...base].sort((a, b) => b.price - a.price);
     if (sortBy === "name") return [...base].sort((a, b) => a.name.localeCompare(b.name));
     return base;
-  }, [items, smartResult, category, sortBy, inStockOnly]);
+  }, [items, smartResult, category, family, budget, sortBy, inStockOnly]);
+
+  // Offer a comparison when a search found several products of one kind.
+  const comparable = smartResult && filtered[0]?.family ? filtered.filter((p) => p.family === filtered[0].family).slice(0, 4) : [];
+
+  const firstNewRef = useRef(null);
+  function showMore() {
+    firstNewRef.current = shown;
+    setShown((n) => n + PAGE_SIZE);
+  }
+  // Keyboard and screen reader users continue at the first new product.
+  useEffect(() => {
+    if (firstNewRef.current === null) return;
+    gridRef.current?.children[firstNewRef.current]?.querySelector(".product-meta a")?.focus({ preventScroll: true });
+    firstNewRef.current = null;
+  }, [shown, gridRef]);
 
   function resetAll() {
     setQuery("");
     setCategory("All");
+    setFamily("");
+    setBudget("");
     setSortBy("featured");
     setInStockOnly(false);
   }
@@ -726,7 +801,7 @@ function Products({ onQuickView }) {
     try { localStorage.removeItem("shopwise-searches"); } catch { /* ignore */ }
   }
 
-  const hasActiveFilters = Boolean(query.trim() || category !== "All" || sortBy !== "featured" || inStockOnly);
+  const hasActiveFilters = Boolean(query.trim() || category !== "All" || family || budget || sortBy !== "featured" || inStockOnly);
 
   return (
     <main className="page">
@@ -760,10 +835,18 @@ function Products({ onQuickView }) {
             </button>
           )}
         </div>
-        <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category">
+        <select value={category} onChange={(event) => changeCategory(event.target.value)} aria-label="Filter by category">
           {categories.map((item) => (
             <option key={item}>{item}</option>
           ))}
+        </select>
+        <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label="Filter by type" disabled={families.length < 2}>
+          <option value="">All types</option>
+          {families.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
+        <select value={budget} onChange={(event) => setBudget(event.target.value)} aria-label="Filter by budget">
+          <option value="">Any price</option>
+          {BUDGETS.map((n) => <option key={n} value={n}>Up to ₹{n.toLocaleString("en-IN")}</option>)}
         </select>
         <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort products">
           <option value="featured">Featured</option>
@@ -780,7 +863,7 @@ function Products({ onQuickView }) {
       {!query.trim() && (
         <div className="search-suggestions-bar">
           <span className="suggest-label">Try:</span>
-          {POPULAR_SEARCHES.map((s) => (
+          {SUGGESTED_SEARCHES.map((s) => (
             <button key={s} type="button" className="suggest-chip" onClick={() => setQuery(s)}>
               {s}
             </button>
@@ -801,9 +884,9 @@ function Products({ onQuickView }) {
 
       {smartResult && !searching && (
         <div className="search-meta">
-          {smartResult.interpreted?.category && (
-            <span className="match-chip">{smartResult.interpreted.category}</span>
-          )}
+          {smartResult.interpreted?.labels?.length > 0
+            ? smartResult.interpreted.labels.map((label) => <span className="match-chip" key={label}>{label}</span>)
+            : smartResult.interpreted?.category && <span className="match-chip">{smartResult.interpreted.category}</span>}
           {smartResult.interpreted?.maxPrice !== null && (
             <span className="match-chip">Under ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
           )}
@@ -814,11 +897,21 @@ function Products({ onQuickView }) {
             <span className="match-chip">{smartResult.interpreted.budgetIntent}</span>
           )}
           {!smartResult.interpreted?.category &&
+            !smartResult.interpreted?.labels?.length &&
             smartResult.interpreted?.maxPrice === null &&
             smartResult.interpreted?.minPrice === null &&
             !smartResult.interpreted?.budgetIntent && (
               <span className="match-chip">{filtered.length} matching item{filtered.length === 1 ? "" : "s"}</span>
             )}
+          {comparable.length > 1 && (
+            <button
+              type="button"
+              className={smartResult.interpreted?.compareIntent ? "button compare-go" : "text-button"}
+              onClick={() => { compareThese(comparable); navigate("/compare"); }}
+            >
+              Compare {comparable.length === filtered.length ? `these ${comparable.length}` : `the first ${comparable.length} ${comparable[0].familyName.toLowerCase()}`}
+            </button>
+          )}
           <button type="button" className="text-button" onClick={resetAll}>Clear</button>
         </div>
       )}
@@ -826,6 +919,8 @@ function Products({ onQuickView }) {
       {!smartResult && hasActiveFilters && (
         <div className="filter-meta">
           {category !== "All" && <span className="match-chip">{category}</span>}
+          {family && <span className="match-chip">{items.find((p) => p.family === family)?.familyName || family}</span>}
+          {budget && <span className="match-chip">Up to ₹{Number(budget).toLocaleString("en-IN")}</span>}
           {inStockOnly && <span className="match-chip">In stock</span>}
           <button type="button" className="text-button" onClick={resetAll}>Clear filters</button>
         </div>
@@ -835,11 +930,21 @@ function Products({ onQuickView }) {
       {loading || searching ? (
         <ProductSkeletonGrid count={6} />
       ) : filtered.length ? (
-        <section ref={gridRef} className="product-grid">
-          {filtered.map((product, idx) => (
-            <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
-          ))}
-        </section>
+        <>
+          <section ref={gridRef} className="product-grid">
+            {filtered.slice(0, shown).map((product, idx) => (
+              <ProductCard key={product.id} product={product} onQuickView={onQuickView} priority={idx < 3} />
+            ))}
+          </section>
+          {filtered.length > shown && (
+            <div className="show-more">
+              <p>{shown} of {filtered.length} products</p>
+              <button type="button" className="button-secondary" onClick={showMore}>
+                Show {Math.min(PAGE_SIZE, filtered.length - shown)} more
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="empty-card">
           <div className="empty-icon-circle"><IconSearch size={24} /></div>
@@ -867,6 +972,8 @@ function Products({ onQuickView }) {
 function Cart() {
   const { items, cartError, updateQuantity, remove, clear } = useCart();
   const toast = useToast();
+  const { reduced } = useMotion();
+  const listRef = useGridFlip(reduced);
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   return (
     <main className="page">
@@ -884,17 +991,17 @@ function Cart() {
           <h1>Your cart</h1>
           {cartError && <p className="form-error">{cartError}</p>}
           <div className="cart-layout">
-            <div className="cart-list">
+            <div className="cart-list" ref={listRef}>
               {items.map((item) => {
                 const img = getPrimaryImage(item);
                 return (
-                  <div className="cart-row" key={item.id}>
+                  <div className="cart-row" key={item.id} data-flip-id={item.id}>
                     <div className="cart-item-info">
-                      <Link to={`/products/${item.id}`} className="cart-thumb">
+                      <Link to={`/products/${item.productId || item.id}`} className="cart-thumb">
                         {img ? <img src={img.url} alt={item.name} /> : <div className={`thumb-fallback ${getProductTone(item)}`} />}
                       </Link>
                       <div>
-                        <Link to={`/products/${item.id}`} className="cart-item-title">{item.name}</Link>
+                        <Link to={`/products/${item.productId || item.id}`} className="cart-item-title">{lineName(item)}</Link>
                         <small className="product-cat">{item.category} · ₹{item.price.toLocaleString("en-IN")} each</small>
                       </div>
                     </div>
@@ -902,25 +1009,25 @@ function Cart() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        aria-label={`Decrease quantity for ${item.name}`}
+                        aria-label={`Decrease quantity for ${lineName(item)}`}
                       >
                         -
                       </button>
-                      {item.quantity}
+                      <RollingNumber value={item.quantity} />
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        aria-label={`Increase quantity for ${item.name}`}
+                        aria-label={`Increase quantity for ${lineName(item)}`}
                       >
                         +
                       </button>
                     </span>
-                    <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
+                    <strong><RollingNumber value={item.price * item.quantity} money /></strong>
                     <button
                       type="button"
                       onClick={() => {
                         remove(item.id);
-                        toast.info(`Removed ${item.name} from cart`);
+                        toast.info(`Removed ${lineName(item)} from cart`);
                       }}
                     >
                       Remove
@@ -934,7 +1041,7 @@ function Cart() {
               <h2>Order summary</h2>
               <div className="cart-total">
                 <span>Subtotal</span>
-                <strong>₹{total.toLocaleString("en-IN")}</strong>
+                <strong><RollingNumber value={total} money /></strong>
               </div>
               <p className="drawer-note">Add a coupon at checkout. We confirm the final total there.</p>
               <Link className="button w-full" to="/checkout">
@@ -964,7 +1071,7 @@ function Wishlist({ onQuickView }) {
             <div className="wishlist-tile-wrap" key={product.id}>
               <ProductCard product={product} reason="" onQuickView={onQuickView} />
               <div className="wishlist-actions-row">
-                <button
+                {hasOptions(product) ? <Link className="button-secondary flex-1" to={`/products/${product.id}`}>Choose an option</Link> : <button
                   type="button"
                   className="button-secondary flex-1"
                   onClick={() => {
@@ -975,7 +1082,7 @@ function Wishlist({ onQuickView }) {
                   disabled={Number.isFinite(product.stock) && product.stock < 1}
                 >
                   Move to cart
-                </button>
+                </button>}
                 <button
                   type="button"
                   className="icon-btn"
@@ -1051,7 +1158,7 @@ function Checkout() {
       const result = await couponsApi.validate(
         session.token,
         code,
-        items.map((item) => ({ product: String(item.id), quantity: item.quantity }))
+        items.map(orderLine)
       );
       setAppliedCoupon(result);
       toast.success(`Coupon ${result.code} applied`);
@@ -1099,7 +1206,7 @@ function Checkout() {
       let activeOrderId = pendingOrderId;
       if (!activeOrderId) {
         const order = await orderApi.create(session.token, {
-          items: items.map((item) => ({ product: String(item.id), quantity: item.quantity })),
+          items: items.map(orderLine),
           shippingAddress: form,
           paymentMethod: paymentsEnabled ? "online" : "cod",
           ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {})
@@ -1287,7 +1394,7 @@ function Checkout() {
                   <div className="checkout-item-row" key={item.id}>
                     {img && <img src={img.url} alt={item.name} className="checkout-thumb" />}
                     <div>
-                      <strong>{item.name}</strong>
+                      <strong>{lineName(item)}</strong>
                       <small>Qty {item.quantity}</small>
                     </div>
                     <span>₹{(item.price * item.quantity).toLocaleString("en-IN")}</span>
@@ -1381,66 +1488,6 @@ function OrderHistory() {
   );
 }
 
-function Admin() {
-  const { session } = useAuth();
-  const [form, setForm] = useState({ name: "", category: "", price: "", stock: "", description: "" });
-  const [message, setMessage] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  if (!session || session.user.role !== "admin") {
-    return (
-      <main className="page empty-card">
-        <p className="eyebrow">Admin</p>
-        <h1>Admin access required.</h1>
-        <Link className="button" to="/">Back home <IconArrowRight size={16} /></Link>
-      </main>
-    );
-  }
-
-  return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="page auth-page">
-        <p className="eyebrow">Catalog management</p>
-        <h1>Add a product</h1>
-        <form
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (saving) return;
-            setSaving(true);
-            setMessage("");
-            try {
-              await productsApi.create(session.token, {
-                ...form,
-                price: Number(form.price),
-                stock: Number(form.stock)
-              });
-              setForm({ name: "", category: "", price: "", stock: "", description: "" });
-              setMessage("Product created successfully.");
-            } catch (error) {
-              setMessage(error.message);
-            } finally {
-              setSaving(false);
-            }
-          }}
-        >
-          <label>Name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
-          <label>Category<input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required /></label>
-          <label>Price<input type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></label>
-          <label>Stock<input type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></label>
-          <label>Description<input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-          {message && (
-            <p className={message.includes("successfully") ? "success-message" : "form-error"}>{message}</p>
-          )}
-          <button className="button" type="submit" disabled={saving}>
-            {saving ? "Creating…" : "Create product"} <IconArrowRight size={16} />
-          </button>
-        </form>
-      </main>
-    </div>
-  );
-}
-
 function Account() {
   const { session, signIn, signUp, signOut } = useAuth();
   const toast = useToast();
@@ -1494,7 +1541,7 @@ function Account() {
           <Link className="profile-quick-card" to="/wishlist"><strong>Wishlist</strong><span>View & move saved essentials</span></Link>
           <Link className="profile-quick-card" to="/compare"><strong>Compare</strong><span>Side-by-side spec comparisons</span></Link>
           {session.user.role === "admin" && (
-            <Link className="profile-quick-card admin" to="/admin/analytics"><strong>Admin Suite</strong><span>Analytics, catalog, coupons & moderation</span></Link>
+            <Link className="profile-quick-card admin" to="/admin"><strong>Admin Suite</strong><span>Orders, products, stock and customers</span></Link>
           )}
         </div>
 
@@ -1651,13 +1698,22 @@ export default function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<OrderHistory />} />
           <Route path="/orders/:id" element={<OrderDetailsPage />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-          <Route path="/admin/catalog" element={<AdminCatalogPage />} />
-          <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/coupons" element={<AdminCouponsPage />} />
-          <Route path="/admin/reviews" element={<AdminReviewsPage />} />
-          <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="catalog" element={<AdminCatalogPage />} />
+            <Route path="catalog/new" element={<AdminProductFormPage key="new" />} />
+            <Route path="catalog/:id" element={<AdminProductFormPage />} />
+            <Route path="inventory" element={<AdminInventoryPage />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="orders/:id" element={<AdminOrderPage />} />
+            <Route path="customers" element={<AdminCustomersPage />} />
+            <Route path="customers/:id" element={<AdminCustomerPage />} />
+            <Route path="coupons" element={<AdminCouponsPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
+            <Route path="notifications" element={<AdminNotificationsPage />} />
+            <Route path="analytics" element={<AdminAnalyticsPage />} />
+            <Route path="activity" element={<AdminActivityPage />} />
+          </Route>
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account" element={<Account />} />

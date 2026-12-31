@@ -1,316 +1,133 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import AdminSidebar from "./AdminSidebar.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { productsApi, uploadsApi } from "../../services/api";
+import { useToast } from "../../context/ToastContext.jsx";
+import { priceLabel } from "../../utils/variants.js";
+import { useAdminApi, useAdminArea, useAdminData, useFilters, useSelection } from "./adminHooks.js";
+import { count, plural } from "./format.js";
+import { BulkBar, Dialog, Empty, Field, ListBody, PageHead, SearchBox, Select, Status, Thumb, Views } from "./ui.jsx";
 
-const emptyForm = { name: "", category: "", price: "", stock: "", description: "" };
+const DEFAULTS = { q: "", status: "", category: "", brand: "", family: "", stock: "", sort: "newest" };
+const VIEWS = [["", "All"], ["active", "Active"], ["draft", "Drafts"], ["archived", "Archived"]];
+const SORTS = [["newest", "Newest first"], ["oldest", "Oldest first"], ["name", "Name A to Z"], ["name-desc", "Name Z to A"], ["price-low", "Lowest price"], ["price-high", "Highest price"], ["stock-low", "Least stock"], ["stock-high", "Most stock"], ["best-selling", "Best selling"]];
+const stockOf = (p) => (p.stock < 1 ? "out" : p.stock <= (p.lowStockThreshold ?? 10) ? "low" : null);
 
 export default function AdminCatalogPage() {
-  const { session } = useAuth();
-  const [items, setItems] = useState([]);
-  const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState(emptyForm);
-  const [message, setMessage] = useState("");
-  const [removingId, setRemovingId] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [uploadStatus, setUploadStatus] = useState(null);
-  const [imageAlt, setImageAlt] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const [dragOver, setDragOver] = useState(false);
+  const api = useAdminApi();
+  const toast = useToast();
+  const { confirm, refreshTodo } = useAdminArea();
+  const { values, set, active, clear } = useFilters(DEFAULTS);
+  const list = useAdminData("/admin/products", values);
+  const { data: options } = useAdminData("/admin/products/options");
+  const selection = useSelection((list.data?.items || []).map((p) => p._id));
+  const [busy, setBusy] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [category, setCategory] = useState("");
 
-  useEffect(() => {
-    if (session?.user.role === "admin") {
-      productsApi.list().then(setItems).catch((error) => setMessage(error.message));
-      uploadsApi.status(session.token).then(setUploadStatus).catch(() => {});
+  async function run(work) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await work();
+      await list.reload();
+      refreshTodo();
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setBusy(false);
     }
-  }, [session]);
-
-  if (!session || session.user.role !== "admin") {
-    return (
-      <main className="page empty">
-        <p className="eyebrow">Admin</p>
-        <h1>Admin access required.</h1>
-        <Link className="button" to="/">
-          Back home
-        </Link>
-      </main>
-    );
   }
 
-  function startEditing(item) {
-    setEditing(item._id || item.id);
-    setForm({
-      name: item.name,
-      category: item.category,
-      price: item.price,
-      stock: item.stock,
-      description: item.description || ""
+  async function bulk(action, value) {
+    const ids = selection.ids;
+    if (action === "delete" && !(await confirm({
+      title: `Delete ${plural(ids.length, "product")}?`, danger: true, action: "Delete",
+      body: "Their images, reviews and stock are deleted too. This cannot be undone. Archive them instead to only take them off sale."
+    }))) return;
+    await run(async () => {
+      const { done, failed } = await api.send("POST", "/admin/products/bulk", { ids, action, value });
+      if (done.length) toast.success(`${plural(done.length, "product")} ${action === "delete" ? "deleted" : "updated"}`);
+      if (failed.length) toast.error(`${plural(failed.length, "product")} not changed. ${failed[0].name || ""}: ${failed[0].message}`);
+      selection.clear();
+      setMoving(false);
     });
-    setMessage("");
   }
 
-  async function save(event) {
-    event.preventDefault();
-    if (saving) return;
-    setSaving(true);
-    setMessage("");
-    try {
-      const updated = await productsApi.update(session.token, editing, {
-        ...form,
-        price: Number(form.price),
-        stock: Number(form.stock)
-      });
-      setItems((current) =>
-        current.map((item) => ((item._id || item.id) === editing ? updated : item))
-      );
-      setEditing(null);
-      setForm(emptyForm);
-      setMessage("Product updated successfully.");
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setSaving(false);
-    }
+  const setStatus = (product, status, done) => run(async () => {
+    await api.send("PATCH", `/admin/products/${product._id}/status`, { status });
+    toast.success(`${product.name} ${done}`);
+  });
+  const duplicate = (product) => run(async () => {
+    const copy = await api.send("POST", `/admin/products/${product._id}/duplicate`);
+    toast.success(`Created the draft ${copy.name}`);
+  });
+  async function remove(product) {
+    if (!(await confirm({
+      title: `Delete ${product.name}?`, danger: true, action: "Delete",
+      body: "Its images, reviews and stock are deleted too. This cannot be undone. Archive it instead to only take it off sale."
+    }))) return;
+    await run(async () => {
+      await api.send("DELETE", `/products/${product._id}`);
+      toast.success(`${product.name} deleted`);
+    });
   }
 
-  async function remove(id) {
-    if (!window.confirm("Delete this product from the catalog?")) return;
-    setRemovingId(id);
-    setMessage("");
-    try {
-      await productsApi.remove(session.token, id);
-      setItems((current) => current.filter((item) => (item._id || item.id) !== id));
-      setMessage("Product deleted successfully.");
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setRemovingId(null);
-    }
-  }
-
-  const editingProduct = editing ? items.find((i) => (i._id || i.id) === editing) : null;
-
-  async function handleImageFile(file) {
-    if (!file || !editing || uploading) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setMessage("Only JPEG, PNG, and WebP images are allowed.");
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage("Image exceeds the 2 MB maximum size.");
-      return;
-    }
-    setUploading(true);
-    setMessage("");
-    try {
-      const result = await uploadsApi.uploadProductImage(session.token, editing, file, {
-        alt: imageAlt.trim() || editingProduct?.name || "Product image"
-      });
-      setItems((current) =>
-        current.map((item) => ((item._id || item.id) === editing ? result.product : item))
-      );
-      setImageAlt("");
-      setMessage("Image uploaded successfully.");
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  async function handleSetPrimary(imageId) {
-    setMessage("");
-    try {
-      const updated = await uploadsApi.setPrimary(session.token, editing, imageId);
-      setItems((current) =>
-        current.map((item) => ((item._id || item.id) === editing ? updated : item))
-      );
-      setMessage("Primary image updated successfully.");
-    } catch (error) {
-      setMessage(error.message);
-    }
-  }
-
-  async function handleDeleteImage(imageId) {
-    if (!window.confirm("Remove this image from the product?")) return;
-    setMessage("");
-    try {
-      const updated = await uploadsApi.remove(session.token, editing, imageId);
-      setItems((current) =>
-        current.map((item) => ((item._id || item.id) === editing ? updated : item))
-      );
-      setMessage("Image removed successfully.");
-    } catch (error) {
-      setMessage(error.message);
-    }
-  }
+  const columns = [
+    { key: "name", head: "Product", main: true, cell: (p) => (
+      <div className="admin-product"><Thumb product={p} /><div>
+        <Link to={`/admin/catalog/${p._id}`}>{p.name}</Link>
+        <small>{[p.brand, p.colour, p.sku].filter(Boolean).join(" · ") || "No brand"}</small>
+      </div></div>
+    ) },
+    { key: "status", head: "Status", cell: (p) => <Status value={p.status} /> },
+    { key: "category", head: "Category", cell: (p) => p.category },
+    { key: "price", head: "Price", align: "end", cell: (p) => priceLabel(p) },
+    { key: "stock", head: "Stock", align: "end", cell: (p) => <span>{count(p.stock)}{p.variants?.length > 0 && <small> in {plural(p.variants.length, "option")}</small>} {stockOf(p) && <Status value={stockOf(p)} />}</span> },
+    { key: "actions", head: "Actions", hideHead: true, align: "end", cell: (p) => (
+      <div className="admin-row-actions">
+        <Link className="text-button" to={`/admin/catalog/${p._id}`} aria-label={`Edit ${p.name}`}>Edit</Link>
+        <button type="button" className="text-button" disabled={busy} onClick={() => duplicate(p)} aria-label={`Duplicate ${p.name}`}>Duplicate</button>
+        {p.status === "active"
+          ? <button type="button" className="text-button" disabled={busy} onClick={() => setStatus(p, "archived", "archived")} aria-label={`Archive ${p.name}`}>Archive</button>
+          : <button type="button" className="text-button" disabled={busy} onClick={() => setStatus(p, "active", "is on sale")} aria-label={`Publish ${p.name}`}>Publish</button>}
+        <button type="button" className="text-button is-danger" disabled={busy} onClick={() => remove(p)} aria-label={`Delete ${p.name}`}>Delete</button>
+      </div>
+    ) }
+  ];
+  const pick = (first, names = []) => [["", first], ...names.map((n) => [n, n])];
 
   return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <main className="page">
-        <p className="eyebrow">Catalog management</p>
-        <h1>Products</h1>
-        <div className="admin-links">
-        <Link className="button" to="/admin">
-          Add product
-        </Link>
-        <Link className="text-button" to="/admin/analytics">
-          Analytics
-        </Link>
-        <Link className="text-button" to="/admin/orders">
-          Manage orders
-        </Link>
-        <Link className="text-button" to="/admin/coupons">
-          Coupons
-        </Link>
-        <Link className="text-button" to="/admin/reviews">
-          Reviews
-        </Link>
-        <Link className="text-button" to="/admin/notifications">
-          Notifications
-        </Link>
+    <>
+      <PageHead title="Products"><Link className="button" to="/admin/catalog/new">Add product</Link></PageHead>
+      <Views label="Product status" value={values.status} onChange={(status) => set({ status })} views={VIEWS} counts={list.data?.counts} />
+      <div className="admin-filters">
+        <SearchBox label="Search name, brand, SKU or tag" value={values.q} onChange={(q) => set({ q })} />
+        <Select label="Category" value={values.category} onChange={(v) => set({ category: v })} options={pick("All categories", options?.categories)} />
+        <Select label="Brand" value={values.brand} onChange={(v) => set({ brand: v })} options={pick("All brands", options?.brands)} />
+        <Select label="Family" value={values.family} onChange={(v) => set({ family: v })} options={[["", "All families"], ...(options?.families || []).map((f) => [f.key, f.name])]} />
+        <Select label="Stock" value={values.stock} onChange={(v) => set({ stock: v })} options={[["", "Any stock"], ["ok", "In stock"], ["low", "Low stock"], ["out", "Out of stock"]]} />
+        <Select label="Sort products" value={values.sort} onChange={(v) => set({ sort: v })} options={SORTS} />
+        {active && <button type="button" className="text-button" onClick={clear}>Clear filters</button>}
       </div>
-      {message && (
-        <p className={message.includes("successfully") ? "success-message" : "form-error"}>
-          {message}
-        </p>
-      )}
-      {editing && (
-        <form className="admin-edit-form" onSubmit={save}>
-          <h2>Edit product</h2>
-          <label>
-            Name
-            <input
-              value={form.name}
-              onChange={(event) => setForm({ ...form, name: event.target.value })}
-              required
-            />
-          </label>
-          <label>
-            Category
-            <input
-              value={form.category}
-              onChange={(event) => setForm({ ...form, category: event.target.value })}
-              required
-            />
-          </label>
-          <label>
-            Price
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.price}
-              onChange={(event) => setForm({ ...form, price: event.target.value })}
-              required
-            />
-          </label>
-          <label>
-            Stock
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={form.stock}
-              onChange={(event) => setForm({ ...form, stock: event.target.value })}
-              required
-            />
-          </label>
-          <label>
-            Description
-            <input
-              value={form.description}
-              onChange={(event) => setForm({ ...form, description: event.target.value })}
-            />
-          </label>
-          <button className="button" type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
-          </button>
-          <button className="text-button" type="button" onClick={() => setEditing(null)}>
-            Cancel
-          </button>
-
-          <div className="image-manager">
-            <h3>Product images</h3>
-            <p className="order-reference">
-              Storage mode: <strong>{uploadStatus?.mode || "loading"}</strong> · JPEG, PNG, or WebP · Max 2 MB (SVG &amp; executables rejected server-side).
-            </p>
-            <label>
-              Image alt text (accessibility)
-              <input
-                value={imageAlt}
-                onChange={(e) => setImageAlt(e.target.value)}
-                placeholder="e.g. Side view of Studio Wireless Headphones"
-              />
-            </label>
-            <div
-              className={`upload-dropzone ${dragOver ? "dragover" : ""}`}
-              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-              onDragLeave={() => setDragOver(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragOver(false);
-                handleImageFile(e.dataTransfer.files?.[0]);
-              }}
-            >
-              <label className="upload-label">
-                <span>{uploading ? "Uploading image…" : "Drop an image here or click to choose file"}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-label="Upload product image"
-                  disabled={uploading || uploadStatus?.mode === "disabled"}
-                  onChange={(e) => {
-                    handleImageFile(e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            </div>
-            {editingProduct?.images?.length > 0 && (
-              <div className="admin-image-grid">
-                {editingProduct.images.map((img) => (
-                  <div className={`admin-image-card ${img.isPrimary ? "primary" : ""}`} key={img._id}>
-                    <img src={img.url} alt={img.alt || editingProduct.name} loading="lazy" />
-                    <div className="admin-image-actions">
-                      {img.isPrimary ? (
-                        <span className="match-chip">Primary</span>
-                      ) : (
-                        <button type="button" className="text-button" onClick={() => handleSetPrimary(img._id)}>
-                          Set primary
-                        </button>
-                      )}
-                      <button type="button" className="text-button" onClick={() => handleDeleteImage(img._id)}>
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+      <BulkBar selection={selection} noun={selection.ids.length === 1 ? "product" : "products"}>
+        <button type="button" className="preset-btn" disabled={busy} onClick={() => bulk("active")}>Publish</button>
+        <button type="button" className="preset-btn" disabled={busy} onClick={() => bulk("draft")}>Make draft</button>
+        <button type="button" className="preset-btn" disabled={busy} onClick={() => bulk("archived")}>Archive</button>
+        <button type="button" className="preset-btn" disabled={busy} onClick={() => { setCategory(""); setMoving(true); }}>Change category</button>
+        <button type="button" className="preset-btn is-danger" disabled={busy} onClick={() => bulk("delete")}>Delete</button>
+      </BulkBar>
+      <ListBody list={list} noun="products" caption="Products" columns={columns} rowKey={(p) => p._id} selection={selection} selectLabel={(p) => p.name}
+        filtered={active} onClear={clear} onPage={(page) => set({ page })}
+        empty={<Empty title="No products yet"><p>Add the first one to open the shop.</p><Link className="button" to="/admin/catalog/new">Add product</Link></Empty>} />
+      <Dialog open={moving} title={`Change the category of ${plural(selection.ids.length, "product")}`} onClose={() => setMoving(false)}>
+        <form onSubmit={(e) => { e.preventDefault(); bulk("category", category); }}>
+          <Field label="New category">{(p) => <input {...p} list="bulk-categories" value={category} onChange={(e) => setCategory(e.target.value)} maxLength={80} required />}</Field>
+          <datalist id="bulk-categories">{(options?.categories || []).map((c) => <option key={c} value={c} />)}</datalist>
+          <div className="admin-dialog-actions">
+            <button type="button" className="button-secondary" onClick={() => setMoving(false)}>Cancel</button>
+            <button type="submit" className="button" disabled={busy}>Change category</button>
           </div>
         </form>
-      )}
-      <div className="cart-list">
-        {items.map((item) => {
-          const id = item._id || item.id;
-          return (
-            <div className="cart-row" key={id}>
-              <span>
-                {item.name} · {item.category} · {item.stock} in stock
-              </span>
-              <strong>₹{item.price.toLocaleString("en-IN")}</strong>
-              <button onClick={() => startEditing(item)}>Edit</button>
-              <button onClick={() => remove(id)} disabled={removingId === id}>
-                {removingId === id ? "Deleting…" : "Delete"}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-      </main>
-    </div>
+      </Dialog>
+    </>
   );
 }

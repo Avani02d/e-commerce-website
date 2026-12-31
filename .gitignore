@@ -8,3 +8,6 @@ dist/
 .data/
 e2e/screenshots/
 server/uploads/
+assets/product-images/incoming/*
+!assets/product-images/incoming/README.md
+__pycache__/

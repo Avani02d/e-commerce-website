@@ -32,6 +32,11 @@ delete process.env.GOOGLE_CLIENT_ID;
 await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 });
 await mongoose.connection.syncIndexes();
 await Product.insertMany(seedProducts);
+// The catalog suite runs on all 32 products, added by the real seed code on top of the six above.
+if (targetScript.includes("catalog")) {
+  const { syncCatalog } = await import("../server/services/catalogSeed.js");
+  await syncCatalog({ apply: true, includeIncomplete: true });
+}
 
 const app = createApp({
   serveClientDist: true,

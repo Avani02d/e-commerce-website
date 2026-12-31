@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 import OpenAI from "openai";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
 import { buildComparisonMatrix } from "../services/comparisonService.js";
+import { familyOf } from "../services/familyService.js";
 import { searchProductsHybrid } from "../services/searchService.js";
 import { demoProducts } from "./productController.js";
 
@@ -9,7 +10,7 @@ const MAX_MESSAGE_LENGTH = 1000;
 const MAX_HISTORY_TURNS = 10;
 const MAX_HISTORY_ITEM_LENGTH = 500;
 
-const SUGGESTED_QUESTIONS = [
+export const SUGGESTED_QUESTIONS = [
   "Best headphones for studying under ₹2,000",
   "Affordable products for college students",
   "Compare sneakers and canvas tote",
@@ -38,10 +39,10 @@ function sanitizeHistory(rawHistory) {
 async function getCatalogSnapshot() {
   try {
     if (mongoose.connection.readyState === 1) {
-      const products = await Product.find()
-        .select("name category price stock description tags features specs ratingAverage ratingCount")
+      const products = await Product.find(ON_SALE)
+        .select("name category price stock description tags features specs attributes family demoSpecs ratingAverage ratingCount")
         .sort({ createdAt: -1 })
-        .limit(40)
+        .limit(100)
         .lean();
       if (products.length) return products;
     }
@@ -61,6 +62,17 @@ function toProductSummary(product) {
   };
 }
 
+/** Products named in full first, then the best search results, one per family when several are named. */
+export function pickForComparison(message, catalog) {
+  const lower = message.toLowerCase();
+  const named = catalog.filter((p) => lower.includes(p.name.toLowerCase()));
+  if (named.length >= 2) return named.slice(0, 4);
+  const { results, interpreted } = searchProductsHybrid(catalog, message);
+  const found = results.map((r) => r.product);
+  const picks = interpreted.families.length > 1 ? interpreted.families.map((f) => found.find((p) => familyOf(p) === f)).filter(Boolean) : found;
+  return [...new Set([...named, ...picks])].slice(0, 4);
+}
+
 function buildDemoAssistantResponse(message, catalog) {
   if (UNSAFE_ACTION_PATTERN.test(message)) {
     return {
@@ -73,11 +85,7 @@ function buildDemoAssistantResponse(message, catalog) {
 
   // Handle comparison intent directly against live catalog facts.
   if (/\bcompare\b/i.test(message)) {
-    const lower = message.toLowerCase();
-    const matched = catalog.filter((p) => {
-      const words = p.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 4);
-      return lower.includes(p.name.toLowerCase()) || words.some((w) => lower.includes(w));
-    });
+    const matched = pickForComparison(message, catalog);
     if (matched.length >= 2) {
       const matrix = buildComparisonMatrix(matched.slice(0, 4));
       return {

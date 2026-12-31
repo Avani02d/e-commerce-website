@@ -109,7 +109,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  Q["Query e.g. 'headphones under 2000'"] --> Parse["Extract category, min/max price, budget intent, inStock"]
+  Q["Query e.g. 'headphones under 2000'"] --> Parse["Extract category, min/max price, budget intent, inStock,<br/>family and requirements (v4.1.0)"]
   Parse --> Syn["Expand synonyms & concepts"]
   Syn --> Fuzzy["Token + Levenshtein/bigram scoring"]
   Fuzzy --> Filter["Apply hard budget/category/stock filters"]
@@ -134,7 +134,8 @@ flowchart TD
 flowchart LR
   Tray["CompareTray (2-4 IDs)"] --> API["POST /api/products/compare"]
   API --> Load["Fetch real MongoDB Product docs"]
-  Load --> Mode{"OPENAI_API_KEY set?"}
+  Load --> Family["Rows from the shared family,<br/>or only the values all families share (v4.1.0)"]
+  Family --> Mode{"OPENAI_API_KEY set?"}
   Mode -- "No" --> Det["Deterministic pros/cons & value summary"]
   Mode -- "Yes" --> LLM["Catalog-grounded summary (timeout + fallback)"]
   Det --> Table["ComparePage side-by-side table"]
@@ -289,8 +290,8 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  Page["Homepage: photograph, headline, price, actions"] --> Check{"768 px or wider, motion on,<br/>not a low-power or known slow device?"}
-  Check -->|"No"| Photo["Photograph stays"]
+  Page["Homepage: image, headline, price, actions"] --> Check{"768 px or wider, motion on,<br/>not a low-power or known slow device?"}
+  Check -->|"No"| Photo["Image stays"]
   Check -->|"Yes, once the page is quiet<br/>or on first scroll or pointer move"| Chunks["Load StageScene (GSAP) + prepareProduct (Three.js)"]
   Tab["Product page: '3D view' tab"] --> Viewer["Load ProductModelViewer + prepareProduct"]
   Chunks --> Prep["prepareProduct: short steps<br/>lighting, model, textures, parallel shader compile"]
@@ -304,3 +305,24 @@ flowchart TD
   Time -->|"Yes"| Show["Draw only when something changes"]
   Show --> Leave["Leave at any moment: cancellable() releases<br/>listeners, model, lights, renderer, context"]
 ```
+
+## 23. Product Families, Search and Comparison (`v4.1.0`)
+
+`server/data/families.js` lists what can be compared in each of the nine families: label, type, unit and, only where a difference helps every shopper, which direction is better. Four features read that one list, so they cannot disagree.
+
+```mermaid
+flowchart LR
+  Fam["families.js<br/>what each family can be compared by"] --> Seed["seed:products<br/>checks types, reports first"]
+  Fam --> Search["requirementParser<br/>'bags for a 16 inch laptop'"]
+  Fam --> Matrix["comparisonService<br/>rows, differences, priorities"]
+  Fam --> Page["Product page<br/>specifications"]
+  Cat["catalog.js<br/>32 fictional products"] --> Seed
+  Img["productImages.json<br/>written by the image import"] --> Seed
+  Seed -->|"all three images present"| DB[("products")]
+  Seed -->|"images missing"| Wait["Listed as waiting, not written"]
+```
+
+- **Search:** words become requirements such as `fits_up_to_in >= 16`. A product that lacks the value does not match. The answer says what was understood.
+- **Comparison:** the server returns a score per priority for every product. `rankByPriorities` in the browser averages the ones the shopper chose. With no choice there is no recommendation, and a missing value scores 0 and is marked as unknown.
+- **3D models:** `models.js` names a builder and its clickable points per product. Each builder is a separate 1 to 3 kB file, loaded only when its 3D view is opened.
+- **Product views:** counted by `POST /api/products/:id/view` once per visit, so reading a product no longer writes to the database.

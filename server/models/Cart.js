@@ -6,11 +6,13 @@ const cartSchema = new mongoose.Schema(
     items: [
       {
         product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
+        variant: { type: mongoose.Schema.Types.ObjectId, default: null },
         quantity: { type: Number, min: 1, default: 1 }
       }
     ]
   },
-  { timestamps: true }
+  // Overlapping changes are noticed instead of overwriting each other; cartRoutes.js repeats them.
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 export default mongoose.models.Cart || mongoose.model("Cart", cartSchema);

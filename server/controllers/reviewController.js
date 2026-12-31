@@ -1,7 +1,11 @@
 import mongoose from "mongoose";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
 import Review from "../models/Review.js";
+import User from "../models/User.js";
+import { recordAudit } from "../services/auditService.js";
+import { contains, oneOf, pageParams, pagination, textParam } from "../services/queryHelpers.js";
 import {
+  WAITING,
   derivePurchaseBadges,
   getRatingSummary,
   recalculateProductRating
@@ -94,7 +98,7 @@ export async function createReview(req, res) {
   if (!mongoose.isValidObjectId(productId)) {
     return res.status(400).json({ message: "Invalid product identifier" });
   }
-  const productExists = await Product.exists({ _id: productId });
+  const productExists = await Product.exists({ _id: productId, ...ON_SALE });
   if (!productExists) return res.status(404).json({ message: "Product not found" });
 
   const { data, error } = validateReviewPayload(req.body);
@@ -147,7 +151,8 @@ export async function updateReview(req, res) {
 
   const review = await Review.findOneAndUpdate(
     { _id: req.params.id, user: req.user.id },
-    { $set: data },
+    // New words need a new look by an administrator.
+    { $set: { ...data, moderatedAt: null, moderatedBy: null } },
     { returnDocument: "after", runValidators: true }
   ).populate("user", "name");
 
@@ -187,6 +192,9 @@ export async function deleteReview(req, res) {
   if (!review) return res.status(404).json({ message: "Review not found" });
 
   const summary = await recalculateProductRating(review.product);
+  if (review.user.toString() !== req.user.id) {
+    await recordAudit(req, { action: "review.delete", entityType: "review", entityId: review._id, summary: `Deleted the review "${review.title}"` });
+  }
   res.json({ deleted: true, summary });
 }
 
@@ -245,7 +253,7 @@ export async function moderateReview(req, res) {
 
   const review = await Review.findByIdAndUpdate(
     req.params.id,
-    { $set: { status: req.body.status } },
+    { $set: { status: req.body.status, moderatedAt: new Date(), moderatedBy: req.user.id } },
     { returnDocument: "after" }
   )
     .populate("user", "name email")
@@ -253,13 +261,70 @@ export async function moderateReview(req, res) {
 
   if (!review) return res.status(404).json({ message: "Review not found" });
 
-  await recalculateProductRating(review.product._id || review.product);
+  if (review.product) await recalculateProductRating(review.product._id);
+  await recordAudit(req, { action: "review.moderate", entityType: "review", entityId: review._id, summary: `Marked the review "${review.title}" as ${review.status}` });
   res.json({
     id: review._id.toString(),
     status: review.status,
+    moderatedAt: review.moderatedAt,
     rating: review.rating,
     title: review.title,
     user: review.user ? { id: review.user._id.toString(), name: review.user.name, email: review.user.email } : null,
     product: review.product ? { id: review.product._id.toString(), name: review.product.name } : null
   });
+}
+
+const REVIEW_STATUSES = ["published", "hidden", "flagged"];
+const REVIEW_SORTS = { newest: { createdAt: -1 }, oldest: { createdAt: 1 }, lowest: { rating: 1, createdAt: -1 }, highest: { rating: -1, createdAt: -1 } };
+
+export async function listAdminReviews(req, res) {
+  const query = req.query || {};
+  const paging = pageParams(query);
+  const and = [];
+  const rating = Number(oneOf(query.rating, ["1", "2", "3", "4", "5"], "0"));
+  if (rating) and.push({ rating });
+  const q = textParam(query.q);
+  if (q) {
+    const [users, products] = await Promise.all([
+      User.find({ $or: [{ name: contains(q) }, { email: contains(q) }] }).select("_id").limit(500).lean(),
+      Product.find({ name: contains(q) }).select("_id").limit(500).lean()
+    ]);
+    and.push({ $or: [{ title: contains(q) }, { body: contains(q) }, { user: { $in: users.map((u) => u._id) } }, { product: { $in: products.map((p) => p._id) } }] });
+  }
+  const views = { all: {}, waiting: WAITING, ...Object.fromEntries(REVIEW_STATUSES.map((status) => [status, { status }])) };
+  const where = (view) => ({ $and: [{}, ...and, views[view]] });
+  const view = oneOf(query.view, Object.keys(views), "all");
+  const [items, total, ...counts] = await Promise.all([
+    Review.find(where(view)).populate("user", "name email").populate("product", "name")
+      .sort(REVIEW_SORTS[oneOf(query.sort, Object.keys(REVIEW_SORTS), "newest")]).skip(paging.skip).limit(paging.limit).lean(),
+    Review.countDocuments(where(view)),
+    ...Object.keys(views).map((key) => Review.countDocuments(where(key)))
+  ]);
+  res.json({
+    items: items.map(({ _id, ...r }) => ({ ...r, id: String(_id) })),
+    pagination: pagination(paging, total),
+    counts: Object.fromEntries(Object.keys(views).map((key, i) => [key, counts[i]]))
+  });
+}
+
+export async function bulkReviews(req, res) {
+  const { ids, action } = req.body || {};
+  if (!Array.isArray(ids) || !ids.length || ids.length > 100 || ids.some((id) => typeof id !== "string" || !mongoose.isValidObjectId(id))) {
+    return res.status(400).json({ message: "Select between 1 and 100 reviews" });
+  }
+  if (![...REVIEW_STATUSES, "delete"].includes(action)) return res.status(400).json({ message: "Unknown bulk action" });
+  const filter = { _id: { $in: ids } };
+  const products = await Review.distinct("product", filter);
+  const count = action === "delete"
+    ? (await Review.deleteMany(filter)).deletedCount
+    : (await Review.updateMany(filter, { $set: { status: action, moderatedAt: new Date(), moderatedBy: req.user.id } })).matchedCount;
+  for (const product of products) await recalculateProductRating(product);
+  if (count) {
+    const what = count === 1 ? "1 review" : `${count} reviews`;
+    await recordAudit(req, {
+      action: action === "delete" ? "review.delete" : "review.moderate", entityType: "review",
+      summary: action === "delete" ? `Deleted ${what}` : `Marked ${what} as ${action}`
+    });
+  }
+  res.json({ count });
 }

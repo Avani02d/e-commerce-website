@@ -1,0 +1,387 @@
+{
+  "canvas-low-sneakers": [
+    {
+      "file": "canvas-low-sneakers-1",
+      "view": "studio",
+      "alt": "Canvas Low Sneakers in cream",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "52e11db362f00669c57d547979d92a2869a37bdb3763df2607f36b9aff17e220"
+    },
+    {
+      "file": "canvas-low-sneakers-2",
+      "view": "detail",
+      "alt": "Close-up of the laces, eyelets and canvas weave",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "74c7e5b41d60b9eb1cd9db9cd5fb9a177f09936c92e5c6ea315173cbd580341d"
+    },
+    {
+      "file": "canvas-low-sneakers-3",
+      "view": "lifestyle",
+      "alt": "Canvas Low Sneakers on stone steps",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "e9ca06ae26225759749b73520a14008fd6f233011a975adeccc9b7557eb89b71"
+    }
+  ],
+  "commuter-backpack": [
+    {
+      "file": "commuter-backpack-1",
+      "view": "studio",
+      "alt": "Commuter Backpack in graphite with copper zip pullers, standing upright",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "21da832204b0f1d316456c85354624053871aab34190a2fb5d24ebe1a6b3817b"
+    },
+    {
+      "file": "commuter-backpack-2",
+      "view": "detail",
+      "alt": "Close-up of the backpack's zips, copper pullers and woven fabric",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "762114e8a3f5df2005a6c9e0d2d72374659f12b59a1ec521f52bc780ac897376"
+    },
+    {
+      "file": "commuter-backpack-3",
+      "view": "lifestyle",
+      "alt": "Commuter Backpack on a wooden bench in a bright hallway",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "7eda1dee55a9f0fedf7c8fe050f39deabc13bb88f50becb4faf685336f4e7d7e"
+    }
+  ],
+  "everyday-quiet-earbuds": [
+    {
+      "file": "everyday-quiet-earbuds-1",
+      "view": "studio",
+      "alt": "Everyday Quiet Earbuds in their open graphite case",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "c63a33bcec0b4ceb563ed38b68a61984ec8bcc925ca59dacf07843a9bccd1353"
+    },
+    {
+      "file": "everyday-quiet-earbuds-2",
+      "view": "detail",
+      "alt": "Both earbuds showing the tips and short stems",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "e51f83f67756d75d31154740e39e5799ff7a27474df9cf4c986265778628abac"
+    },
+    {
+      "file": "everyday-quiet-earbuds-3",
+      "view": "lifestyle",
+      "alt": "Everyday Quiet Earbuds on a train table by the window",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "b7021bbffa0393b3a5de4c959adce5b2ec94fcd64734ff6b63f15abbbb014160"
+    }
+  ],
+  "insulated-travel-tumbler": [
+    {
+      "file": "insulated-travel-tumbler-1",
+      "view": "studio",
+      "alt": "Insulated Travel Tumbler in graphite with a copper ring, standing upright",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "e9fc69d6fb1248406b9517db4d302e98d70a7f7d8d12cdc2802d21fde9863898"
+    },
+    {
+      "file": "insulated-travel-tumbler-2",
+      "view": "detail",
+      "alt": "Close-up of the tumbler lid with its sliding opening and copper ring",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "f648de0585b5c604e94ac843183e31beaf7d588d0cc8ca5d5df02413a5f87519"
+    },
+    {
+      "file": "insulated-travel-tumbler-3",
+      "view": "lifestyle",
+      "alt": "Insulated Travel Tumbler on an oak table beside a notebook in morning light",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "921cfd151de2b5987a9d28c17b7def07554393ad786e6c56796264d434d89c5f"
+    }
+  ],
+  "listening-room-headphones": [
+    {
+      "file": "listening-room-headphones-1",
+      "view": "studio",
+      "alt": "Listening Room Headphones in black with walnut-look ear cups",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "b804f455207567c534a3f8004775eeb1d98c31ab823bb365a0057726a808630e"
+    },
+    {
+      "file": "listening-room-headphones-2",
+      "view": "detail",
+      "alt": "Close-up of the walnut-look ear cup with the cable plugged in",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "c220cc18b13eac9f16df69ff1ac4857e2de4b11f7b9ac81d3b2be2fad33d1413"
+    },
+    {
+      "file": "listening-room-headphones-3",
+      "view": "lifestyle",
+      "alt": "Listening Room Headphones on the arm of a linen chair",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "4617f113aa507c6139db80b2d20ef6503ff40a375a2c858426bb12710f7bc591"
+    }
+  ],
+  "long-arm-task-lamp": [
+    {
+      "file": "long-arm-task-lamp-1",
+      "view": "studio",
+      "alt": "Long-Arm Task Lamp in graphite with copper joints",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "7effa7de41e510a0dd5fd5831e1ec99467ea17e928501ba1ded911a942b44e47"
+    },
+    {
+      "file": "long-arm-task-lamp-2",
+      "view": "detail",
+      "alt": "Close-up of the dial on the lamp base",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "9595f9a8f3e15c18c48a7727ef84910da1150a2549dce369585cc7c3be1a712d"
+    },
+    {
+      "file": "long-arm-task-lamp-3",
+      "view": "lifestyle",
+      "alt": "Long-Arm Task Lamp over a drawing table",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "e28f7e8d6532ae7e490575b89381b5afc7018e7dc363e176376dec7594e98312"
+    }
+  ],
+  "palm-bluetooth-speaker": [
+    {
+      "file": "palm-bluetooth-speaker-1",
+      "view": "studio",
+      "alt": "Palm Bluetooth Speaker in clay with a woven front and cord loop",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "b05f7b74131589675629d9016d6505c640014670c32ad713749b05b280246672"
+    },
+    {
+      "file": "palm-bluetooth-speaker-2",
+      "view": "detail",
+      "alt": "Close-up of the speaker's three buttons and woven fabric",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "5747c9913d7d3ec25b03e54e147d17bedf2f9bc49b1f44b417f0d9b5bae79bac"
+    },
+    {
+      "file": "palm-bluetooth-speaker-3",
+      "view": "lifestyle",
+      "alt": "Palm Bluetooth Speaker on a kitchen shelf",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "7a0d1ef79aa381a733c6b6b893f40ef25b7d2af130cfdd015d3c9fa3d76b1852"
+    }
+  ],
+  "pocket-wireless-earbuds": [
+    {
+      "file": "pocket-wireless-earbuds-1",
+      "view": "studio",
+      "alt": "Pocket Wireless Earbuds in their open stone grey case",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "77f48676ea13ed2c482436bc39af9c0192e9ac10afe19c0acc6137c7b87881a2"
+    },
+    {
+      "file": "pocket-wireless-earbuds-2",
+      "view": "detail",
+      "alt": "Both earbuds beside the closed case",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "af0441a9cb6700c8ffabb4d7dca23fb6f948fec45673a5d7f5671e51ccc7779b"
+    },
+    {
+      "file": "pocket-wireless-earbuds-3",
+      "view": "lifestyle",
+      "alt": "The small earbud case beside keys and a coin",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "a962f813bff57ec2ac33fcbc17d892645403950dd9212e2e98369a3d90644b51"
+    }
+  ],
+  "shelf-bluetooth-speaker": [
+    {
+      "file": "shelf-bluetooth-speaker-1",
+      "view": "studio",
+      "alt": "Shelf Bluetooth Speaker with an oak-look body and stone grey fabric",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "625e4e2a70bd62067e43a9cb4979b5095fa6e0508c88f2f268e9790f3a4f3a57"
+    },
+    {
+      "file": "shelf-bluetooth-speaker-2",
+      "view": "detail",
+      "alt": "Close-up of the volume dial and wood grain",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "98cc22f07bca86d505f0cec8b210ff1d0c691550a76288ec3c6a9d761b5efb9d"
+    },
+    {
+      "file": "shelf-bluetooth-speaker-3",
+      "view": "lifestyle",
+      "alt": "Shelf Bluetooth Speaker beside linen-bound books",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "a8271ab03e6b2b3591a2c4e8ef0f6bee32e662b585e5a49edce240afff82854e"
+    }
+  ],
+  "trail-grip-sneakers": [
+    {
+      "file": "trail-grip-sneakers-1",
+      "view": "studio",
+      "alt": "Trail Grip Sneakers in olive with charcoal soles and copper heel loops",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "570c55302e9cef885ee5284493d20b6b02b05522d7a747934859ab60c984d92f"
+    },
+    {
+      "file": "trail-grip-sneakers-2",
+      "view": "detail",
+      "alt": "Sole of a Trail Grip Sneaker with deep V-shaped rubber lugs",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "f175d6bbc460dfcf14122d1b896937c9d6ed4f728c038e2f4d11b90a4360d280"
+    },
+    {
+      "file": "trail-grip-sneakers-3",
+      "view": "lifestyle",
+      "alt": "Trail Grip Sneakers on a damp rock beside a forest path",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "a6ce3ad0f4a037d4ad9f790b9a296aa30bc094dfb576781053d5ea47d9816d70"
+    }
+  ],
+  "zip-work-tote": [
+    {
+      "file": "zip-work-tote-1",
+      "view": "studio",
+      "alt": "Zip Work Tote in espresso waxed canvas",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "25d1c4f3dc5b5db6b4ced538859f029e9d136c05471ef0c7c9a77c11a02191c7"
+    },
+    {
+      "file": "zip-work-tote-2",
+      "view": "detail",
+      "alt": "The open tote with a laptop in its padded pocket",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "22824ffdd234d696d56cc3ba99168f8ec5120ca5ab6c802a79a0d017cc15ad3c"
+    },
+    {
+      "file": "zip-work-tote-3",
+      "view": "lifestyle",
+      "alt": "Zip Work Tote on an office chair",
+      "widths": [
+        480,
+        800,
+        1024
+      ],
+      "sha256": "50ab23bf7f607896c9e7e154c41cbf7357f0c88a1b91b82afd31943c031b9f51"
+    }
+  ]
+}

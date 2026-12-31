@@ -308,6 +308,29 @@ describe("Product CRUD, validation, and Cart", () => {
     assert.equal(badId.status, 400);
   });
 
+  it("keeps every change when cart requests overlap", async () => {
+    const register = await api("/api/auth/register", { method: "POST", body: JSON.stringify({ name: "Quick Taps", email: "quick-taps@example.com", password: "StrongPass123!" }) });
+    const headers = { Authorization: `Bearer ${register.data.token}` };
+    const [kept, removed] = await Product.create([
+      { name: "Overlap A", description: "Overlap test", category: "Test", price: 10, stock: 50 },
+      { name: "Overlap B", description: "Overlap test", category: "Test", price: 10, stock: 50 }
+    ]);
+    const add = (id) => api("/api/cart/items", { method: "POST", headers, body: JSON.stringify({ productId: String(id), quantity: 1 }) });
+    for (let round = 0; round < 12; round += 1) {
+      // The first round also creates the cart twice at once.
+      const added = await Promise.all([add(kept._id), add(removed._id)]);
+      assert.deepEqual(added.map((r) => r.status), [201, 201]);
+      const [changed, gone] = await Promise.all([
+        api(`/api/cart/items/${kept._id}`, { method: "PUT", headers, body: JSON.stringify({ quantity: 3 }) }),
+        api(`/api/cart/items/${removed._id}`, { method: "DELETE", headers })
+      ]);
+      assert.deepEqual([changed.status, gone.status], [200, 200]);
+      const { data } = await api("/api/cart", { headers });
+      assert.deepEqual(data.items.map((i) => [i.product.name, i.quantity]), [["Overlap A", 3]]);
+    }
+    await Product.deleteMany({ _id: { $in: [kept._id, removed._id] } });
+  });
+
   it("enforces cart validation and stock limits", async () => {
     const badId = await api("/api/cart/items", {
       method: "POST",

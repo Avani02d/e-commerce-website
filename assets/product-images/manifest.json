@@ -1,0 +1,1531 @@
+{
+  "note": "Built from briefs.mjs by build-prompts.mjs. All pictures are AI-generated illustrations of fictional products.",
+  "rules": {
+    "masterMin": 1024,
+    "aspect": "1:1",
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "incoming": [
+      "png",
+      "jpg",
+      "jpeg",
+      "webp"
+    ],
+    "output": "webp"
+  },
+  "products": 26,
+  "images": [
+    {
+      "file": "commute-on-ear-headphones-1",
+      "productKey": "commute-on-ear-headphones",
+      "productName": "Commute On-Ear Headphones",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look, whole product in frame",
+      "materials": "Matte plastic, soft foam cushions covered in smooth fabric",
+      "colours": [
+        "body stone grey #B9B5AC",
+        "cushions slightly darker grey #8F8B83"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Commute On-Ear Headphones in stone grey",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: Small on-ear headphones with a thin padded headband and two round ear cups 6.5 cm wide that sit on the ear. Each cup hangs on a slim arm with a hinge so it can turn flat. Three small buttons on the edge of the right cup.\nMaterials: Matte plastic, soft foam cushions covered in smooth fabric.\nColours: body stone grey #B9B5AC; cushions slightly darker grey #8F8B83.\nPicture: The whole headphones standing upright, cups turned slightly towards the camera.\nCamera: Three-quarter front view, 85 mm lens look, whole product in frame.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "commute-on-ear-headphones-2",
+      "productKey": "commute-on-ear-headphones",
+      "productName": "Commute On-Ear Headphones",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Directly from above, 85 mm lens look",
+      "materials": "Matte plastic, soft foam cushions covered in smooth fabric",
+      "colours": [
+        "body stone grey #B9B5AC",
+        "cushions slightly darker grey #8F8B83"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Commute On-Ear Headphones folded flat",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Small on-ear headphones with a thin padded headband and two round ear cups 6.5 cm wide that sit on the ear. Each cup hangs on a slim arm with a hinge so it can turn flat. Three small buttons on the edge of the right cup.\nMaterials: Matte plastic, soft foam cushions covered in smooth fabric.\nColours: body stone grey #B9B5AC; cushions slightly darker grey #8F8B83.\nPicture: The same headphones lying with both ear cups turned flat.\nCamera: Directly from above, 85 mm lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "commute-on-ear-headphones-3",
+      "productKey": "commute-on-ear-headphones",
+      "productName": "Commute On-Ear Headphones",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "About 45 degrees from above, 50 mm lens look",
+      "materials": "Matte plastic, soft foam cushions covered in smooth fabric",
+      "colours": [
+        "body stone grey #B9B5AC",
+        "cushions slightly darker grey #8F8B83"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Commute On-Ear Headphones on a folded denim jacket",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Small on-ear headphones with a thin padded headband and two round ear cups 6.5 cm wide that sit on the ear. Each cup hangs on a slim arm with a hinge so it can turn flat. Three small buttons on the edge of the right cup.\nMaterials: Matte plastic, soft foam cushions covered in smooth fabric.\nColours: body stone grey #B9B5AC; cushions slightly darker grey #8F8B83.\nPicture: The same headphones lying on a folded denim jacket on a bench. Soft daylight. No people.\nCamera: About 45 degrees from above, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "quiet-over-ear-headphones-1",
+      "productKey": "quiet-over-ear-headphones",
+      "productName": "Quiet Over-Ear Headphones",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look, whole product in frame",
+      "materials": "Matte soft-touch plastic, soft-grain cushion covers",
+      "colours": [
+        "body espresso brown #4A3A31",
+        "cushions darker brown #35291F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Quiet Over-Ear Headphones in espresso brown",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: Over-ear headphones with oval ear cups, deep soft cushions and a wide smooth headband. The outer face of each cup is a plain, slightly domed oval with one thin groove around it. Four tiny microphone openings along the lower edge of each cup.\nMaterials: Matte soft-touch plastic, soft-grain cushion covers.\nColours: body espresso brown #4A3A31; cushions darker brown #35291F.\nPicture: The whole headphones standing upright, cups turned slightly towards the camera.\nCamera: Three-quarter front view, 85 mm lens look, whole product in frame.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "quiet-over-ear-headphones-2",
+      "productKey": "quiet-over-ear-headphones",
+      "productName": "Quiet Over-Ear Headphones",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Matte soft-touch plastic, soft-grain cushion covers",
+      "colours": [
+        "body espresso brown #4A3A31",
+        "cushions darker brown #35291F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the deep cushion and microphone openings",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Over-ear headphones with oval ear cups, deep soft cushions and a wide smooth headband. The outer face of each cup is a plain, slightly domed oval with one thin groove around it. Four tiny microphone openings along the lower edge of each cup.\nMaterials: Matte soft-touch plastic, soft-grain cushion covers.\nColours: body espresso brown #4A3A31; cushions darker brown #35291F.\nPicture: One ear cup close up: the deep cushion, the thin groove and the microphone openings.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "quiet-over-ear-headphones-3",
+      "productKey": "quiet-over-ear-headphones",
+      "productName": "Quiet Over-Ear Headphones",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Slightly above the desk, 50 mm lens look",
+      "materials": "Matte soft-touch plastic, soft-grain cushion covers",
+      "colours": [
+        "body espresso brown #4A3A31",
+        "cushions darker brown #35291F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Quiet Over-Ear Headphones on an oak desk by a window",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Over-ear headphones with oval ear cups, deep soft cushions and a wide smooth headband. The outer face of each cup is a plain, slightly domed oval with one thin groove around it. Four tiny microphone openings along the lower edge of each cup.\nMaterials: Matte soft-touch plastic, soft-grain cushion covers.\nColours: body espresso brown #4A3A31; cushions darker brown #35291F.\nPicture: The same headphones resting on a closed laptop on an oak desk by a window. No people.\nCamera: Slightly above the desk, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "listening-room-headphones-1",
+      "productKey": "listening-room-headphones",
+      "productName": "Listening Room Headphones",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look, whole product in frame",
+      "materials": "Black powder-coated metal, walnut-look ear cups with visible fine grain, soft black cushions",
+      "colours": [
+        "metal and cushions black #1F1E1D",
+        "ear cups walnut #6B4A33"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Listening Room Headphones in black with walnut-look ear cups",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: Large over-ear headphones with round ear cups. The outer face of each cup is a turned walnut-look disc set in a thin black metal ring. A wide padded headband hangs under two slim black metal rods. A detachable 3.5 mm cable plugs into the left cup.\nMaterials: Black powder-coated metal, walnut-look ear cups with visible fine grain, soft black cushions.\nColours: metal and cushions black #1F1E1D; ear cups walnut #6B4A33.\nPicture: The whole headphones standing upright without the cable, cups turned slightly towards the camera.\nCamera: Three-quarter front view, 85 mm lens look, whole product in frame.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "listening-room-headphones-2",
+      "productKey": "listening-room-headphones",
+      "productName": "Listening Room Headphones",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Black powder-coated metal, walnut-look ear cups with visible fine grain, soft black cushions",
+      "colours": [
+        "metal and cushions black #1F1E1D",
+        "ear cups walnut #6B4A33"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the walnut-look ear cup with the cable plugged in",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Large over-ear headphones with round ear cups. The outer face of each cup is a turned walnut-look disc set in a thin black metal ring. A wide padded headband hangs under two slim black metal rods. A detachable 3.5 mm cable plugs into the left cup.\nMaterials: Black powder-coated metal, walnut-look ear cups with visible fine grain, soft black cushions.\nColours: metal and cushions black #1F1E1D; ear cups walnut #6B4A33.\nPicture: The left ear cup close up: the grain of the disc, the metal ring and the cable plugged in at the bottom.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "listening-room-headphones-3",
+      "productKey": "listening-room-headphones",
+      "productName": "Listening Room Headphones",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the chair arm, 50 mm lens look",
+      "materials": "Black powder-coated metal, walnut-look ear cups with visible fine grain, soft black cushions",
+      "colours": [
+        "metal and cushions black #1F1E1D",
+        "ear cups walnut #6B4A33"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Listening Room Headphones on the arm of a linen chair",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Large over-ear headphones with round ear cups. The outer face of each cup is a turned walnut-look disc set in a thin black metal ring. A wide padded headband hangs under two slim black metal rods. A detachable 3.5 mm cable plugs into the left cup.\nMaterials: Black powder-coated metal, walnut-look ear cups with visible fine grain, soft black cushions.\nColours: metal and cushions black #1F1E1D; ear cups walnut #6B4A33.\nPicture: The same headphones hanging over the arm of a linen armchair in a calm living room, evening lamp light. No people.\nCamera: Eye level with the chair arm, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "pocket-wireless-earbuds-1",
+      "productKey": "pocket-wireless-earbuds",
+      "productName": "Pocket Wireless Earbuds",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view from slightly above, 85 mm lens look",
+      "materials": "Matte plastic, soft silicone tips",
+      "colours": [
+        "case and earbuds stone grey #B9B5AC",
+        "tips light grey #D5D2CB"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Pocket Wireless Earbuds in their open stone grey case",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: Two very small round earbuds without stems, each with one soft silicone tip, and a pebble-shaped charging case 5 cm wide and 2.5 cm tall with a hinged lid and one tiny status light on the front.\nMaterials: Matte plastic, soft silicone tips.\nColours: case and earbuds stone grey #B9B5AC; tips light grey #D5D2CB.\nPicture: The open case with both earbuds sitting inside it.\nCamera: Three-quarter front view from slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "pocket-wireless-earbuds-2",
+      "productKey": "pocket-wireless-earbuds",
+      "productName": "Pocket Wireless Earbuds",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from slightly above, 100 mm macro lens look",
+      "materials": "Matte plastic, soft silicone tips",
+      "colours": [
+        "case and earbuds stone grey #B9B5AC",
+        "tips light grey #D5D2CB"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Both earbuds beside the closed case",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Two very small round earbuds without stems, each with one soft silicone tip, and a pebble-shaped charging case 5 cm wide and 2.5 cm tall with a hinged lid and one tiny status light on the front.\nMaterials: Matte plastic, soft silicone tips.\nColours: case and earbuds stone grey #B9B5AC; tips light grey #D5D2CB.\nPicture: Both earbuds lying in front of the closed case, one showing its silicone tip and one showing its outer face.\nCamera: Close-up from slightly above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "pocket-wireless-earbuds-3",
+      "productKey": "pocket-wireless-earbuds",
+      "productName": "Pocket Wireless Earbuds",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "About 45 degrees from above, 50 mm lens look",
+      "materials": "Matte plastic, soft silicone tips",
+      "colours": [
+        "case and earbuds stone grey #B9B5AC",
+        "tips light grey #D5D2CB"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "The small earbud case beside keys and a coin",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Two very small round earbuds without stems, each with one soft silicone tip, and a pebble-shaped charging case 5 cm wide and 2.5 cm tall with a hinged lid and one tiny status light on the front.\nMaterials: Matte plastic, soft silicone tips.\nColours: case and earbuds stone grey #B9B5AC; tips light grey #D5D2CB.\nPicture: The closed case beside a set of plain keys and a coin on a light stone shelf by the door. Soft daylight. No people.\nCamera: About 45 degrees from above, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "everyday-quiet-earbuds-1",
+      "productKey": "everyday-quiet-earbuds",
+      "productName": "Everyday Quiet Earbuds",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view from slightly above, 85 mm lens look",
+      "materials": "Satin plastic, soft silicone tips",
+      "colours": [
+        "case and earbuds graphite grey #3A3A3C",
+        "tips black #1F1E1D"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Everyday Quiet Earbuds in their open graphite case",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: Two earbuds with short straight stems 2 cm long and oval silicone tips, and a flat rectangular charging case with rounded corners, 6 cm wide, lid hinged along the long side.\nMaterials: Satin plastic, soft silicone tips.\nColours: case and earbuds graphite grey #3A3A3C; tips black #1F1E1D.\nPicture: The open case with both earbuds sitting inside it.\nCamera: Three-quarter front view from slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "everyday-quiet-earbuds-2",
+      "productKey": "everyday-quiet-earbuds",
+      "productName": "Everyday Quiet Earbuds",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at product height, 100 mm macro lens look",
+      "materials": "Satin plastic, soft silicone tips",
+      "colours": [
+        "case and earbuds graphite grey #3A3A3C",
+        "tips black #1F1E1D"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Both earbuds showing the tips and short stems",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Two earbuds with short straight stems 2 cm long and oval silicone tips, and a flat rectangular charging case with rounded corners, 6 cm wide, lid hinged along the long side.\nMaterials: Satin plastic, soft silicone tips.\nColours: case and earbuds graphite grey #3A3A3C; tips black #1F1E1D.\nPicture: Both earbuds standing side by side, one turned to show the tip, one showing the stem with a small microphone slot.\nCamera: Close-up at product height, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "everyday-quiet-earbuds-3",
+      "productKey": "everyday-quiet-earbuds",
+      "productName": "Everyday Quiet Earbuds",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Slightly above the table, 50 mm lens look",
+      "materials": "Satin plastic, soft silicone tips",
+      "colours": [
+        "case and earbuds graphite grey #3A3A3C",
+        "tips black #1F1E1D"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Everyday Quiet Earbuds on a train table by the window",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Two earbuds with short straight stems 2 cm long and oval silicone tips, and a flat rectangular charging case with rounded corners, 6 cm wide, lid hinged along the long side.\nMaterials: Satin plastic, soft silicone tips.\nColours: case and earbuds graphite grey #3A3A3C; tips black #1F1E1D.\nPicture: The open case with the earbuds inside on a small train table by a window, a plain paper cup behind it. No people.\nCamera: Slightly above the table, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "trackside-sport-earbuds-1",
+      "productKey": "trackside-sport-earbuds",
+      "productName": "Trackside Sport Earbuds",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Matte plastic, soft rubber hooks, silicone tips",
+      "colours": [
+        "earbuds and case black #1F1E1D",
+        "one thin line on each earbud muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Trackside Sport Earbuds in black with copper lines and ear hooks",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: Two sport earbuds, each with a flexible hook that curves over the ear and a silicone tip, and a wide oval charging case 8 cm wide with a hinged lid.\nMaterials: Matte plastic, soft rubber hooks, silicone tips.\nColours: earbuds and case black #1F1E1D; one thin line on each earbud muted copper #B5653F.\nPicture: Both earbuds standing upright side by side, hooks fully visible.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "trackside-sport-earbuds-2",
+      "productKey": "trackside-sport-earbuds",
+      "productName": "Trackside Sport Earbuds",
+      "view": "detail",
+      "pilot": false,
+      "camera": "From above at about 60 degrees, 85 mm lens look",
+      "materials": "Matte plastic, soft rubber hooks, silicone tips",
+      "colours": [
+        "earbuds and case black #1F1E1D",
+        "one thin line on each earbud muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Trackside Sport Earbuds in their open case",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Two sport earbuds, each with a flexible hook that curves over the ear and a silicone tip, and a wide oval charging case 8 cm wide with a hinged lid.\nMaterials: Matte plastic, soft rubber hooks, silicone tips.\nColours: earbuds and case black #1F1E1D; one thin line on each earbud muted copper #B5653F.\nPicture: The open case with both earbuds lying in their shaped spaces.\nCamera: From above at about 60 degrees, 85 mm lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "trackside-sport-earbuds-3",
+      "productKey": "trackside-sport-earbuds",
+      "productName": "Trackside Sport Earbuds",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Close to the bench, 50 mm lens look",
+      "materials": "Matte plastic, soft rubber hooks, silicone tips",
+      "colours": [
+        "earbuds and case black #1F1E1D",
+        "one thin line on each earbud muted copper #B5653F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Trackside Sport Earbuds on a towel on a gym bench",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: Two sport earbuds, each with a flexible hook that curves over the ear and a silicone tip, and a wide oval charging case 8 cm wide with a hinged lid.\nMaterials: Matte plastic, soft rubber hooks, silicone tips.\nColours: earbuds and case black #1F1E1D; one thin line on each earbud muted copper #B5653F.\nPicture: Both earbuds lying on a folded grey towel on a wooden gym bench, a few drops of water on them. No people.\nCamera: Close to the bench, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "palm-bluetooth-speaker-1",
+      "productKey": "palm-bluetooth-speaker",
+      "productName": "Palm Bluetooth Speaker",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, slightly above, 85 mm lens look",
+      "materials": "Woven fabric front, matte silicone band, braided cord",
+      "colours": [
+        "fabric and band clay #B4694A",
+        "cord dark brown #4A3A31"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Palm Bluetooth Speaker in clay with a woven front and cord loop",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A small round speaker shaped like a thick disc, 8.5 cm wide and 4.5 cm deep, standing on its edge on two tiny rubber feet. The whole front is covered in woven fabric. A silicone band runs around the edge with three round buttons on top and a short cord loop on the right.\nMaterials: Woven fabric front, matte silicone band, braided cord.\nColours: fabric and band clay #B4694A; cord dark brown #4A3A31.\nPicture: The whole speaker standing on its edge, front facing the camera, cord loop visible.\nCamera: Three-quarter front view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "palm-bluetooth-speaker-2",
+      "productKey": "palm-bluetooth-speaker",
+      "productName": "Palm Bluetooth Speaker",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from above, 100 mm macro lens look",
+      "materials": "Woven fabric front, matte silicone band, braided cord",
+      "colours": [
+        "fabric and band clay #B4694A",
+        "cord dark brown #4A3A31"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the speaker's three buttons and woven fabric",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A small round speaker shaped like a thick disc, 8.5 cm wide and 4.5 cm deep, standing on its edge on two tiny rubber feet. The whole front is covered in woven fabric. A silicone band runs around the edge with three round buttons on top and a short cord loop on the right.\nMaterials: Woven fabric front, matte silicone band, braided cord.\nColours: fabric and band clay #B4694A; cord dark brown #4A3A31.\nPicture: The top edge close up: the three round buttons, the silicone band and the weave of the front.\nCamera: Close-up from above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "palm-bluetooth-speaker-3",
+      "productKey": "palm-bluetooth-speaker",
+      "productName": "Palm Bluetooth Speaker",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the shelf, 50 mm lens look",
+      "materials": "Woven fabric front, matte silicone band, braided cord",
+      "colours": [
+        "fabric and band clay #B4694A",
+        "cord dark brown #4A3A31"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Palm Bluetooth Speaker on a kitchen shelf",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A small round speaker shaped like a thick disc, 8.5 cm wide and 4.5 cm deep, standing on its edge on two tiny rubber feet. The whole front is covered in woven fabric. A silicone band runs around the edge with three round buttons on top and a short cord loop on the right.\nMaterials: Woven fabric front, matte silicone band, braided cord.\nColours: fabric and band clay #B4694A; cord dark brown #4A3A31.\nPicture: The same speaker on a kitchen shelf between a small plant and a stack of plain bowls. Morning light. No people.\nCamera: Eye level with the shelf, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "shelf-bluetooth-speaker-1",
+      "productKey": "shelf-bluetooth-speaker",
+      "productName": "Shelf Bluetooth Speaker",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, slightly above, 85 mm lens look",
+      "materials": "Oak-look wood with fine grain, woven fabric, brushed metal dial",
+      "colours": [
+        "wood light oak #C8A679",
+        "fabric stone grey #B9B5AC",
+        "dial brushed steel #A9A8A5"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Shelf Bluetooth Speaker with an oak-look body and stone grey fabric",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A low rectangular shelf speaker, 22 cm wide, 11 cm tall and 9 cm deep, with softly rounded edges. An oak-look wooden body, a flat fabric front and one round metal volume dial on the top right.\nMaterials: Oak-look wood with fine grain, woven fabric, brushed metal dial.\nColours: wood light oak #C8A679; fabric stone grey #B9B5AC; dial brushed steel #A9A8A5.\nPicture: The whole speaker, front facing the camera, dial visible on top.\nCamera: Three-quarter front view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "shelf-bluetooth-speaker-2",
+      "productKey": "shelf-bluetooth-speaker",
+      "productName": "Shelf Bluetooth Speaker",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from above, 100 mm macro lens look",
+      "materials": "Oak-look wood with fine grain, woven fabric, brushed metal dial",
+      "colours": [
+        "wood light oak #C8A679",
+        "fabric stone grey #B9B5AC",
+        "dial brushed steel #A9A8A5"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the volume dial and wood grain",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A low rectangular shelf speaker, 22 cm wide, 11 cm tall and 9 cm deep, with softly rounded edges. An oak-look wooden body, a flat fabric front and one round metal volume dial on the top right.\nMaterials: Oak-look wood with fine grain, woven fabric, brushed metal dial.\nColours: wood light oak #C8A679; fabric stone grey #B9B5AC; dial brushed steel #A9A8A5.\nPicture: The top right corner close up: the dial, the wood grain and the edge of the fabric.\nCamera: Close-up from above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "shelf-bluetooth-speaker-3",
+      "productKey": "shelf-bluetooth-speaker",
+      "productName": "Shelf Bluetooth Speaker",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the shelf, 50 mm lens look",
+      "materials": "Oak-look wood with fine grain, woven fabric, brushed metal dial",
+      "colours": [
+        "wood light oak #C8A679",
+        "fabric stone grey #B9B5AC",
+        "dial brushed steel #A9A8A5"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Shelf Bluetooth Speaker beside linen-bound books",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A low rectangular shelf speaker, 22 cm wide, 11 cm tall and 9 cm deep, with softly rounded edges. An oak-look wooden body, a flat fabric front and one round metal volume dial on the top right.\nMaterials: Oak-look wood with fine grain, woven fabric, brushed metal dial.\nColours: wood light oak #C8A679; fabric stone grey #B9B5AC; dial brushed steel #A9A8A5.\nPicture: The same speaker on a white shelf beside a few plain linen-bound books. Soft afternoon light. No people.\nCamera: Eye level with the shelf, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "outdoor-carry-speaker-1",
+      "productKey": "outdoor-carry-speaker",
+      "productName": "Outdoor Carry Speaker",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, slightly above, 85 mm lens look",
+      "materials": "Dense woven fabric, ribbed matte rubber, webbing strap",
+      "colours": [
+        "fabric graphite grey #3A3A3C",
+        "rubber black #1F1E1D",
+        "strap fixings muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Outdoor Carry Speaker in graphite with a carrying strap",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A barrel-shaped portable speaker lying on its side, 24 cm long and 10 cm thick. Woven fabric around the whole body, thick ribbed rubber caps at both ends, a row of four raised buttons along the top and a webbing carrying strap fixed at both ends.\nMaterials: Dense woven fabric, ribbed matte rubber, webbing strap.\nColours: fabric graphite grey #3A3A3C; rubber black #1F1E1D; strap fixings muted copper #B5653F.\nPicture: The whole speaker lying on its side, strap resting behind it.\nCamera: Three-quarter front view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "outdoor-carry-speaker-2",
+      "productKey": "outdoor-carry-speaker",
+      "productName": "Outdoor Carry Speaker",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Dense woven fabric, ribbed matte rubber, webbing strap",
+      "colours": [
+        "fabric graphite grey #3A3A3C",
+        "rubber black #1F1E1D",
+        "strap fixings muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the ribbed rubber end and copper strap fixing",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A barrel-shaped portable speaker lying on its side, 24 cm long and 10 cm thick. Woven fabric around the whole body, thick ribbed rubber caps at both ends, a row of four raised buttons along the top and a webbing carrying strap fixed at both ends.\nMaterials: Dense woven fabric, ribbed matte rubber, webbing strap.\nColours: fabric graphite grey #3A3A3C; rubber black #1F1E1D; strap fixings muted copper #B5653F.\nPicture: One end close up: the ribbed rubber cap, the strap fixing and the weave.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "outdoor-carry-speaker-3",
+      "productKey": "outdoor-carry-speaker",
+      "productName": "Outdoor Carry Speaker",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Low angle, 50 mm lens look",
+      "materials": "Dense woven fabric, ribbed matte rubber, webbing strap",
+      "colours": [
+        "fabric graphite grey #3A3A3C",
+        "rubber black #1F1E1D",
+        "strap fixings muted copper #B5653F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Outdoor Carry Speaker on a stone beside a lake",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A barrel-shaped portable speaker lying on its side, 24 cm long and 10 cm thick. Woven fabric around the whole body, thick ribbed rubber caps at both ends, a row of four raised buttons along the top and a webbing carrying strap fixed at both ends.\nMaterials: Dense woven fabric, ribbed matte rubber, webbing strap.\nColours: fabric graphite grey #3A3A3C; rubber black #1F1E1D; strap fixings muted copper #B5653F.\nPicture: The same speaker on a flat stone beside a calm lake, some water drops on the fabric. Overcast daylight. No people.\nCamera: Low angle, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "wool-felt-laptop-sleeve-1",
+      "productKey": "wool-felt-laptop-sleeve",
+      "productName": "Wool Felt Laptop Sleeve",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Thick wool-blend felt with visible fibres, one smooth leather-look strap",
+      "colours": [
+        "felt stone grey #B9B5AC",
+        "strap espresso brown #4A3A31"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Wool Felt Laptop Sleeve in stone grey with a strap closure",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A thin laptop sleeve, 33 cm wide and 24 cm tall, landscape format. A flap folds over the top third of the front and closes with one narrow strap tucked through a loop. No zip anywhere. A small flat cable pocket on the back.\nMaterials: Thick wool-blend felt with visible fibres, one smooth leather-look strap.\nColours: felt stone grey #B9B5AC; strap espresso brown #4A3A31.\nPicture: The whole sleeve, closed, standing slightly tilted.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "wool-felt-laptop-sleeve-2",
+      "productKey": "wool-felt-laptop-sleeve",
+      "productName": "Wool Felt Laptop Sleeve",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Thick wool-blend felt with visible fibres, one smooth leather-look strap",
+      "colours": [
+        "felt stone grey #B9B5AC",
+        "strap espresso brown #4A3A31"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the strap closure and felt fibres",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A thin laptop sleeve, 33 cm wide and 24 cm tall, landscape format. A flap folds over the top third of the front and closes with one narrow strap tucked through a loop. No zip anywhere. A small flat cable pocket on the back.\nMaterials: Thick wool-blend felt with visible fibres, one smooth leather-look strap.\nColours: felt stone grey #B9B5AC; strap espresso brown #4A3A31.\nPicture: The flap and strap close up with the felt fibres visible.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "wool-felt-laptop-sleeve-3",
+      "productKey": "wool-felt-laptop-sleeve",
+      "productName": "Wool Felt Laptop Sleeve",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "About 45 degrees from above, 50 mm lens look",
+      "materials": "Thick wool-blend felt with visible fibres, one smooth leather-look strap",
+      "colours": [
+        "felt stone grey #B9B5AC",
+        "strap espresso brown #4A3A31"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "A laptop sliding out of the Wool Felt Laptop Sleeve",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A thin laptop sleeve, 33 cm wide and 24 cm tall, landscape format. A flap folds over the top third of the front and closes with one narrow strap tucked through a loop. No zip anywhere. A small flat cable pocket on the back.\nMaterials: Thick wool-blend felt with visible fibres, one smooth leather-look strap.\nColours: felt stone grey #B9B5AC; strap espresso brown #4A3A31.\nPicture: The sleeve lying on an oak desk with a plain unbranded silver laptop sliding halfway out. Window light. No people.\nCamera: About 45 degrees from above, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "weatherproof-laptop-sleeve-1",
+      "productKey": "weatherproof-laptop-sleeve",
+      "productName": "Weatherproof Laptop Sleeve",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Smooth coated polyester with a slight sheen, matte zip pullers",
+      "colours": [
+        "body deep olive #474B3A",
+        "zip pullers black #1F1E1D"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Weatherproof Laptop Sleeve in deep olive",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A padded laptop sleeve, 39 cm wide and 28 cm tall, landscape format, visibly thicker than a slim sleeve. A zip across the top hidden under a narrow covering strip, one flat front pocket with its own covered zip.\nMaterials: Smooth coated polyester with a slight sheen, matte zip pullers.\nColours: body deep olive #474B3A; zip pullers black #1F1E1D.\nPicture: The whole sleeve, closed, standing slightly tilted.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "weatherproof-laptop-sleeve-2",
+      "productKey": "weatherproof-laptop-sleeve",
+      "productName": "Weatherproof Laptop Sleeve",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Smooth coated polyester with a slight sheen, matte zip pullers",
+      "colours": [
+        "body deep olive #474B3A",
+        "zip pullers black #1F1E1D"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Water drops on the coated fabric beside the covered zip",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A padded laptop sleeve, 39 cm wide and 28 cm tall, landscape format, visibly thicker than a slim sleeve. A zip across the top hidden under a narrow covering strip, one flat front pocket with its own covered zip.\nMaterials: Smooth coated polyester with a slight sheen, matte zip pullers.\nColours: body deep olive #474B3A; zip pullers black #1F1E1D.\nPicture: The upper corner close up with round water drops sitting on the coated fabric beside the covered zip.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "weatherproof-laptop-sleeve-3",
+      "productKey": "weatherproof-laptop-sleeve",
+      "productName": "Weatherproof Laptop Sleeve",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Low angle, 50 mm lens look",
+      "materials": "Smooth coated polyester with a slight sheen, matte zip pullers",
+      "colours": [
+        "body deep olive #474B3A",
+        "zip pullers black #1F1E1D"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Weatherproof Laptop Sleeve beside a bicycle on a wet pavement",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A padded laptop sleeve, 39 cm wide and 28 cm tall, landscape format, visibly thicker than a slim sleeve. A zip across the top hidden under a narrow covering strip, one flat front pocket with its own covered zip.\nMaterials: Smooth coated polyester with a slight sheen, matte zip pullers.\nColours: body deep olive #474B3A; zip pullers black #1F1E1D.\nPicture: The same sleeve leaning against a bicycle wheel on a wet pavement. Overcast light. No people.\nCamera: Low angle, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "hard-shell-laptop-case-1",
+      "productKey": "hard-shell-laptop-case",
+      "productName": "Hard-Shell Laptop Case",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Matte moulded EVA with a fine texture, webbing handle, soft fleece lining",
+      "colours": [
+        "shell graphite grey #3A3A3C",
+        "lining light grey #C9C6BF"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Hard-Shell Laptop Case in graphite with a carrying handle",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A moulded hard laptop case, 41 cm wide, 30 cm tall and 5 cm thick, landscape format, with rounded corners and three shallow horizontal ridges on the front. A zip around three sides and a carrying handle centred on the top edge. Inside, an elastic strap across each of four corners.\nMaterials: Matte moulded EVA with a fine texture, webbing handle, soft fleece lining.\nColours: shell graphite grey #3A3A3C; lining light grey #C9C6BF.\nPicture: The whole case, closed, standing upright on its long edge.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "hard-shell-laptop-case-2",
+      "productKey": "hard-shell-laptop-case",
+      "productName": "Hard-Shell Laptop Case",
+      "view": "detail",
+      "pilot": false,
+      "camera": "About 50 degrees from above, 50 mm lens look",
+      "materials": "Matte moulded EVA with a fine texture, webbing handle, soft fleece lining",
+      "colours": [
+        "shell graphite grey #3A3A3C",
+        "lining light grey #C9C6BF"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Hard-Shell Laptop Case open, showing corner straps",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A moulded hard laptop case, 41 cm wide, 30 cm tall and 5 cm thick, landscape format, with rounded corners and three shallow horizontal ridges on the front. A zip around three sides and a carrying handle centred on the top edge. Inside, an elastic strap across each of four corners.\nMaterials: Matte moulded EVA with a fine texture, webbing handle, soft fleece lining.\nColours: shell graphite grey #3A3A3C; lining light grey #C9C6BF.\nPicture: The case lying open like a book and empty, showing the lining and four corner straps.\nCamera: About 50 degrees from above, 50 mm lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "hard-shell-laptop-case-3",
+      "productKey": "hard-shell-laptop-case",
+      "productName": "Hard-Shell Laptop Case",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the bench, 50 mm lens look",
+      "materials": "Matte moulded EVA with a fine texture, webbing handle, soft fleece lining",
+      "colours": [
+        "shell graphite grey #3A3A3C",
+        "lining light grey #C9C6BF"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Hard-Shell Laptop Case on a bench beside a coat",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A moulded hard laptop case, 41 cm wide, 30 cm tall and 5 cm thick, landscape format, with rounded corners and three shallow horizontal ridges on the front. A zip around three sides and a carrying handle centred on the top edge. Inside, an elastic strap across each of four corners.\nMaterials: Matte moulded EVA with a fine texture, webbing handle, soft fleece lining.\nColours: shell graphite grey #3A3A3C; lining light grey #C9C6BF.\nPicture: The closed case on an airport-style bench beside a folded coat. Soft daylight. No people, no signs.\nCamera: Eye level with the bench, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "campus-backpack-1",
+      "productKey": "campus-backpack",
+      "productName": "Campus Backpack",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Plain woven polyester, matte zips",
+      "colours": [
+        "body navy #2C3547",
+        "zips and straps darker navy #1F2633"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Campus Backpack in navy, standing upright",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A simple soft backpack, 44 cm tall, 30 cm wide and 15 cm deep, with a rounded top. Two main zip compartments, one zip pocket on the lower front and one mesh bottle pocket on each side. Padded shoulder straps and a webbing loop on top.\nMaterials: Plain woven polyester, matte zips.\nColours: body navy #2C3547; zips and straps darker navy #1F2633.\nPicture: The whole backpack standing upright and closed.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "campus-backpack-2",
+      "productKey": "campus-backpack",
+      "productName": "Campus Backpack",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Three-quarter back view, 85 mm lens look",
+      "materials": "Plain woven polyester, matte zips",
+      "colours": [
+        "body navy #2C3547",
+        "zips and straps darker navy #1F2633"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Back of the Campus Backpack with padded straps",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A simple soft backpack, 44 cm tall, 30 cm wide and 15 cm deep, with a rounded top. Two main zip compartments, one zip pocket on the lower front and one mesh bottle pocket on each side. Padded shoulder straps and a webbing loop on top.\nMaterials: Plain woven polyester, matte zips.\nColours: body navy #2C3547; zips and straps darker navy #1F2633.\nPicture: The back of the backpack: padded straps and back panel.\nCamera: Three-quarter back view, 85 mm lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "campus-backpack-3",
+      "productKey": "campus-backpack",
+      "productName": "Campus Backpack",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the seat, 50 mm lens look",
+      "materials": "Plain woven polyester, matte zips",
+      "colours": [
+        "body navy #2C3547",
+        "zips and straps darker navy #1F2633"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Campus Backpack on a library chair beside books",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A simple soft backpack, 44 cm tall, 30 cm wide and 15 cm deep, with a rounded top. Two main zip compartments, one zip pocket on the lower front and one mesh bottle pocket on each side. Padded shoulder straps and a webbing loop on top.\nMaterials: Plain woven polyester, matte zips.\nColours: body navy #2C3547; zips and straps darker navy #1F2633.\nPicture: The same backpack on a library chair with plain unprinted books beside it. Daylight. No people.\nCamera: Eye level with the seat, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "roll-top-backpack-1",
+      "productKey": "roll-top-backpack",
+      "productName": "Roll-Top Backpack",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Coated cotton canvas with a dry, slightly waxed look, webbing strap, dark metal hook",
+      "colours": [
+        "canvas sand #C9B48F",
+        "straps espresso brown #4A3A31",
+        "hook gunmetal #55534F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Roll-Top Backpack in sand canvas, rolled closed",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A tall roll-top backpack, 46 cm tall when rolled, 30 cm wide. The top is rolled down three turns and held by one vertical strap with a flat metal hook. One slim vertical zip on the left side reaches the laptop. One flat open pocket on the front. Padded shoulder straps.\nMaterials: Coated cotton canvas with a dry, slightly waxed look, webbing strap, dark metal hook.\nColours: canvas sand #C9B48F; straps espresso brown #4A3A31; hook gunmetal #55534F.\nPicture: The whole backpack standing upright with the top rolled and hooked.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "roll-top-backpack-2",
+      "productKey": "roll-top-backpack",
+      "productName": "Roll-Top Backpack",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Coated cotton canvas with a dry, slightly waxed look, webbing strap, dark metal hook",
+      "colours": [
+        "canvas sand #C9B48F",
+        "straps espresso brown #4A3A31",
+        "hook gunmetal #55534F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the metal hook and rolled canvas",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A tall roll-top backpack, 46 cm tall when rolled, 30 cm wide. The top is rolled down three turns and held by one vertical strap with a flat metal hook. One slim vertical zip on the left side reaches the laptop. One flat open pocket on the front. Padded shoulder straps.\nMaterials: Coated cotton canvas with a dry, slightly waxed look, webbing strap, dark metal hook.\nColours: canvas sand #C9B48F; straps espresso brown #4A3A31; hook gunmetal #55534F.\nPicture: The metal hook, the strap and the rolled top close up.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "roll-top-backpack-3",
+      "productKey": "roll-top-backpack",
+      "productName": "Roll-Top Backpack",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level, 50 mm lens look",
+      "materials": "Coated cotton canvas with a dry, slightly waxed look, webbing strap, dark metal hook",
+      "colours": [
+        "canvas sand #C9B48F",
+        "straps espresso brown #4A3A31",
+        "hook gunmetal #55534F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Roll-Top Backpack hanging beside a bicycle",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A tall roll-top backpack, 46 cm tall when rolled, 30 cm wide. The top is rolled down three turns and held by one vertical strap with a flat metal hook. One slim vertical zip on the left side reaches the laptop. One flat open pocket on the front. Padded shoulder straps.\nMaterials: Coated cotton canvas with a dry, slightly waxed look, webbing strap, dark metal hook.\nColours: canvas sand #C9B48F; straps espresso brown #4A3A31; hook gunmetal #55534F.\nPicture: The same backpack hanging on a wall hook beside a bicycle in a white hallway. Daylight. No people.\nCamera: Eye level, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "commuter-backpack-1",
+      "productKey": "commuter-backpack",
+      "productName": "Commuter Backpack",
+      "view": "studio",
+      "pilot": true,
+      "camera": "Three-quarter front view from the left, camera at the height of the middle of the bag, 85 mm lens look, whole product in frame with generous space around it",
+      "materials": "Tightly woven matte recycled polyester, smooth dark webbing, matte black zips, small copper-coloured woven zip pullers",
+      "colours": [
+        "body graphite grey #3A3A3C",
+        "straps and base charcoal #2B2B2D",
+        "zip pullers muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Commuter Backpack in graphite with copper zip pullers, standing upright",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A structured rectangular commuter backpack, 47 cm tall, 31 cm wide and 16 cm deep, with softly rounded top corners. It stands upright by itself. One large main compartment with a zip that runs around three sides, so it can open flat like a suitcase. On the front, one vertical zip pocket on the right side and one wide horizontal zip pocket low down. One slim bottle pocket on each side. Padded shoulder straps, a short padded carrying handle on top.\nMaterials: Tightly woven matte recycled polyester, smooth dark webbing, matte black zips, small copper-coloured woven zip pullers.\nColours: body graphite grey #3A3A3C; straps and base charcoal #2B2B2D; zip pullers muted copper #B5653F.\nPicture: The whole backpack standing upright and closed, front facing the camera, both front pockets visible.\nCamera: Three-quarter front view from the left, camera at the height of the middle of the bag, 85 mm lens look, whole product in frame with generous space around it.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "commuter-backpack-2",
+      "productKey": "commuter-backpack",
+      "productName": "Commuter Backpack",
+      "view": "detail",
+      "pilot": true,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look, fabric weave and zip teeth sharp",
+      "materials": "Tightly woven matte recycled polyester, smooth dark webbing, matte black zips, small copper-coloured woven zip pullers",
+      "colours": [
+        "body graphite grey #3A3A3C",
+        "straps and base charcoal #2B2B2D",
+        "zip pullers muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the backpack's zips, copper pullers and woven fabric",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A structured rectangular commuter backpack, 47 cm tall, 31 cm wide and 16 cm deep, with softly rounded top corners. It stands upright by itself. One large main compartment with a zip that runs around three sides, so it can open flat like a suitcase. On the front, one vertical zip pocket on the right side and one wide horizontal zip pocket low down. One slim bottle pocket on each side. Padded shoulder straps, a short padded carrying handle on top.\nMaterials: Tightly woven matte recycled polyester, smooth dark webbing, matte black zips, small copper-coloured woven zip pullers.\nColours: body graphite grey #3A3A3C; straps and base charcoal #2B2B2D; zip pullers muted copper #B5653F.\nPicture: The upper right corner of the backpack, close up: the main zip, the vertical pocket zip, a copper woven puller and the weave of the fabric.\nCamera: Close-up at a slight angle, 100 mm macro lens look, fabric weave and zip teeth sharp.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "commuter-backpack-3",
+      "productKey": "commuter-backpack",
+      "productName": "Commuter Backpack",
+      "view": "lifestyle",
+      "pilot": true,
+      "camera": "Slightly above bench height, 50 mm lens look, backpack sharp and in the centre, background softly out of focus",
+      "materials": "Tightly woven matte recycled polyester, smooth dark webbing, matte black zips, small copper-coloured woven zip pullers",
+      "colours": [
+        "body graphite grey #3A3A3C",
+        "straps and base charcoal #2B2B2D",
+        "zip pullers muted copper #B5653F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Commuter Backpack on a wooden bench in a bright hallway",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A structured rectangular commuter backpack, 47 cm tall, 31 cm wide and 16 cm deep, with softly rounded top corners. It stands upright by itself. One large main compartment with a zip that runs around three sides, so it can open flat like a suitcase. On the front, one vertical zip pocket on the right side and one wide horizontal zip pocket low down. One slim bottle pocket on each side. Padded shoulder straps, a short padded carrying handle on top.\nMaterials: Tightly woven matte recycled polyester, smooth dark webbing, matte black zips, small copper-coloured woven zip pullers.\nColours: body graphite grey #3A3A3C; straps and base charcoal #2B2B2D; zip pullers muted copper #B5653F.\nPicture: The same backpack standing closed on a pale wooden bench in a bright hallway, a folded grey scarf beside it. Soft window light. No people.\nCamera: Slightly above bench height, 50 mm lens look, backpack sharp and in the centre, background softly out of focus.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "fold-away-market-tote-1",
+      "productKey": "fold-away-market-tote",
+      "productName": "Fold-Away Market Tote",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Straight front view, 85 mm lens look",
+      "materials": "Light ripstop nylon with a visible fine grid",
+      "colours": [
+        "everything clay #B4694A"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Fold-Away Market Tote in clay",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A thin shopping tote, 40 cm wide and 38 cm tall, with two wide shoulder straps made from the same fabric and one small flat pocket sewn inside the top edge that the bag folds into.\nMaterials: Light ripstop nylon with a visible fine grid.\nColours: everything clay #B4694A.\nPicture: The open bag standing lightly filled so that its shape is visible, straps up.\nCamera: Straight front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "fold-away-market-tote-2",
+      "productKey": "fold-away-market-tote",
+      "productName": "Fold-Away Market Tote",
+      "view": "detail",
+      "pilot": false,
+      "camera": "From above at about 50 degrees, 85 mm lens look",
+      "materials": "Light ripstop nylon with a visible fine grid",
+      "colours": [
+        "everything clay #B4694A"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "The tote folded into its own small pocket",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A thin shopping tote, 40 cm wide and 38 cm tall, with two wide shoulder straps made from the same fabric and one small flat pocket sewn inside the top edge that the bag folds into.\nMaterials: Light ripstop nylon with a visible fine grid.\nColours: everything clay #B4694A.\nPicture: The bag folded into its own small pocket, beside the open bag.\nCamera: From above at about 50 degrees, 85 mm lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "fold-away-market-tote-3",
+      "productKey": "fold-away-market-tote",
+      "productName": "Fold-Away Market Tote",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the counter, 50 mm lens look",
+      "materials": "Light ripstop nylon with a visible fine grid",
+      "colours": [
+        "everything clay #B4694A"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Fold-Away Market Tote with groceries on a kitchen counter",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A thin shopping tote, 40 cm wide and 38 cm tall, with two wide shoulder straps made from the same fabric and one small flat pocket sewn inside the top edge that the bag folds into.\nMaterials: Light ripstop nylon with a visible fine grid.\nColours: everything clay #B4694A.\nPicture: The same bag on a kitchen counter with leafy vegetables and a loaf of bread showing at the top. Morning light. No people.\nCamera: Eye level with the counter, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "zip-work-tote-1",
+      "productKey": "zip-work-tote",
+      "productName": "Zip Work Tote",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter front view, 85 mm lens look",
+      "materials": "Waxed canvas with natural light marks, leather-look handles, brushed metal feet",
+      "colours": [
+        "canvas espresso brown #4A3A31",
+        "handles dark brown #2F241D",
+        "metal muted brass #A88A55"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Zip Work Tote in espresso waxed canvas",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A structured work tote, 42 cm wide, 32 cm tall and 14 cm deep, with a zip across the whole top, two long shoulder handles fixed with stitched leather-look patches and four small metal feet.\nMaterials: Waxed canvas with natural light marks, leather-look handles, brushed metal feet.\nColours: canvas espresso brown #4A3A31; handles dark brown #2F241D; metal muted brass #A88A55.\nPicture: The whole tote standing upright and zipped, handles up.\nCamera: Three-quarter front view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "zip-work-tote-2",
+      "productKey": "zip-work-tote",
+      "productName": "Zip Work Tote",
+      "view": "detail",
+      "pilot": false,
+      "camera": "From above at about 60 degrees, 50 mm lens look",
+      "materials": "Waxed canvas with natural light marks, leather-look handles, brushed metal feet",
+      "colours": [
+        "canvas espresso brown #4A3A31",
+        "handles dark brown #2F241D",
+        "metal muted brass #A88A55"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "The open tote with a laptop in its padded pocket",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A structured work tote, 42 cm wide, 32 cm tall and 14 cm deep, with a zip across the whole top, two long shoulder handles fixed with stitched leather-look patches and four small metal feet.\nMaterials: Waxed canvas with natural light marks, leather-look handles, brushed metal feet.\nColours: canvas espresso brown #4A3A31; handles dark brown #2F241D; metal muted brass #A88A55.\nPicture: The open top from above, showing the zip and the padded laptop pocket holding a plain silver laptop.\nCamera: From above at about 60 degrees, 50 mm lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "zip-work-tote-3",
+      "productKey": "zip-work-tote",
+      "productName": "Zip Work Tote",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the seat, 50 mm lens look",
+      "materials": "Waxed canvas with natural light marks, leather-look handles, brushed metal feet",
+      "colours": [
+        "canvas espresso brown #4A3A31",
+        "handles dark brown #2F241D",
+        "metal muted brass #A88A55"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Zip Work Tote on an office chair",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A structured work tote, 42 cm wide, 32 cm tall and 14 cm deep, with a zip across the whole top, two long shoulder handles fixed with stitched leather-look patches and four small metal feet.\nMaterials: Waxed canvas with natural light marks, leather-look handles, brushed metal feet.\nColours: canvas espresso brown #4A3A31; handles dark brown #2F241D; metal muted brass #A88A55.\nPicture: The same tote on an office chair beside a desk, window behind it. No people.\nCamera: Eye level with the seat, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "enamel-camp-mug-1",
+      "productKey": "enamel-camp-mug",
+      "productName": "Enamel Camp Mug",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter view, slightly above, 85 mm lens look",
+      "materials": "Glossy enamel on steel with very slight natural unevenness",
+      "colours": [
+        "body warm cream #E9E2D3",
+        "rim and handle edge graphite grey #3A3A3C"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Enamel Camp Mug in cream with a graphite rim",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A straight round camping mug, 8 cm tall and 8.5 cm wide, with a rolled rim and one simple C-shaped handle.\nMaterials: Glossy enamel on steel with very slight natural unevenness.\nColours: body warm cream #E9E2D3; rim and handle edge graphite grey #3A3A3C.\nPicture: The whole empty mug, handle to the right.\nCamera: Three-quarter view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "enamel-camp-mug-2",
+      "productKey": "enamel-camp-mug",
+      "productName": "Enamel Camp Mug",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from above, 100 mm macro lens look",
+      "materials": "Glossy enamel on steel with very slight natural unevenness",
+      "colours": [
+        "body warm cream #E9E2D3",
+        "rim and handle edge graphite grey #3A3A3C"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the graphite rolled rim",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A straight round camping mug, 8 cm tall and 8.5 cm wide, with a rolled rim and one simple C-shaped handle.\nMaterials: Glossy enamel on steel with very slight natural unevenness.\nColours: body warm cream #E9E2D3; rim and handle edge graphite grey #3A3A3C.\nPicture: The rim and the top of the handle close up.\nCamera: Close-up from above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "enamel-camp-mug-3",
+      "productKey": "enamel-camp-mug",
+      "productName": "Enamel Camp Mug",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the mug, 50 mm lens look",
+      "materials": "Glossy enamel on steel with very slight natural unevenness",
+      "colours": [
+        "body warm cream #E9E2D3",
+        "rim and handle edge graphite grey #3A3A3C"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Enamel Camp Mug with coffee on a tree stump",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A straight round camping mug, 8 cm tall and 8.5 cm wide, with a rolled rim and one simple C-shaped handle.\nMaterials: Glossy enamel on steel with very slight natural unevenness.\nColours: body warm cream #E9E2D3; rim and handle edge graphite grey #3A3A3C.\nPicture: The same mug with black coffee on a tree stump at a campsite, soft morning mist. No people.\nCamera: Eye level with the mug, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "double-wall-glass-mug-1",
+      "productKey": "double-wall-glass-mug",
+      "productName": "Double-Wall Glass Mug",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Straight side view at product height, 85 mm lens look",
+      "materials": "Thin clear borosilicate glass with clean reflections",
+      "colours": [
+        "clear glass with no tint"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Double-Wall Glass Mug with a layered latte",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A clear double-wall glass mug, 10 cm tall and 8.5 cm wide. A rounded inner bowl floats inside a straight outer wall with a visible air gap. One clear glass loop handle.\nMaterials: Thin clear borosilicate glass with clean reflections.\nColours: clear glass with no tint.\nPicture: The whole mug filled two thirds with a latte in visible layers, handle to the right.\nCamera: Straight side view at product height, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "double-wall-glass-mug-2",
+      "productKey": "double-wall-glass-mug",
+      "productName": "Double-Wall Glass Mug",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from slightly above, 100 mm macro lens look",
+      "materials": "Thin clear borosilicate glass with clean reflections",
+      "colours": [
+        "clear glass with no tint"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the air gap between the two glass walls",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A clear double-wall glass mug, 10 cm tall and 8.5 cm wide. A rounded inner bowl floats inside a straight outer wall with a visible air gap. One clear glass loop handle.\nMaterials: Thin clear borosilicate glass with clean reflections.\nColours: clear glass with no tint.\nPicture: The empty mug close up, showing the air gap between the two walls.\nCamera: Close-up from slightly above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "double-wall-glass-mug-3",
+      "productKey": "double-wall-glass-mug",
+      "productName": "Double-Wall Glass Mug",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Slightly above the table, 50 mm lens look",
+      "materials": "Thin clear borosilicate glass with clean reflections",
+      "colours": [
+        "clear glass with no tint"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Double-Wall Glass Mug with tea by a window",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A clear double-wall glass mug, 10 cm tall and 8.5 cm wide. A rounded inner bowl floats inside a straight outer wall with a visible air gap. One clear glass loop handle.\nMaterials: Thin clear borosilicate glass with clean reflections.\nColours: clear glass with no tint.\nPicture: The same mug with tea on a linen cloth by a bright window. No people.\nCamera: Slightly above the table, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "insulated-travel-tumbler-1",
+      "productKey": "insulated-travel-tumbler",
+      "productName": "Insulated Travel Tumbler",
+      "view": "studio",
+      "pilot": true,
+      "camera": "Three-quarter front view, camera slightly above the lid, 85 mm lens look, whole product in frame with generous space around it",
+      "materials": "Fine powder-coated steel body with a very light texture, matte plastic lid, brushed copper ring, bare brushed steel at the base edge",
+      "colours": [
+        "body graphite grey #3A3A3C",
+        "lid charcoal #2B2B2D",
+        "ring muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Insulated Travel Tumbler in graphite with a copper ring, standing upright",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A slim insulated travel tumbler, 19 cm tall and 7.5 cm wide at the top, tapering gently to a slightly narrower base so it fits a car cup holder. Straight clean sides with no handle. A low round press-on lid with one small sliding opening near the edge. One thin copper ring sits exactly where the lid meets the body.\nMaterials: Fine powder-coated steel body with a very light texture, matte plastic lid, brushed copper ring, bare brushed steel at the base edge.\nColours: body graphite grey #3A3A3C; lid charcoal #2B2B2D; ring muted copper #B5653F.\nPicture: The whole tumbler standing upright, lid on, sliding opening closed and facing the camera.\nCamera: Three-quarter front view, camera slightly above the lid, 85 mm lens look, whole product in frame with generous space around it.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "insulated-travel-tumbler-2",
+      "productKey": "insulated-travel-tumbler",
+      "productName": "Insulated Travel Tumbler",
+      "view": "detail",
+      "pilot": true,
+      "camera": "Close-up from about 40 degrees above, 100 mm macro lens look, shallow but sufficient focus so lid and ring are both sharp",
+      "materials": "Fine powder-coated steel body with a very light texture, matte plastic lid, brushed copper ring, bare brushed steel at the base edge",
+      "colours": [
+        "body graphite grey #3A3A3C",
+        "lid charcoal #2B2B2D",
+        "ring muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the tumbler lid with its sliding opening and copper ring",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A slim insulated travel tumbler, 19 cm tall and 7.5 cm wide at the top, tapering gently to a slightly narrower base so it fits a car cup holder. Straight clean sides with no handle. A low round press-on lid with one small sliding opening near the edge. One thin copper ring sits exactly where the lid meets the body.\nMaterials: Fine powder-coated steel body with a very light texture, matte plastic lid, brushed copper ring, bare brushed steel at the base edge.\nColours: body graphite grey #3A3A3C; lid charcoal #2B2B2D; ring muted copper #B5653F.\nPicture: The top third of the tumbler, close up: the lid, the sliding opening half open and the copper ring.\nCamera: Close-up from about 40 degrees above, 100 mm macro lens look, shallow but sufficient focus so lid and ring are both sharp.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "insulated-travel-tumbler-3",
+      "productKey": "insulated-travel-tumbler",
+      "productName": "Insulated Travel Tumbler",
+      "view": "lifestyle",
+      "pilot": true,
+      "camera": "Eye level with the table, 50 mm lens look, tumbler sharp and in the centre, background softly out of focus",
+      "materials": "Fine powder-coated steel body with a very light texture, matte plastic lid, brushed copper ring, bare brushed steel at the base edge",
+      "colours": [
+        "body graphite grey #3A3A3C",
+        "lid charcoal #2B2B2D",
+        "ring muted copper #B5653F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Insulated Travel Tumbler on an oak table beside a notebook in morning light",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A slim insulated travel tumbler, 19 cm tall and 7.5 cm wide at the top, tapering gently to a slightly narrower base so it fits a car cup holder. Straight clean sides with no handle. A low round press-on lid with one small sliding opening near the edge. One thin copper ring sits exactly where the lid meets the body.\nMaterials: Fine powder-coated steel body with a very light texture, matte plastic lid, brushed copper ring, bare brushed steel at the base edge.\nColours: body graphite grey #3A3A3C; lid charcoal #2B2B2D; ring muted copper #B5653F.\nPicture: The same tumbler standing on a light oak café table beside a closed plain notebook, lid on. Morning window light. No people.\nCamera: Eye level with the table, 50 mm lens look, tumbler sharp and in the centre, background softly out of focus.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "clip-on-reading-lamp-1",
+      "productKey": "clip-on-reading-lamp",
+      "productName": "Clip-On Reading Lamp",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter side view, 85 mm lens look",
+      "materials": "Matte plastic, smooth silicone neck",
+      "colours": [
+        "everything warm cream #E9E2D3",
+        "clip pads stone grey #B9B5AC"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Clip-On Reading Lamp in cream, switched on",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A small reading lamp: a padded spring clip at the bottom, a thin bendable neck and a flat oval lamp head 6 cm wide. 32 cm tall when straight. One round button on the clip.\nMaterials: Matte plastic, smooth silicone neck.\nColours: everything warm cream #E9E2D3; clip pads stone grey #B9B5AC.\nPicture: The whole lamp clipped to the edge of a plain pale board, neck in a gentle curve, light on.\nCamera: Three-quarter side view, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "clip-on-reading-lamp-2",
+      "productKey": "clip-on-reading-lamp",
+      "productName": "Clip-On Reading Lamp",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up at a slight angle, 100 mm macro lens look",
+      "materials": "Matte plastic, smooth silicone neck",
+      "colours": [
+        "everything warm cream #E9E2D3",
+        "clip pads stone grey #B9B5AC"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the padded clip and button",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A small reading lamp: a padded spring clip at the bottom, a thin bendable neck and a flat oval lamp head 6 cm wide. 32 cm tall when straight. One round button on the clip.\nMaterials: Matte plastic, smooth silicone neck.\nColours: everything warm cream #E9E2D3; clip pads stone grey #B9B5AC.\nPicture: The clip close up: padded jaws, spring and round button.\nCamera: Close-up at a slight angle, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "clip-on-reading-lamp-3",
+      "productKey": "clip-on-reading-lamp",
+      "productName": "Clip-On Reading Lamp",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Slightly above the pillow, 50 mm lens look",
+      "materials": "Matte plastic, smooth silicone neck",
+      "colours": [
+        "everything warm cream #E9E2D3",
+        "clip pads stone grey #B9B5AC"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Clip-On Reading Lamp lighting a book in bed",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A small reading lamp: a padded spring clip at the bottom, a thin bendable neck and a flat oval lamp head 6 cm wide. 32 cm tall when straight. One round button on the clip.\nMaterials: Matte plastic, smooth silicone neck.\nColours: everything warm cream #E9E2D3; clip pads stone grey #B9B5AC.\nPicture: The same lamp clipped to a wooden headboard, lighting an open book with blurred unreadable pages. Evening. No people.\nCamera: Slightly above the pillow, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "long-arm-task-lamp-1",
+      "productKey": "long-arm-task-lamp",
+      "productName": "Long-Arm Task Lamp",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Side view, slightly turned, 85 mm lens look, whole product in frame",
+      "materials": "Fine powder-coated metal, fabric cable",
+      "colours": [
+        "everything graphite grey #3A3A3C",
+        "joints muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Long-Arm Task Lamp in graphite with copper joints",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A tall desk lamp, 78 cm high, with a heavy round base, a two-part arm with one round joint in the middle and a second at the head, and a wide shallow round lamp head. One round dial on the base and a fabric-covered cable leaving the back of the base.\nMaterials: Fine powder-coated metal, fabric cable.\nColours: everything graphite grey #3A3A3C; joints muted copper #B5653F.\nPicture: The whole lamp with the arm bent in a wide angle, light on.\nCamera: Side view, slightly turned, 85 mm lens look, whole product in frame.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "long-arm-task-lamp-2",
+      "productKey": "long-arm-task-lamp",
+      "productName": "Long-Arm Task Lamp",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from slightly above, 100 mm macro lens look",
+      "materials": "Fine powder-coated metal, fabric cable",
+      "colours": [
+        "everything graphite grey #3A3A3C",
+        "joints muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the dial on the lamp base",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A tall desk lamp, 78 cm high, with a heavy round base, a two-part arm with one round joint in the middle and a second at the head, and a wide shallow round lamp head. One round dial on the base and a fabric-covered cable leaving the back of the base.\nMaterials: Fine powder-coated metal, fabric cable.\nColours: everything graphite grey #3A3A3C; joints muted copper #B5653F.\nPicture: The base close up with the round dial, the start of the arm and the cable.\nCamera: Close-up from slightly above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "long-arm-task-lamp-3",
+      "productKey": "long-arm-task-lamp",
+      "productName": "Long-Arm Task Lamp",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Eye level with the table, 50 mm lens look",
+      "materials": "Fine powder-coated metal, fabric cable",
+      "colours": [
+        "everything graphite grey #3A3A3C",
+        "joints muted copper #B5653F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Long-Arm Task Lamp over a drawing table",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A tall desk lamp, 78 cm high, with a heavy round base, a two-part arm with one round joint in the middle and a second at the head, and a wide shallow round lamp head. One round dial on the base and a fabric-covered cable leaving the back of the base.\nMaterials: Fine powder-coated metal, fabric cable.\nColours: everything graphite grey #3A3A3C; joints muted copper #B5653F.\nPicture: The same lamp reaching over a wide wooden drawing table with plain paper and pencils. Evening light. No people.\nCamera: Eye level with the table, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "canvas-low-sneakers-1",
+      "productKey": "canvas-low-sneakers",
+      "productName": "Canvas Low Sneakers",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter side view, slightly above, 85 mm lens look",
+      "materials": "Cotton canvas with a visible weave, matte rubber",
+      "colours": [
+        "canvas and laces warm cream #E9E2D3",
+        "sole off-white #EFEBE2",
+        "eyelets brushed steel #A9A8A5"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Canvas Low Sneakers in cream",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A pair of low plain canvas shoes with a rounded toe without a cap, six pairs of small metal eyelets, flat cotton laces and a flat even rubber sole.\nMaterials: Cotton canvas with a visible weave, matte rubber.\nColours: canvas and laces warm cream #E9E2D3; sole off-white #EFEBE2; eyelets brushed steel #A9A8A5.\nPicture: The whole pair, side by side and slightly staggered, both pointing to the left.\nCamera: Three-quarter side view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "canvas-low-sneakers-2",
+      "productKey": "canvas-low-sneakers",
+      "productName": "Canvas Low Sneakers",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from above, 100 mm macro lens look",
+      "materials": "Cotton canvas with a visible weave, matte rubber",
+      "colours": [
+        "canvas and laces warm cream #E9E2D3",
+        "sole off-white #EFEBE2",
+        "eyelets brushed steel #A9A8A5"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the laces, eyelets and canvas weave",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of low plain canvas shoes with a rounded toe without a cap, six pairs of small metal eyelets, flat cotton laces and a flat even rubber sole.\nMaterials: Cotton canvas with a visible weave, matte rubber.\nColours: canvas and laces warm cream #E9E2D3; sole off-white #EFEBE2; eyelets brushed steel #A9A8A5.\nPicture: The laces, eyelets and canvas weave of one shoe close up.\nCamera: Close-up from above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "canvas-low-sneakers-3",
+      "productKey": "canvas-low-sneakers",
+      "productName": "Canvas Low Sneakers",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Low angle, 50 mm lens look",
+      "materials": "Cotton canvas with a visible weave, matte rubber",
+      "colours": [
+        "canvas and laces warm cream #E9E2D3",
+        "sole off-white #EFEBE2",
+        "eyelets brushed steel #A9A8A5"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Canvas Low Sneakers on stone steps",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of low plain canvas shoes with a rounded toe without a cap, six pairs of small metal eyelets, flat cotton laces and a flat even rubber sole.\nMaterials: Cotton canvas with a visible weave, matte rubber.\nColours: canvas and laces warm cream #E9E2D3; sole off-white #EFEBE2; eyelets brushed steel #A9A8A5.\nPicture: The same pair on sunny stone steps. No people.\nCamera: Low angle, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "knit-slip-on-sneakers-1",
+      "productKey": "knit-slip-on-sneakers",
+      "productName": "Knit Slip-On Sneakers",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter side view, slightly above, 85 mm lens look",
+      "materials": "Fine ribbed knit, matte foam",
+      "colours": [
+        "knit stone grey #B9B5AC",
+        "sole off-white #EFEBE2",
+        "pull tab darker grey #8F8B83"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Knit Slip-On Sneakers in stone grey",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A pair of slip-on shoes without laces. A one-piece stretch-knit upper with a ribbed collar, a small fabric pull tab at the heel and a thick, smooth, light foam sole that curves up slightly at the toe.\nMaterials: Fine ribbed knit, matte foam.\nColours: knit stone grey #B9B5AC; sole off-white #EFEBE2; pull tab darker grey #8F8B83.\nPicture: The whole pair, side by side and slightly staggered, both pointing to the left.\nCamera: Three-quarter side view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "knit-slip-on-sneakers-2",
+      "productKey": "knit-slip-on-sneakers",
+      "productName": "Knit Slip-On Sneakers",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from behind and above, 100 mm macro lens look",
+      "materials": "Fine ribbed knit, matte foam",
+      "colours": [
+        "knit stone grey #B9B5AC",
+        "sole off-white #EFEBE2",
+        "pull tab darker grey #8F8B83"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the ribbed collar and heel tab",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of slip-on shoes without laces. A one-piece stretch-knit upper with a ribbed collar, a small fabric pull tab at the heel and a thick, smooth, light foam sole that curves up slightly at the toe.\nMaterials: Fine ribbed knit, matte foam.\nColours: knit stone grey #B9B5AC; sole off-white #EFEBE2; pull tab darker grey #8F8B83.\nPicture: The ribbed collar and heel tab of one shoe close up.\nCamera: Close-up from behind and above, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "knit-slip-on-sneakers-3",
+      "productKey": "knit-slip-on-sneakers",
+      "productName": "Knit Slip-On Sneakers",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Low angle, 50 mm lens look",
+      "materials": "Fine ribbed knit, matte foam",
+      "colours": [
+        "knit stone grey #B9B5AC",
+        "sole off-white #EFEBE2",
+        "pull tab darker grey #8F8B83"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Knit Slip-On Sneakers beside a suitcase",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of slip-on shoes without laces. A one-piece stretch-knit upper with a ribbed collar, a small fabric pull tab at the heel and a thick, smooth, light foam sole that curves up slightly at the toe.\nMaterials: Fine ribbed knit, matte foam.\nColours: knit stone grey #B9B5AC; sole off-white #EFEBE2; pull tab darker grey #8F8B83.\nPicture: The same pair on a woven mat beside a small suitcase in a bright hallway. No people.\nCamera: Low angle, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "court-leather-sneakers-1",
+      "productKey": "court-leather-sneakers",
+      "productName": "Court Leather Sneakers",
+      "view": "studio",
+      "pilot": false,
+      "camera": "Three-quarter side view, slightly above, 85 mm lens look",
+      "materials": "Smooth full-grain leather, matte rubber",
+      "colours": [
+        "leather and laces off-white #EFEBE2",
+        "sole cream #E6DFD0",
+        "heel patch stone grey #B9B5AC"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Court Leather Sneakers in off-white",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A pair of low leather court shoes with a plain smooth upper, a slim padded collar, six pairs of punched eyelets, flat laces and a flat rubber cupsole with one visible line of stitching around it.\nMaterials: Smooth full-grain leather, matte rubber.\nColours: leather and laces off-white #EFEBE2; sole cream #E6DFD0; heel patch stone grey #B9B5AC.\nPicture: The whole pair, side by side and slightly staggered, both pointing to the left.\nCamera: Three-quarter side view, slightly above, 85 mm lens look.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "court-leather-sneakers-2",
+      "productKey": "court-leather-sneakers",
+      "productName": "Court Leather Sneakers",
+      "view": "detail",
+      "pilot": false,
+      "camera": "Close-up from the front, 100 mm macro lens look",
+      "materials": "Smooth full-grain leather, matte rubber",
+      "colours": [
+        "leather and laces off-white #EFEBE2",
+        "sole cream #E6DFD0",
+        "heel patch stone grey #B9B5AC"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Close-up of the leather grain and stitched sole",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of low leather court shoes with a plain smooth upper, a slim padded collar, six pairs of punched eyelets, flat laces and a flat rubber cupsole with one visible line of stitching around it.\nMaterials: Smooth full-grain leather, matte rubber.\nColours: leather and laces off-white #EFEBE2; sole cream #E6DFD0; heel patch stone grey #B9B5AC.\nPicture: The toe of one shoe close up: leather grain and the stitching around the sole.\nCamera: Close-up from the front, 100 mm macro lens look.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "court-leather-sneakers-3",
+      "productKey": "court-leather-sneakers",
+      "productName": "Court Leather Sneakers",
+      "view": "lifestyle",
+      "pilot": false,
+      "camera": "Low angle, 50 mm lens look",
+      "materials": "Smooth full-grain leather, matte rubber",
+      "colours": [
+        "leather and laces off-white #EFEBE2",
+        "sole cream #E6DFD0",
+        "heel patch stone grey #B9B5AC"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Court Leather Sneakers on a pale wooden floor",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of low leather court shoes with a plain smooth upper, a slim padded collar, six pairs of punched eyelets, flat laces and a flat rubber cupsole with one visible line of stitching around it.\nMaterials: Smooth full-grain leather, matte rubber.\nColours: leather and laces off-white #EFEBE2; sole cream #E6DFD0; heel patch stone grey #B9B5AC.\nPicture: The same pair on a pale wooden floor beside the leg of a linen chair. Soft window light. No people.\nCamera: Low angle, 50 mm lens look.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "trail-grip-sneakers-1",
+      "productKey": "trail-grip-sneakers",
+      "productName": "Trail Grip Sneakers",
+      "view": "studio",
+      "pilot": true,
+      "camera": "Three-quarter side view, camera low and slightly above the shoes, 85 mm lens look, both shoes fully in frame with generous space around them",
+      "materials": "Coated technical mesh, matte rubber toe cap and outsole, foam midsole, woven laces",
+      "colours": [
+        "upper olive green #5C6148",
+        "midsole warm cream #E9E2D3",
+        "outsole and toe cap charcoal #2B2B2D",
+        "heel loop and lace tips muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Trail Grip Sneakers in olive with charcoal soles and copper heel loops",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels.\nProduct: A pair of low-cut trail shoes. A mesh upper with thin protective overlays along the sides, a rubber cap that covers the toe, flat laces through five pairs of eyelets, a padded collar and a fabric pull loop at the heel. A medium-height midsole and an outsole with deep, well-separated V-shaped rubber lugs that are visible from the side.\nMaterials: Coated technical mesh, matte rubber toe cap and outsole, foam midsole, woven laces.\nColours: upper olive green #5C6148; midsole warm cream #E9E2D3; outsole and toe cap charcoal #2B2B2D; heel loop and lace tips muted copper #B5653F.\nPicture: The whole pair, side by side and slightly staggered, both pointing to the left.\nCamera: Three-quarter side view, camera low and slightly above the shoes, 85 mm lens look, both shoes fully in frame with generous space around them.\nFraming: The product, with every part of it, takes up about 70 to 75 percent of the picture along its longer side (the width for a wide product, the height for a tall one) and sits in the centre. Generous empty background on all four sides.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "trail-grip-sneakers-2",
+      "productKey": "trail-grip-sneakers",
+      "productName": "Trail Grip Sneakers",
+      "view": "detail",
+      "pilot": true,
+      "camera": "Straight view of the sole, 100 mm lens look, all lugs sharp",
+      "materials": "Coated technical mesh, matte rubber toe cap and outsole, foam midsole, woven laces",
+      "colours": [
+        "upper olive green #5C6148",
+        "midsole warm cream #E9E2D3",
+        "outsole and toe cap charcoal #2B2B2D",
+        "heel loop and lace tips muted copper #B5653F"
+      ],
+      "lighting": "Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Sole of a Trail Grip Sneaker with deep V-shaped rubber lugs",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of low-cut trail shoes. A mesh upper with thin protective overlays along the sides, a rubber cap that covers the toe, flat laces through five pairs of eyelets, a padded collar and a fabric pull loop at the heel. A medium-height midsole and an outsole with deep, well-separated V-shaped rubber lugs that are visible from the side.\nMaterials: Coated technical mesh, matte rubber toe cap and outsole, foam midsole, woven laces.\nColours: upper olive green #5C6148; midsole warm cream #E9E2D3; outsole and toe cap charcoal #2B2B2D; heel loop and lace tips muted copper #B5653F.\nPicture: One shoe lying on its side so the complete outsole faces the camera, showing the deep V-shaped lugs, with the toe cap visible at the edge.\nCamera: Straight view of the sole, 100 mm lens look, all lugs sharp.\nLight and background: Seamless warm off-white studio background, close to #F1F0EC, that runs from wall to floor without a line. The background is a neutral, very light grey-white with no pink or yellow tint, the same in every studio picture. One large soft light from the upper left and a gentle fill from the right. One soft natural shadow falling to the lower right.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    },
+    {
+      "file": "trail-grip-sneakers-3",
+      "productKey": "trail-grip-sneakers",
+      "productName": "Trail Grip Sneakers",
+      "view": "lifestyle",
+      "pilot": true,
+      "camera": "Low angle close to the ground, 50 mm lens look, shoes sharp and in the centre, forest softly out of focus",
+      "materials": "Coated technical mesh, matte rubber toe cap and outsole, foam midsole, woven laces",
+      "colours": [
+        "upper olive green #5C6148",
+        "midsole warm cream #E9E2D3",
+        "outsole and toe cap charcoal #2B2B2D",
+        "heel loop and lace tips muted copper #B5653F"
+      ],
+      "lighting": "Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.",
+      "minWidth": 1024,
+      "minHeight": 1024,
+      "aspect": "1:1",
+      "alt": "Trail Grip Sneakers on a damp rock beside a forest path",
+      "prompt": "Photorealistic commercial product photograph, square 1:1, at least 1024 × 1024 pixels. Show exactly the same product as in the first picture of this chat: same shape, proportions, parts, materials and colours. Only the view and the surroundings change.\nProduct: A pair of low-cut trail shoes. A mesh upper with thin protective overlays along the sides, a rubber cap that covers the toe, flat laces through five pairs of eyelets, a padded collar and a fabric pull loop at the heel. A medium-height midsole and an outsole with deep, well-separated V-shaped rubber lugs that are visible from the side.\nMaterials: Coated technical mesh, matte rubber toe cap and outsole, foam midsole, woven laces.\nColours: upper olive green #5C6148; midsole warm cream #E9E2D3; outsole and toe cap charcoal #2B2B2D; heel loop and lace tips muted copper #B5653F.\nPicture: The same pair standing on a flat damp grey rock beside a gravel forest path, a few drops of water on the toe caps. Overcast soft daylight. No people.\nCamera: Low angle close to the ground, 50 mm lens look, shoes sharp and in the centre, forest softly out of focus.\nLight and background: Real, tidy place in calm neutral colours: off-white, pale oak, stone and linen. Soft directional light from the left with natural shadows. Same colour grading as the studio pictures: neutral white balance, moderate contrast, slightly muted colours, realistic shadows.\nThe product is a fictional, unbranded design. No logos, brand names, letters, numbers, labels, tags or watermarks anywhere. No text overlay, frame, props that are not mentioned, glow, coloured light or floating objects. Do not imitate a real brand's design."
+    }
+  ]
+}

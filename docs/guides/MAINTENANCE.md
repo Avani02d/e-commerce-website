@@ -26,7 +26,7 @@ Store backups securely **outside Git** (never commit dumps containing user email
 - In-memory rate limiting resets on container restarts (add Redis only if scaling beyond 1 instance).
 
 ## Demo Inventory & Data Hygiene
-- Re-run `npm --prefix server run seed:products` safely anytime (idempotent & non-destructive; never overwrites existing prices, stock, or reviews).
+- `npm --prefix server run seed:products` reports what is missing; add `-- --apply` to write. Safe to repeat (idempotent & non-destructive; never overwrites existing prices, stock, or reviews).
 - If demo stock is drained by simulated COD orders, cancel stale QA orders in `/admin/orders` to restore stock atomically once (never edit order status directly in MongoDB without matching stock).
 
 ## GitHub Actions Troubleshooting

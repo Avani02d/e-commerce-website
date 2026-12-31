@@ -1,9 +1,49 @@
 # Changelog
 
+## [Unreleased] v4.1.0
+
+### Added
+- Catalog of 32 fictional demo products in 9 families (26 new), with typed specifications. New products stay out of the live shop until all their images exist.
+- Search understands product families, laptop sizes, battery life, capacity and features, and says what it understood.
+- Comparison by family: shaded differences, "differences only", advantages and drawbacks taken from values, a match for the shopper's own priorities, links that can be shared.
+- Every suggested search is tested against the products on sale.
+- Draft release notes, rehearsed migration guide, screenshots and videos for v4.1.0.
+- Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
+- Images for the first eleven new products, three each. The other 15 stay out of the shop.
+- Prompts, manifest and import tool for 78 product images (`assets/product-images`).
+- 3D models of the Ceramic Pour-Over Mug, Insulated Travel Tumbler, Minimal Desk Lamp, Palm Bluetooth Speaker and Pocket Wireless Earbuds, built from their product images. The lamp's light and shade, the tumbler's lid and the earbuds' case can be operated.
+- Homepage showcase of four products, moved only by the visitor.
+- Motion that shows what changed: department pictures follow the cursor, new products arrive as a group, the photo shrinks into the comparison tray, quantities and totals roll. All of it is instant with reduced motion.
+- Admin area rebuilt: dashboard, product editor with options and several images, inventory with history, customers and roles, orders, coupons, reviews, notifications, analytics and an activity log.
+- Products can have options (colour, size) with their own price, stock and SKU. They can be drafts or archived.
+- Every administrator action is recorded with who did it and what changed.
+- `npm run test:e2e:admin`: the admin area in a browser.
+- `npm --prefix server run indexes` lists missing database indexes and creates them with `--apply`. Vercel does not create them.
+- `npm --prefix server run counts` fingerprints every collection, to prove that a restore or a release changed nothing.
+- Release, backup and rollback guide: `docs/guides/RELEASE_V4.1.md`. Device checklist: `docs/testing/DEVICE_CHECKLIST_V4.1.md`.
+- The image import reports studio pictures with a tinted background or too little space around the product.
+
+### Changed
+- The database decides an account's role on every request, so a role change applies at once.
+- Admin requests have their own rate limit (1200 per 15 minutes), separate from the shop's.
+- Reports cover whole UTC days.
+- `seed:products` only reports unless `--apply` is given, and refuses other computers' databases without their name.
+- Product views are counted by a separate request, once per visit, instead of on every read.
+- Product images are described as AI-generated in the shop and the documents.
+- Product cards fetch the photo size that fits: smaller files on phones, a sharper one for the large homepage photo.
+- The clickable points on 3D models are light in dark mode too, so they can be seen.
+- Recommendations say "Others have ordered this" instead of "Frequently ordered", which was shown after one order.
+
+### Fixed
+- Percentage coupons above 100% could be created by editing one.
+- Overlapping changes to one cart no longer lose a change or answer with an error.
+- A suggested search found nothing among the products on sale.
+- The assistant button covered the footer's last line on wide screens.
+
 ## [v4.0.0] Cinematic Commerce Experience — Released & Live (2026-12-27)
 
 ### Added
-- Cinematic hero: the product photograph hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
+- Cinematic hero: the product image hands over to the 3D model in the same pose; camera and light follow the cursor slightly.
 - Desktop scroll story in one shared 3D scene: cushion, headband, microphone, then price and Add to cart. "Skip to products" and "Skip to main content" links.
 - 3D viewer: arrow keys, turn buttons, eased zoom and reset, two hotspots, and gestures that leave page scrolling alone. `?view=3d` opens it directly.
 - Motion for card photos, card-to-product navigation, gallery, filters, search, wishlist, add to cart, drawers, dialogs, compare, checkout, order tracking, messages and theme switching.
@@ -13,13 +53,13 @@
 - `gsap` and `@gsap/react`.
 
 ### Changed
-- Headphones model rebuilt from the product photographs; a lighter version is used on touch devices.
+- Headphones model rebuilt from the product images; a lighter version is used on touch devices.
 - New visual system: studio grey, graphite and espresso, with copper for active states only. Products are shown without card boxes.
 - Homepage headline is now "Headphones for studying and calls."
 - Manrope is self-hosted; no requests to Google Fonts.
 - Service worker cache is `shopwise-static-v4`.
 - The 3D scene is built in short steps and its shaders compile in parallel, so the page stays responsive meanwhile.
-- The homepage times the 3D scene before showing it. Slow devices get fewer pixels and no moving shadow, or keep the photograph.
+- The homepage times the 3D scene before showing it. Slow devices get fewer pixels and no moving shadow, or keep the image.
 - Page titles are plain labels, and search explains matches in everyday words.
 - The compare tray only appears on pages where products are browsed.
 
@@ -50,10 +90,10 @@
 
 ### Added
 - **Editorial 3D Hero (`ProductScene.jsx`):** Progressive Three.js showcase of the actual catalog **Studio Wireless Headphones** built via procedural PBR geometry (`buildHeadphones.js`, `RoomEnvironment` IBL, micro-grain leatherette bump texture, baked radial contact shadow) fading cleanly over an eager WebP poster.
-- **Interactive 360° Product Viewer (`ProductModelViewer.jsx`):** `Studio photos | 3D view` tab switcher on `Studio Wireless Headphones` featuring drag/touch `OrbitControls`, zoom `+/−`, pause/play auto-rotate, reset view, fullscreen expand, and automatic static fallback on WebGL failure.
+- **Interactive 360° Product Viewer (`ProductModelViewer.jsx`):** `Images | 3D view` tab switcher on `Studio Wireless Headphones` featuring drag/touch `OrbitControls`, zoom `+/−`, pause/play auto-rotate, reset view, fullscreen expand, and automatic static fallback on WebGL failure.
 - **Scroll-Driven Product Storytelling (`StoryShowcase.jsx`):** Natural scroll progress transitions camera framing and reveals live MongoDB catalog specs (`01 / 02 / 03`) with zero scroll hijacking.
 - **Motion Preferences (`MotionContext.jsx`):** Automatic OS `prefers-reduced-motion` support plus persistent footer **`Motion: Full / Reduced`** toggle.
-- **Original Studio Photography (`client/public/images/products/`):** 13 optimized WebP assets (`490.5 KB` total; 12 distinct renders + 1 macro crop) with idempotent DB script (`server/scripts/attachProductImages.js`).
+- **AI-Generated Product Images (`client/public/images/products/`):** 13 optimized WebP assets (`490.5 KB` total; 12 distinct renders + 1 macro crop) with idempotent DB script (`server/scripts/attachProductImages.js`).
 - **Interactive Storefront Upgrades:** Quick View modal, slide-over Cart Drawer, fullscreen product gallery Lightbox, toast notifications (`aria-live="polite"`), unified collapsible `AdminSidebar` across all 6 admin views, and restrained `±2.25°` desktop CSS 3D card tilt.
 - **Repository & Community Standards:** Structured `docs/` hub (`docs/README.md`, `docs/archive/`), semantic `client/src/components/{admin,assistant,cart,common,product,three}/` and `client/src/pages/`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue/PR templates, `dependabot.yml`, redesigned `banner.svg`, and `1280×640` `social-preview.png`.
 

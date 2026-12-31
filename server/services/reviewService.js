@@ -3,6 +3,9 @@ import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import Review from "../models/Review.js";
 
+/** Reviews an administrator should look at: nobody has yet, or one was flagged. */
+export const WAITING = Object.freeze({ $or: [{ moderatedAt: null }, { status: "flagged" }] });
+
 /**
  * Derives purchase badges strictly from persisted orders owned by the user.
  * - Genuine verifiedPurchase requires a real captured Razorpay order (paid/shipped/delivered).

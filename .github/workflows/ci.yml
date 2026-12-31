@@ -49,6 +49,15 @@ jobs:
         run: npm run test:e2e:all
       - name: Motion, 3D, focus and layout suite
         run: npm run test:e2e:motion
+      - name: Catalog, search and comparison suite
+        run: npm run test:e2e:catalog
+      - name: Admin area suites
+        run: npm run test:e2e:admin
+      - name: Image prompts and import tool
+        run: |
+          npm run images:prompts -- --check
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 assets/product-images/test_import_images.py
       - name: Rebuild client with production-safe defaults (payments disabled)
         env:
           VITE_ENABLE_PAYMENTS: "false"

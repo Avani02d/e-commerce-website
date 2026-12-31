@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { ANCHORS } from "./buildHeadphones.js";
+import { MODELS } from "./models.js";
 import { cancellable, prepareProduct } from "./prepareProduct.js";
 import { useMotion } from "../../context/MotionContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
@@ -9,13 +9,6 @@ import { isCoarsePointer } from "../../utils/device.js";
 import { IconChevronLeft, IconChevronRight } from "../common/Icons.jsx";
 import SceneFallback from "./SceneFallback.jsx";
 
-const HOME = { theta: 0.5, phi: 1.44, radius: 6.1, target: [0, -0.08, 0] };
-const RADIUS = { min: 2.6, max: 8.2 };
-const PHI = { min: Math.PI * 0.16, max: Math.PI * 0.62 };
-const CLOSE_UPS = {
-  cushion: { theta: 0.42, phi: 1.42, radius: 3.6, target: [-0.45, -0.52, 0.2] },
-  microphone: { theta: 0.5, phi: 1.55, radius: 2.7, target: [0.7, -0.82, 0.38] }
-};
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -24,11 +17,13 @@ function createViewer(options) {
   return cancellable((status, cleanups) => build(options, status, cleanups));
 }
 
-async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status, cleanups) {
+async function build({ box, source, spec, reduced, dark, hotspots, onLost, onSpinEnd }, status, cleanups) {
+  const { home, limits, spots, parts = [] } = spec;
   const stopped = () => status.disposed || status.lost;
   const coarse = isCoarsePointer();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
   const prepared = await prepareProduct({
+    source,
     attach: (el) => {
       el.className = "viewer-canvas";
       box.prepend(el);
@@ -52,10 +47,10 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
     enableDamping: true,
     dampingFactor: 0.08,
     enablePan: false,
-    minDistance: RADIUS.min,
-    maxDistance: RADIUS.max,
-    minPolarAngle: PHI.min,
-    maxPolarAngle: PHI.max,
+    minDistance: limits.near,
+    maxDistance: limits.far,
+    minPolarAngle: limits.top,
+    maxPolarAngle: limits.bottom,
     autoRotateSpeed: 1.6
   });
   // A vertical swipe scrolls the page; sideways turns the product; two fingers zoom it.
@@ -66,6 +61,7 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
   let tween = null;
   let mood = dark ? 1 : 0;
   let moodGoal = mood;
+  const state = Object.fromEntries(parts.map((part) => [part.id, { value: part.start, goal: part.start }]));
   const sph = new THREE.Spherical();
   const offset = new THREE.Vector3();
   const point = new THREE.Vector3();
@@ -85,7 +81,7 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
     const h = box.clientHeight;
     for (const [name, el] of Object.entries(hotspots.current)) {
       if (!el) continue;
-      const anchor = ANCHORS[name];
+      const anchor = spots.find((spot) => spot.id === name);
       point.set(...anchor.position);
       const facing = normal.set(...anchor.normal).normalize().dot(offset.copy(camera.position).sub(point).normalize());
       point.project(camera);
@@ -117,6 +113,12 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
       mood += (moodGoal - mood) * 0.12;
       moving = true;
     }
+    for (const [id, part] of Object.entries(state)) {
+      if (part.value === part.goal) continue;
+      part.value = Math.abs(part.goal - part.value) < 0.004 ? part.goal : part.value + (part.goal - part.value) * 0.14;
+      model.userData.set(id, part.value);
+      moving = true;
+    }
     studio.setMood(mood);
     if (contact) contact.material.opacity = 0.88 - mood * 0.25;
     renderer.render(scene, camera);
@@ -133,8 +135,8 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
     const from = read();
     const to = {
       theta: goal.theta ?? from.theta,
-      phi: clamp(goal.phi ?? from.phi, PHI.min, PHI.max),
-      radius: clamp(goal.radius ?? from.radius, RADIUS.min, RADIUS.max),
+      phi: clamp(goal.phi ?? from.phi, limits.top, limits.bottom),
+      radius: clamp(goal.radius ?? from.radius, limits.near, limits.far),
       target: goal.target ?? from.target
     };
     if (goal.absolute) to.theta = from.theta + Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
@@ -183,7 +185,7 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
     box.removeEventListener("wheel", onWheel, { capture: true });
     controls.dispose();
   });
-  place(HOME);
+  place(home);
   controls.update();
 
   return {
@@ -200,6 +202,15 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
       controls.autoRotate = on;
       invalidate();
     },
+    /** Moves or switches a part of the product, for example the lamp's shade. */
+    setPart(id, on) {
+      state[id].goal = on ? 1 : 0;
+      if (reduced) {
+        state[id].value = state[id].goal;
+        model.userData.set(id, state[id].value);
+      }
+      invalidate();
+    },
     setDark(on) {
       moodGoal = on ? 1 : 0;
       if (reduced) mood = moodGoal;
@@ -208,7 +219,8 @@ async function build({ box, reduced, dark, hotspots, onLost, onSpinEnd }, status
   };
 }
 
-export default function ProductModelViewer({ fallbackSrc, productName, features = [] }) {
+export default function ProductModelViewer({ modelKey, fallbackSrc, productName, features = [] }) {
+  const spec = MODELS[modelKey];
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const viewerRef = useRef(null);
@@ -219,20 +231,24 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
   const [failed, setFailed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [active, setActive] = useState("");
+  const [parts, setParts] = useState(() => Object.fromEntries((spec.parts || []).map((part) => [part.id, part.start === 1])));
+  const partsRef = useRef(parts);
+  partsRef.current = parts;
   const darkRef = useRef(dark);
   darkRef.current = dark;
   const spinningRef = useRef(spinning);
   spinningRef.current = spinning;
 
   // Hotspots repeat what the catalog says about the product; nothing is claimed that is not listed there.
-  const spots = [
-    { id: "cushion", label: "Ear cushion", note: features.find((f) => /cushion/i.test(f)) },
-    { id: "microphone", label: "Microphone", note: features.find((f) => /microphone/i.test(f)) }
-  ].filter((spot) => spot.note);
+  const spots = spec.spots.map((spot) => ({ ...spot, note: features.find((f) => spot.match.test(f)) })).filter((spot) => spot.note);
 
   useEffect(() => {
     let alive = true;
+    const source = spec.load();
+    source.catch(() => {}); // reported through viewer.ready
     const viewer = createViewer({
+      source,
+      spec,
       box: stageRef.current,
       reduced,
       dark: darkRef.current,
@@ -246,6 +262,7 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
         viewerRef.current = controls;
         // The buttons work while the scene is being built; catch up with what was chosen.
         controls.setDark(darkRef.current);
+        for (const [id, on] of Object.entries(partsRef.current)) controls.setPart(id, on);
         controls.spin(spinningRef.current);
       })
       .catch(() => alive && setFailed(true));
@@ -254,7 +271,7 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
       viewerRef.current = null;
       viewer.dispose();
     };
-  }, [reduced]);
+  }, [reduced, spec]);
 
   useEffect(() => viewerRef.current?.spin(spinning), [spinning, reduced]);
   useEffect(() => viewerRef.current?.setDark(dark), [dark]);
@@ -270,14 +287,22 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
     viewerRef.current?.spin(false);
     change(viewerRef.current);
   }
-  const reset = () => act((v) => v?.moveTo({ ...HOME, absolute: true }));
+  const reset = () => act((v) => v?.moveTo({ ...spec.home, absolute: true }));
+
+  function togglePart(id) {
+    const on = !parts[id];
+    setParts((all) => ({ ...all, [id]: on }));
+    viewerRef.current?.setPart(id, on);
+  }
 
   function showSpot(id) {
     if (active === id) {
       reset();
       return;
     }
-    act((v) => v?.moveTo({ ...CLOSE_UPS[id], absolute: true }, 800));
+    const { view, needs } = spec.spots.find((spot) => spot.id === id);
+    if (needs && !parts[needs]) togglePart(needs); // for example, the ear tips are inside the case
+    act((v) => v?.moveTo({ ...view, absolute: true }, 800));
     setActive(id);
   }
 
@@ -291,8 +316,8 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
       "+": (v) => v?.zoom(0.84),
       "=": (v) => v?.zoom(0.84),
       "-": (v) => v?.zoom(1.19),
-      0: (v) => v?.moveTo({ ...HOME, absolute: true }),
-      Home: (v) => v?.moveTo({ ...HOME, absolute: true })
+      0: (v) => v?.moveTo({ ...spec.home, absolute: true }),
+      Home: (v) => v?.moveTo({ ...spec.home, absolute: true })
     };
     if (!keys[event.key]) return;
     event.preventDefault();
@@ -340,6 +365,7 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
         <p id="viewer-help" className="model-viewer-hint">
           <span className="hint-pointer">Drag to turn, or use the arrow keys.</span>
           <span className="hint-touch">Swipe sideways to turn, pinch to zoom.</span>
+          <span className="hint-origin">3D illustration based on the product images.</span>
         </p>
         <div className="model-viewer-controls">
           <button type="button" className="square" onClick={() => act((v) => v?.turn(-0.6))} aria-label="Turn left"><IconChevronLeft size={16} /></button>
@@ -348,6 +374,9 @@ export default function ProductModelViewer({ fallbackSrc, productName, features 
           <button type="button" className="square" onClick={() => act((v) => v?.zoom(1.19))} aria-label="Zoom out">−</button>
           <button type="button" onClick={() => setSpinning((on) => !on)}>{spinning ? "Pause" : "Spin"}</button>
           <button type="button" onClick={reset}>Reset</button>
+          {(spec.parts || []).map((part) => (
+            <button key={part.id} type="button" onClick={() => togglePart(part.id)}>{parts[part.id] ? part.whenOn : part.whenOff}</button>
+          ))}
           {document.fullscreenEnabled && (
             <button type="button" onClick={toggleFullscreen}>{fullscreen ? "Exit full screen" : "Full screen"}</button>
           )}

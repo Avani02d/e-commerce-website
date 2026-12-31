@@ -274,7 +274,7 @@ const tests = {
       await page.getByRole("tab", { name: "3D view" }).click();
       await page.locator(".viewer-canvas").waitFor({ state: "attached" });
       await page.waitForTimeout(ms);
-      await page.getByRole("tab", { name: "Studio photos" }).click();
+      await page.getByRole("tab", { name: "Images" }).click();
       await page.waitForTimeout(500);
       const now = await remainder();
       assert.equal(now.contexts, 0, `viewer left after ${ms} ms releases its context`);
@@ -327,7 +327,7 @@ const tests = {
     await page.getByRole("button", { name: "Full screen", exact: true }).click();
     await page.getByRole("button", { name: "Exit full screen" }).click();
     await page.getByRole("button", { name: "Full screen", exact: true }).waitFor();
-    await page.getByRole("tab", { name: "Studio photos" }).click();
+    await page.getByRole("tab", { name: "Images" }).click();
     assert.equal(await page.locator("canvas").count(), 0);
     noErrors(errors);
     await close();

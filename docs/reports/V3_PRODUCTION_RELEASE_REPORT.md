@@ -14,9 +14,9 @@
 | Item | Status | Notes |
 |---|---|---|
 | Editorial 3D Hero & Storytelling | **Verified Live** | Procedural Three.js headphones render live on `shopwise-plus.vercel.app` |
-| Interactive 360° Viewer (`Studio Wireless Headphones`) | **Verified Live** | `Studio photos \| 3D view` switcher, zoom, pause, reset, expand tested |
+| Interactive 360° Viewer (`Studio Wireless Headphones`) | **Verified Live** | `Images \| 3D view` switcher, zoom, pause, reset, expand tested |
 | Reduced-Motion Toggle & OS Support | **Verified Live** | `Motion: Full / Reduced` toggles `data-motion="reduced"` cleanly |
-| Product Photography (13 WebPs, `490.5 KB`) | **Verified Live** | 6/6 catalog products loaded with `0` broken images |
+| Product Images (13 WebPs, `490.5 KB`) | **Verified Live** | 6/6 catalog products loaded with `0` broken images |
 | Responsive Layout (`320–1920px`) | **Verified Live** | `0px` horizontal overflow across all 8 viewports |
 | Automated + Isolated E2E Suites | **128 / 128 PASS** | `8/8` client/outage + `55/55` server + `65/65` isolated E2E |
 | Security & Dependencies | **PASS** | `0` high/critical vulns (root/client/server), `0` secrets, Helmet 9 CSP |

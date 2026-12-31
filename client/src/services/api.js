@@ -2,7 +2,7 @@ const API_URL =
   import.meta.env.VITE_API_URL ||
   (typeof window !== "undefined" ? `${window.location.origin}/api` : "http://localhost:5000/api");
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const { headers, ...rest } = options;
   const response = await fetch(`${API_URL}${path}`, {
     ...rest,
@@ -20,6 +20,7 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const error = new Error(data.message || "Something went wrong");
     error.status = response.status;
+    error.errors = data.errors;
     throw error;
   }
   return data;
@@ -44,20 +45,20 @@ export const authApi = {
 
 export const cartApi = {
   get: (token) => request("/cart", { headers: { Authorization: `Bearer ${token}` } }),
-  add: (token, productId, quantity = 1) =>
+  add: (token, productId, quantity = 1, variantId = null) =>
     request("/cart/items", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ productId, quantity })
+      body: JSON.stringify({ productId, quantity, ...(variantId ? { variantId } : {}) })
     }),
-  update: (token, productId, quantity) =>
-    request(`/cart/items/${productId}`, {
+  update: (token, productId, quantity, variantId = null) =>
+    request(`/cart/items/${productId}${buildQuery({ variant: variantId })}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ quantity })
     }),
-  remove: (token, productId) =>
-    request(`/cart/items/${productId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }),
+  remove: (token, productId, variantId = null) =>
+    request(`/cart/items/${productId}${buildQuery({ variant: variantId })}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }),
   clear: (token) => request("/cart", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
 };
 
@@ -70,10 +71,11 @@ function normalizeProduct(product) {
 
 export const productsApi = {
   list: async () => (await request("/products")).map(normalizeProduct),
-  search: async ({ q = "", category = "", inStock = false } = {}) => {
+  search: async ({ q = "", category = "", family = "", inStock = false } = {}) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (category && category !== "All") params.set("category", category);
+    if (family) params.set("family", family);
     if (inStock) params.set("inStock", "true");
     const result = await request(`/products/search?${params.toString()}`);
     return {
@@ -81,28 +83,11 @@ export const productsApi = {
       results: (result.results || []).map(normalizeProduct)
     };
   },
+  countView: (id) => request(`/products/${id}/view`, { method: "POST" }),
   compare: (productIds) =>
     request("/products/compare", { method: "POST", body: JSON.stringify({ productIds }) }),
   similar: async (id) => (await request(`/products/${id}/similar`)).map(normalizeProduct),
-  get: async (id) => normalizeProduct(await request(`/products/${id}`)),
-  create: async (token, payload) =>
-    normalizeProduct(
-      await request("/products", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      })
-    ),
-  update: async (token, id, payload) =>
-    normalizeProduct(
-      await request(`/products/${id}`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      })
-    ),
-  remove: (token, id) =>
-    request(`/products/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+  get: async (id) => normalizeProduct(await request(`/products/${id}`))
 };
 
 export const recommendationsApi = {
@@ -154,14 +139,7 @@ export const reviewsApi = {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     }),
-  mine: (token) => request("/reviews/mine", { headers: { Authorization: `Bearer ${token}` } }),
-  adminList: (token) => request("/reviews/admin", { headers: { Authorization: `Bearer ${token}` } }),
-  moderate: (token, id, status) =>
-    request(`/reviews/admin/${id}/status`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status })
-    })
+  mine: (token) => request("/reviews/mine", { headers: { Authorization: `Bearer ${token}` } })
 };
 
 export const couponsApi = {
@@ -170,25 +148,6 @@ export const couponsApi = {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ code, items })
-    }),
-  adminList: (token) => request("/coupons/admin", { headers: { Authorization: `Bearer ${token}` } }),
-  create: (token, payload) =>
-    request("/coupons/admin", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload)
-    }),
-  update: (token, id, payload) =>
-    request(`/coupons/admin/${id}`, {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload)
-    }),
-  toggle: (token, id, isActive) =>
-    request(`/coupons/admin/${id}/toggle`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(typeof isActive === "boolean" ? { isActive } : {})
     })
 };
 
@@ -202,15 +161,7 @@ export const orderApi = {
     }),
   get: (token, id) => request(`/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
   cancel: (token, id) =>
-    request(`/orders/${id}/cancel`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } }),
-  adminList: (token) => request("/orders/admin", { headers: { Authorization: `Bearer ${token}` } }),
-  adminGet: (token, id) => request(`/orders/admin/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
-  updateStatus: (token, id, status) =>
-    request(`/orders/admin/${id}/status`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status })
-    })
+    request(`/orders/${id}/cancel`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } })
 };
 
 export const paymentApi = {
@@ -228,7 +179,7 @@ export const paymentApi = {
     })
 };
 
-function buildQuery(params = {}) {
+export function buildQuery(params = {}) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
@@ -237,7 +188,7 @@ function buildQuery(params = {}) {
   return str ? `?${str}` : "";
 }
 
-async function fetchBlob(path, token) {
+export async function fetchBlob(path, token) {
   const response = await fetch(`${API_URL}${path}`, {
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -256,37 +207,8 @@ async function fetchBlob(path, token) {
   return response.blob();
 }
 
-export const analyticsApi = {
-  overview: (token, range = {}) =>
-    request(`/admin/analytics/overview${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  orders: (token, range = {}) =>
-    request(`/admin/analytics/orders${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  products: (token) =>
-    request("/admin/analytics/products", { headers: { Authorization: `Bearer ${token}` } }),
-  customers: (token, range = {}) =>
-    request(`/admin/analytics/customers${buildQuery(range)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  coupons: (token) =>
-    request("/admin/analytics/coupons", { headers: { Authorization: `Bearer ${token}` } }),
-  reviews: (token) =>
-    request("/admin/analytics/reviews", { headers: { Authorization: `Bearer ${token}` } }),
-  exportCsv: (token, report, range = {}) =>
-    fetchBlob(`/admin/analytics/export${buildQuery({ report, ...range })}`, token)
-};
-
 export const invoiceApi = {
   download: (token, orderId) => fetchBlob(`/orders/${orderId}/pdf`, token)
-};
-
-export const notificationsApi = {
-  list: (token, params = {}) =>
-    request(`/admin/notifications${buildQuery(params)}`, { headers: { Authorization: `Bearer ${token}` } }),
-  preview: (token, id) =>
-    request(`/admin/notifications/${id}/preview`, { headers: { Authorization: `Bearer ${token}` } }),
-  retry: (token, id) =>
-    request(`/admin/notifications/${id}/retry`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` }
-    })
 };
 
 export const uploadsApi = {
@@ -297,7 +219,7 @@ export const uploadsApi = {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": file.type || "application/octet-stream",
-        "X-Image-Alt": alt,
+        "X-Image-Alt": encodeURIComponent(alt),
         "X-Image-Primary": isPrimary ? "true" : "false"
       },
       body: file

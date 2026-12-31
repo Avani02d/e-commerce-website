@@ -1,5 +1,7 @@
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import { recordAudit } from "../services/auditService.js";
+import { stockRows } from "../services/inventoryService.js";
 import {
   getCouponAnalytics,
   getCustomerAnalytics,
@@ -10,6 +12,8 @@ import {
   parseDateRange,
   rowsToCsv
 } from "../services/analyticsService.js";
+
+const EXPORT_LIMIT = 10_000;
 
 function resolveRangeOrError(req, res) {
   const parsed = parseDateRange(req.query);
@@ -73,7 +77,7 @@ export async function exportCsv(req, res) {
   if (report === "orders") {
     const list = await Order.find({ createdAt: { $gte: range.start, $lte: range.end } })
       .sort({ createdAt: -1 })
-      .limit(500)
+      .limit(EXPORT_LIMIT)
       .select("_id status paymentMethod paymentStatus subtotal discountAmount total couponCode createdAt")
       .lean();
     csv = rowsToCsv(
@@ -90,8 +94,14 @@ export async function exportCsv(req, res) {
         Number(o.total || 0).toFixed(2)
       ])
     );
-  } else if (report === "products" || report === "inventory") {
-    const list = await Product.find().sort({ name: 1 }).limit(500).lean();
+  } else if (report === "inventory") {
+    const list = await Product.aggregate([...stockRows({ status: { $ne: "archived" } }), { $sort: { name: 1, variantName: 1 } }, { $limit: EXPORT_LIMIT }]);
+    csv = rowsToCsv(
+      ["ProductName", "Option", "SKU", "Category", "PriceINR", "Stock", "LowStockLevel", "State"],
+      list.map((r) => [r.name, r.variantName, r.sku, r.category, Number(r.price || 0).toFixed(2), r.stock, r.threshold, r.state])
+    );
+  } else if (report === "products") {
+    const list = await Product.find({ status: { $ne: "archived" } }).sort({ name: 1 }).limit(EXPORT_LIMIT).lean();
     csv = rowsToCsv(
       ["ProductName", "Category", "PriceINR", "Stock", "SoldCount", "ViewCount", "RatingAverage", "RatingCount"],
       list.map((p) => [
@@ -123,6 +133,7 @@ export async function exportCsv(req, res) {
     return res.status(400).json({ message: 'report must be "orders", "products", "inventory", or "coupons"' });
   }
 
+  await recordAudit(req, { action: "report.export", entityType: "report", summary: `Exported the ${report} report` });
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
   res.send(csv);

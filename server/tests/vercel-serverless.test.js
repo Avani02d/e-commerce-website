@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import http from "node:http";
 import { after, before, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { createApp } from "../app.js";
 import { connectDB, isDatabaseConnected, resetDatabaseCache } from "../config/db.js";
 import { validateEnv } from "../config/env.js";
+import { CATALOG } from "../data/catalog.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import RateLimitCounter from "../models/RateLimitCounter.js";
 import User from "../models/User.js";
+import { isComplete } from "../services/catalogSeed.js";
 import { buildOrderPdfBuffer } from "../services/invoiceService.js";
 import { reconcileExpiredOrdersIfDue, releaseExpiredOrders, resetReconcileThrottle } from "../services/reservationService.js";
 import vercelHandler from "../../api/index.js";
@@ -82,6 +86,35 @@ describe("Shopwise+ Vercel Serverless Adaptation", () => {
     const recovered = await connectDB({ uri: TEST_DB });
     assert.equal(recovered, true);
     assert.equal(isDatabaseConnected(), true);
+  });
+
+  it("never opens the production database from a preview deployment", async () => {
+    const uri = (name) => `mongodb://127.0.0.1:27099/${name}?serverSelectionTimeoutMS=50`;
+    const messages = [];
+    const { error } = console;
+    console.error = (...args) => messages.push(args.join(" "));
+    try {
+      process.env.VERCEL_ENV = "preview";
+      assert.equal(await connectDB({ uri: uri("shopwise-prod") }), false);
+      assert.match(messages.join(), /production database/);
+      assert.equal(isDatabaseConnected(), true, "the open connection is left alone");
+      assert.equal(await connectDB({ uri: TEST_DB }), true, "another database is allowed");
+    } finally {
+      console.error = error;
+      delete process.env.VERCEL_ENV;
+    }
+  });
+
+  it("shows only finished products on deployed sites without a database", () => {
+    const count = (env) => {
+      const script = 'import("./controllers/productController.js").then((m) => { console.log(m.demoProducts.length); process.exit(0); })';
+      const run = spawnSync(process.execPath, ["-e", script], { cwd: fileURLToPath(new URL("..", import.meta.url)), env: { ...process.env, VERCEL_ENV: "", ...env }, encoding: "utf8" });
+      return Number(run.stdout.trim().split("\n").pop());
+    };
+    const finished = CATALOG.filter((item) => isComplete(item)).length;
+    assert.equal(count({ VERCEL_ENV: "preview", NODE_ENV: "production" }), finished);
+    assert.equal(count({ VERCEL_ENV: "production", NODE_ENV: "production" }), finished);
+    assert.equal(count({ NODE_ENV: "development" }), CATALOG.length);
   });
 
   it("routes /api/health and unknown /api/* as JSON via Vercel handler without serving SPA HTML", async () => {

@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAllowedOrigins } from "./config/env.js";
 import { handleRazorpayWebhook } from "./controllers/paymentController.js";
+import adminRoutes from "./routes/adminRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
@@ -79,31 +80,39 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false, ra
   );
 
   const windowMs = 15 * 60 * 1000;
-  const makeLimiter = (scope, defaultLimit, message) =>
+  const makeLimiter = (scope, defaultLimit, message, options = {}) =>
     rateLimit({
       windowMs,
       limit: rateLimitOverrides[scope] ?? defaultLimit,
       standardHeaders: "draft-8",
       legacyHeaders: false,
       store: new MongoRateLimitStore({ prefix: `${rateLimitPrefix}:${scope}`, windowMs }),
-      ...(message ? { message: { message } } : {})
+      ...(message ? { message: { message } } : {}),
+      ...options
     });
 
-  const apiLimiter = makeLimiter("api", 300);
+  // Admin work makes many small requests (search, paging, stock counts), so it has a budget of its own.
+  // The admin area has its own, wider limit. The same test decides both, so no path escapes every limit.
+  const isAdminPath = (req) => /^\/api\/(coupons\/|orders\/|reviews\/)?admin(\/|\?|$)/i.test(req.originalUrl);
+  const apiLimiter = makeLimiter("api", 300, undefined, { skip: isAdminPath });
+  const adminLimiter = makeLimiter("admin", 1200, "Too many admin requests. Please wait a few minutes.", { skip: (req) => !isAdminPath(req) });
+  // Each role change asks for a password, so guesses are limited like sign-in attempts.
+  const roleLimiter = makeLimiter("roles", 20, "Too many role changes. Please try again later.");
   const authLimiter = makeLimiter("auth", 20, "Too many authentication attempts. Please try again later.");
   const paymentLimiter = makeLimiter("payments", 40, "Too many payment requests. Please try again later.");
   const webhookLimiter = makeLimiter("webhook", 120);
   const aiLimiter = makeLimiter("ai", 30, "Too many assistant requests. Please wait a moment and try again.");
   const orderLimiter = makeLimiter("orders", 20, "Too many order attempts. Please try again later.");
   const reviewLimiter = makeLimiter("reviews", 20, "Too many review requests. Please try again later.");
-  const couponLimiter = makeLimiter("coupons", 40, "Too many coupon attempts. Please try again later.");
-  const uploadLimiter = makeLimiter("uploads", 30, "Too many upload attempts. Please try again later.");
+  const couponLimiter = makeLimiter("coupons", 40, "Too many coupon attempts. Please try again later.", { skip: isAdminPath });
+  const uploadLimiter = makeLimiter("uploads", 120, "Too many upload attempts. Please try again later.");
   const passwordResetLimiter = makeLimiter("passwordReset", 10, "Too many password reset requests. Please try again later.");
 
   // Protected internal cron/maintenance endpoint (authenticated via timing-safe CRON_SECRET).
   app.use("/api/internal/maintenance", maintenanceRoutes);
 
   app.use("/api", apiLimiter);
+  app.use("/api", adminLimiter);
 
   // Razorpay webhook MUST receive the raw unparsed JSON body for HMAC verification.
   app.post(
@@ -130,6 +139,8 @@ export function createApp({ rateLimitOverrides = {}, serveClientDist = false, ra
   app.use("/api/ai", aiLimiter, aiRoutes);
   app.use("/api/admin/analytics", analyticsRoutes);
   app.use("/api/admin/notifications", notificationRoutes);
+  app.patch("/api/admin/customers/:id/role", roleLimiter);
+  app.use("/api/admin", adminRoutes);
   app.post("/api/orders", orderLimiter);
   app.use("/api/orders", invoiceRoutes);
   app.use("/api/orders", orderRoutes);

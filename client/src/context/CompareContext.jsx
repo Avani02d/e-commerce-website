@@ -14,6 +14,11 @@ function readStoredCompare() {
   }
 }
 
+/** Only what the tray shows. */
+function summary({ id, name, category, price, catalogKey, image, images }) {
+  return { id, name, category, price, catalogKey, image, images: images?.slice(0, 1) };
+}
+
 export function CompareProvider({ children }) {
   const [items, setItems] = useState(readStoredCompare);
   const [notice, setNotice] = useState("");
@@ -34,8 +39,14 @@ export function CompareProvider({ children }) {
         setNotice(`You can compare up to ${MAX_COMPARE} products at once.`);
         return current;
       }
-      return persist([...current, { id: product.id, name: product.name, category: product.category, price: product.price }]);
+      return persist([...current, summary(product)]);
     });
+  }
+
+  /** Compares exactly these products, for example from a shared link or a search. */
+  function replace(products) {
+    setNotice("");
+    setItems(persist(products.slice(0, MAX_COMPARE).map(summary)));
   }
 
   function remove(id) {
@@ -53,6 +64,7 @@ export function CompareProvider({ children }) {
       items,
       notice,
       toggle,
+      replace,
       remove,
       clear,
       has: (id) => items.some((item) => item.id === id),

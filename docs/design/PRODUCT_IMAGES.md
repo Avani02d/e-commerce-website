@@ -1,4 +1,23 @@
-# Shopwise+ v3.0 — Product Image Enhancement Report
+# Shopwise+ — Product Images
+
+> **These are AI-generated images, not photographs of real products.** The products are fictional. New images for v4.1.0 are prepared in [`assets/product-images/`](../../assets/product-images/PROMPTS-PILOT.md).
+
+## New images for v4.1.0
+
+26 new products with three images each: studio, detail, lifestyle. 33 of 78 are ready.
+
+| Part | Products | State |
+|---|---|---|
+| Pilot | Insulated Travel Tumbler, Commuter Backpack, Trail Grip Sneakers | Imported, approved as the standard |
+| [Batch 1](../../assets/product-images/PROMPTS-BATCH-1.md) to [4](../../assets/product-images/PROMPTS-BATCH-4.md) | The other 23 | Batch 2 is imported (six products), and from batch 1 the Palm Bluetooth Speaker and Pocket Wireless Earbuds. The rest: prompts ready |
+
+**Standard:** product 70 to 75% of the picture along its longer side, neutral grey-white background without a tint, soft light from the upper left, natural shadow, square, at least 1024 px, no writing or logos.
+
+**Steps:** make the images with the prompts, save them in `assets/product-images/incoming/`, run `npm run images:import`, look at every picture, then add `-- --apply`. The tool writes 480, 800 and 1024 px WebP files, marks them as AI-generated and updates `server/data/productImages.json`. A product stays out of the live shop until all three images exist.
+
+---
+
+The rest of this page describes the images of the first six products.
 
 **Branch:** `feature/premium-frontend-redesign`  
 **Storage:** Local bundled static assets under `client/public/images/products/` (zero paid Cloudinary/CDN costs)  
@@ -6,9 +25,9 @@
 
 ---
 
-## 1. Original Photography Generated & Optimized (`490.5 KB` Total)
+## 1. AI-Generated Images, Optimized (`490.5 KB` Total)
 
-All photographs were generated as original, watermark-free, logo-free studio images matching Shopwise+'s warm editorial aesthetic (`#FAF9F6` off-white studio backdrops, oak/travertine surfaces, subtle terracotta accents). **Zero copyrighted marketplace stock images were used.**
+All images were made with an AI image service as watermark-free, logo-free pictures in a studio style matching Shopwise+'s warm editorial aesthetic (`#FAF9F6` off-white studio backdrops, oak/travertine surfaces, subtle terracotta accents). **Zero copyrighted marketplace stock images were used.**
 
 | File | Dimensions | Size | Role |
 |---|---|---:|---|
@@ -29,11 +48,11 @@ All photographs were generated as original, watermark-free, logo-free studio ima
 **Total bundle weight:** `490.5 KB` across `13` WebP files (`9.7 KB – 78.2 KB` each — well below the `80–200 KB` target!).
 
 ## 2. Honest Note on Shot Count
-The target brief asked for 3–5 angles per product. During generation, the image-generation API returned `RESOURCE_EXHAUSTED` (HTTP 429) / `UNAVAILABLE` (HTTP 503) quota caps on the additional 3rd angles after successfully producing **12 original distinct photographs** (`hero` + `primary` for all 6 products + `2nd distinct angle/lifestyle` for 5 of 6 products). Per quota policy, errors were not retried; a clean macro crop of the original mug studio photo completes `ceramic-pour-over-mug-2.webp`. **Zero broken URLs exist.** Additional 3rd/4th lifestyle angles can be added seamlessly later once generation quota resets.
+The target brief asked for 3–5 angles per product. During generation, the image-generation API returned `RESOURCE_EXHAUSTED` (HTTP 429) / `UNAVAILABLE` (HTTP 503) quota caps on the additional 3rd angles after successfully producing **12 distinct AI-generated images** (`hero` + `primary` for all 6 products + `2nd distinct angle/lifestyle` for 5 of 6 products). Per quota policy, errors were not retried; a clean macro crop of the original mug image completes `ceramic-pour-over-mug-2.webp`. **Zero broken URLs exist.** Additional 3rd/4th lifestyle angles can be added seamlessly later once generation quota resets.
 
 ## 3. Safe, Idempotent Database Migration
 - Script: [`server/scripts/attachProductImages.js`](../../server/scripts/attachProductImages.js)
 - Updates **only** `image` and `images` fields for the 6 seeded products.
 - Skips products with custom admin-uploaded assets (`assetId` not starting with `static:`).
 - Never modifies `_id`, `price`, `stock`, `reviews`, or `orders`.
-- [`client/src/utils/productMedia.js`](../../client/src/utils/productMedia.js) resolves DB-uploaded `images[]` first and falls back transparently to bundled WebP assets so Preview & local dev display full studio photography without touching production records.
+- [`client/src/utils/productMedia.js`](../../client/src/utils/productMedia.js) resolves DB-uploaded `images[]` first and falls back transparently to bundled WebP assets so Preview & local dev display all product images without touching production records.

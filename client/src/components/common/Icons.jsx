@@ -115,3 +115,15 @@ export const IconStar = ({ size, filled = false }) => (
 export const IconMessage = ({ size }) => (
   <svg {...svgProps(size)}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12Z" /></svg>
 );
+
+export const IconGrid = ({ size }) => (
+  <svg {...svgProps(size)}><rect x="3" y="3" width="8" height="10" rx="1" /><rect x="13" y="3" width="8" height="6" rx="1" /><rect x="3" y="15" width="8" height="6" rx="1" /><rect x="13" y="11" width="8" height="10" rx="1" /></svg>
+);
+
+export const IconLayers = ({ size }) => (
+  <svg {...svgProps(size)}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5" /></svg>
+);
+
+export const IconClock = ({ size }) => (
+  <svg {...svgProps(size)}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
+);

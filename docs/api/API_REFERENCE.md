@@ -71,9 +71,10 @@ Base URL (local dev via Vite proxy): `http://localhost:5173/api` (proxies to `ht
 | `DELETE` | `/cart/items/:productId` | User | API | Remove item |
 | `DELETE` | `/cart` | User | API | Clear cart |
 | `POST` | `/coupons/validate` | User | `40/15m` | Server-side discount preview in integer paise |
-| `GET/POST` | `/coupons/admin` | Admin | `40/15m` | List / create coupons |
-| `PUT` | `/coupons/admin/:id` | Admin | `40/15m` | Edit coupon |
-| `PATCH` | `/coupons/admin/:id/toggle` | Admin | `40/15m` | Enable / disable coupon |
+| `GET/POST` | `/coupons/admin` | Admin | Admin | List / create coupons |
+| `PUT` | `/coupons/admin/:id` | Admin | Admin | Edit coupon |
+| `PATCH` | `/coupons/admin/:id/toggle` | Admin | Admin | Enable / disable coupon |
+| `DELETE` | `/coupons/admin/:id` | Admin | Admin | Delete coupon |
 
 ## Orders & PDF Documents
 
@@ -96,6 +97,30 @@ Base URL (local dev via Vite proxy): `http://localhost:5173/api` (proxies to `ht
 | `POST` | `/payments/verify` | User | `40/15m` | `timingSafeEqual` HMAC verification + gateway capture check + replay protection |
 | `POST` | `/payments/webhook` | Razorpay HMAC | `120/15m` | Raw-body HMAC verification, duplicate event guard, out-of-order safety (`503` when disabled) |
 
+## Admin Area
+
+Every path needs an administrator; the role is read from the database on each request. All admin paths, also those under `/orders`, `/coupons` and `/reviews`, share one limit of `1200/15m`. Lists take `page` and `limit` and return `items` and `pagination`. Changes are written to the activity log.
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/admin/dashboard` | Totals, trend, recent orders and low stock for a date range |
+| `GET` | `/admin/todo` | Counts of waiting work, shown in the menu |
+| `GET` | `/admin/activity` | Activity log |
+| `GET` | `/admin/products`, `/admin/products/:id` | All products, drafts and archived ones included |
+| `GET` | `/admin/products/options` | Categories, families and brands for the forms |
+| `POST` | `/admin/products/bulk` | One action for several products |
+| `POST` | `/admin/products/:id/duplicate` | Copy as a draft |
+| `PATCH` | `/admin/products/:id/status` | `active`, `draft` or `archived` |
+| `PUT` | `/admin/products/:id/images` | Order, main image and descriptions |
+| `GET` | `/admin/inventory`, `/admin/inventory/movements` | Stock per product and option; history |
+| `POST` | `/admin/inventory/adjust` | `{ reason, note, items: [{ productId, variantId, mode, value }] }` |
+| `GET` | `/admin/customers`, `/admin/customers/:id`, `/admin/customers/:id/orders` | Accounts, profile, orders |
+| `PATCH` | `/admin/customers/:id/role` | Needs the administrator's own password; `20/15m`. Not for one's own account, and one administrator always remains |
+| `GET` | `/admin/orders` | Filtered order list |
+| `POST` | `/admin/orders/:id/refunded` | Records that a refund was made. Moves no money |
+| `GET` | `/admin/reviews` | Filtered review list |
+| `POST` | `/admin/reviews/bulk` | One action for several reviews |
+
 ## Admin Analytics, Notifications & Image Uploads
 
 | Method | Path | Auth | Limit | Notes |
@@ -105,10 +130,10 @@ Base URL (local dev via Vite proxy): `http://localhost:5173/api` (proxies to `ht
 | `GET` | `/admin/notifications` | Admin | API | Outbox list + summary counts |
 | `GET` | `/admin/notifications/:id/preview` | Admin | API | Safe preview (password reset links redacted) |
 | `POST` | `/admin/notifications/:id/retry` | Admin | API | Bounded retry (`maxAttempts: 3`; blocks password resets) |
-| `GET` | `/uploads/status` | Admin | `30/15m` | Active storage mode, size cap, allowed MIME types |
-| `POST` | `/uploads/products/:productId/images` | Admin | `30/15m` | Raw binary upload, magic-byte + decoded dimension check, max `2 MB` / `8` per product |
-| `PATCH` | `/uploads/products/:productId/images/:imageId/primary` | Admin | `30/15m` | Set primary gallery image |
-| `DELETE` | `/uploads/products/:productId/images/:imageId` | Admin | `30/15m` | Remove image and safely delete underlying asset |
+| `GET` | `/uploads/status` | Admin | `120/15m` | Active storage mode, size cap, allowed MIME types |
+| `POST` | `/uploads/products/:productId/images` | Admin | `120/15m` | Raw binary upload, magic-byte + decoded dimension check, max `2 MB` / `8` per product |
+| `PATCH` | `/uploads/products/:productId/images/:imageId/primary` | Admin | `120/15m` | Set primary gallery image |
+| `DELETE` | `/uploads/products/:productId/images/:imageId` | Admin | `120/15m` | Remove image and safely delete underlying asset |
 
 ## AI Shopping Assistant
 

@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
+import { recordAudit } from "../services/auditService.js";
+import { deleteUnusedImage } from "../services/productService.js";
 import {
-  deleteStoredImage,
   getImageStorageMode,
   MAX_IMAGE_BYTES,
   saveProductImage
@@ -11,7 +12,14 @@ const MAX_IMAGES_PER_PRODUCT = 8;
 
 function sanitizeAlt(raw, fallback) {
   if (typeof raw !== "string") return fallback.slice(0, 160);
-  const cleaned = raw.replace(/[<>]/g, "").trim().slice(0, 160);
+  // Headers only carry plain ASCII, so the client sends the text URL-encoded.
+  let text = raw;
+  try {
+    text = decodeURIComponent(raw);
+  } catch {
+    // Not encoded: use it as it came.
+  }
+  const cleaned = text.replace(/[<>]/g, "").trim().slice(0, 160);
   return cleaned || fallback.slice(0, 160);
 }
 
@@ -68,6 +76,7 @@ export async function uploadProductImage(req, res) {
   }
 
   await product.save();
+  await recordAudit(req, { action: "product.images", entityType: "product", entityId: product._id, summary: `Added an image to ${product.name}` });
   res.status(201).json({
     product,
     uploaded: product.images[product.images.length - 1]
@@ -116,9 +125,8 @@ export async function deleteProductImage(req, res) {
   }
 
   await product.save();
-  if (assetId) {
-    deleteStoredImage(assetId).catch((error) => console.error("[upload] Asset cleanup failed:", error.message));
-  }
+  await deleteUnusedImage(assetId);
+  await recordAudit(req, { action: "product.images", entityType: "product", entityId: product._id, summary: `Removed an image from ${product.name}` });
 
   res.json(product);
 }

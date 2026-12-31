@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
-import Product from "../models/Product.js";
+import Product, { ON_SALE } from "../models/Product.js";
 import ProductView from "../models/ProductView.js";
+import { FAMILIES } from "../data/families.js";
+import { familyOf } from "./familyService.js";
 import { buildProductCorpus } from "./searchService.js";
 
 /** Minimum content similarity required before showing an item as "Similar". */
@@ -38,6 +40,9 @@ export function computeProductSimilarity(source, candidate) {
 
   let score = 0;
   if (sameCategory) score += 0.5;
+  // Another pair of headphones is closer to headphones than a speaker from the same department.
+  const family = familyOf(source);
+  if (family && family === familyOf(candidate)) score += 0.3;
   score += tagOverlap * 0.3;
   score += tokenOverlap * 0.2;
 
@@ -50,28 +55,40 @@ export function computeProductSimilarity(source, candidate) {
 
 export async function getSimilarProducts(productId, limit = 4) {
   if (!mongoose.isValidObjectId(productId)) return [];
-  const target = await Product.findById(productId).lean();
+  const target = await Product.findOne({ _id: productId, ...ON_SALE }).lean();
   if (!target) return [];
 
-  const candidates = await Product.find({ _id: { $ne: target._id } }).lean();
-  return candidates
-    .map((candidate) => {
-      const similarity = computeProductSimilarity(target, candidate);
-      const sameCategory = candidate.category.toLowerCase() === target.category.toLowerCase();
-      return {
-        ...candidate,
-        id: candidate._id.toString(),
-        similarity,
-        reason: sameCategory ? `More in ${candidate.category}` : "Pairs well by features"
-      };
-    })
+  const candidates = await Product.find({ _id: { $ne: target._id }, ...ON_SALE }).lean();
+  return rankSimilar(target, candidates, limit);
+}
+
+const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
+
+/** Closest matches, with the nearest cheaper and dearer product of the same family always among them. */
+export function rankSimilar(target, candidates, limit = 4) {
+  const family = familyOf(target);
+  const scored = candidates
+    .map((candidate) => ({ candidate, similarity: computeProductSimilarity(target, candidate), sameFamily: Boolean(family) && familyOf(candidate) === family }))
     .filter((entry) => entry.similarity >= SIMILAR_THRESHOLD)
-    .sort((a, b) => b.similarity - a.similarity || (b.stock > 0 ? 1 : 0) - (a.stock > 0 ? 1 : 0))
-    .slice(0, limit);
+    .sort((a, b) => b.sameFamily - a.sameFamily || (b.candidate.stock > 0) - (a.candidate.stock > 0) || b.similarity - a.similarity);
+  const siblings = scored.filter((e) => e.sameFamily && e.candidate.stock > 0);
+  const cheaper = siblings.filter((e) => e.candidate.price < target.price).sort((a, b) => b.candidate.price - a.candidate.price)[0];
+  const dearer = siblings.filter((e) => e.candidate.price > target.price).sort((a, b) => a.candidate.price - b.candidate.price)[0];
+  const picked = [...new Set([cheaper, dearer, ...scored].filter(Boolean))].slice(0, limit);
+
+  return picked.map((entry) => {
+    const { candidate, similarity, sameFamily } = entry;
+    const gap = Math.abs(candidate.price - target.price);
+    const reason = sameFamily && gap
+      ? `${rupees(gap)} ${candidate.price < target.price ? "less" : "more"}`
+      : sameFamily ? `Also in ${FAMILIES[family].name}`
+        : candidate.category.toLowerCase() === target.category.toLowerCase() ? `More in ${candidate.category}` : "Pairs well by features";
+    return { ...candidate, id: candidate._id?.toString() || candidate.id, similarity, reason };
+  });
 }
 
 export async function getPopularProducts(limit = 4) {
-  const products = await Product.find()
+  const products = await Product.find(ON_SALE)
     .sort({ soldCount: -1, viewCount: -1, stock: -1, createdAt: -1 })
     .limit(limit)
     .lean();
@@ -83,7 +100,7 @@ export async function getPopularProducts(limit = 4) {
       ...product,
       id: product._id.toString(),
       reason: hasOrders
-        ? "Frequently ordered"
+        ? "Others have ordered this"
         : hasViews
           ? "Popular right now"
           : product.stock > 0
@@ -94,7 +111,7 @@ export async function getPopularProducts(limit = 4) {
 }
 
 export async function getRecommendationsForUser({ userId = null, recentIds = [], limit = 4 } = {}) {
-  const allProducts = await Product.find().lean();
+  const allProducts = await Product.find(ON_SALE).lean();
   if (!allProducts.length) {
     return { strategy: "empty", recommendedForYou: [], recentlyViewed: [], popular: [], youMayAlsoLike: [] };
   }

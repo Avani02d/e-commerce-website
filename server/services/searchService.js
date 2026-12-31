@@ -1,8 +1,13 @@
+import { FAMILIES } from "../data/families.js";
+import { editDistance, familyOf, findFamilies } from "./familyService.js";
+import { describeAttribute, meets, parseRequirements, rankingValue } from "./requirementParser.js";
+
 const STOP_WORDS = new Set([
   "a", "an", "and", "are", "best", "buy", "for", "from", "get", "good",
   "great", "i", "in", "is", "it", "items", "looking", "me", "my", "need",
   "of", "on", "or", "product", "products", "show", "some", "suitable",
-  "that", "the", "this", "to", "want", "with", "within", "your"
+  "that", "the", "this", "to", "want", "with", "within", "without", "your",
+  "compare", "longer", "longest", "better", "life"
 ]);
 
 const SYNONYM_GROUPS = [
@@ -52,7 +57,9 @@ function parseRupeeNumber(raw, suffix) {
 
 export function parseNaturalLanguageQuery(rawQuery, availableCategories = []) {
   const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
-  const lower = query.toLowerCase();
+  // Sizes come out first, so "max 15-inch" is not read as a price of ₹15.
+  const { rest: lower, requirements, ranking } = parseRequirements(query);
+  const { families, words: familyWords } = findFamilies(lower);
 
   let minPrice = null;
   let maxPrice = null;
@@ -136,30 +143,20 @@ export function parseNaturalLanguageQuery(rawQuery, availableCategories = []) {
     maxPrice,
     budgetIntent,
     detectedCategory,
-    inStockOnly
+    inStockOnly,
+    families,
+    familyWords,
+    requirements,
+    ranking,
+    compareIntent: /\b(?:compare|versus|vs)\b/.test(lower)
   };
-}
-
-function levenshtein(a, b) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j += 1) dp[0][j] = j;
-  for (let i = 1; i <= a.length; i += 1) {
-    for (let j = 1; j <= b.length; j += 1) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-    }
-  }
-  return dp[a.length][b.length];
 }
 
 function isFuzzyMatch(queryToken, targetToken) {
   if (queryToken.length < 4 || targetToken.length < 4) return false;
   if (targetToken.includes(queryToken) || queryToken.includes(targetToken)) return true;
   const maxDistance = queryToken.length >= 7 ? 2 : 1;
-  return levenshtein(queryToken, targetToken) <= maxDistance;
+  return editDistance(queryToken, targetToken) <= maxDistance;
 }
 
 export function buildProductCorpus(product) {
@@ -172,7 +169,9 @@ export function buildProductCorpus(product) {
   const text = [
     product.name || "",
     product.category || "",
+    product.shortDescription || "",
     product.description || "",
+    product.colour || "",
     ...(Array.isArray(product.tags) ? product.tags : []),
     ...(Array.isArray(product.features) ? product.features : []),
     specsText
@@ -187,16 +186,40 @@ export function buildProductCorpus(product) {
   };
 }
 
+/** What the search understood, in words a shopper would use. */
+function describeUnderstanding(families, requirements, rankedBy) {
+  const definitions = Object.assign({}, ...(families.length ? families : Object.keys(FAMILIES)).map((f) => FAMILIES[f].attributes));
+  const labels = requirements.map(({ key, op, value }) => {
+    const label = definitions[key]?.label || (key === "water_resistant" ? "Water-resistant" : key);
+    if (key === "fits_up_to_in") return `Fits a ${value}-inch laptop`;
+    if (op === "min") return `${label}: ${value} ${definitions[key]?.unit || ""} or more`.replace("  ", " ");
+    if (op === "text") return value[0].toUpperCase() + value.slice(1);
+    return value ? label : `Without ${label.toLowerCase()}`;
+  });
+  if (rankedBy) labels.push(`Sorted by ${definitions[rankedBy].label.toLowerCase()}`);
+  return labels;
+}
+
 export function searchProductsHybrid(products, rawQuery, filters = {}) {
   const categories = [...new Set(products.map((p) => p.category).filter(Boolean))];
   const parsed = parseNaturalLanguageQuery(rawQuery, categories);
 
-  const effectiveCategory = filters.category && filters.category !== "All"
-    ? filters.category
-    : parsed.detectedCategory;
+  const chosenCategory = filters.category && filters.category !== "All" ? filters.category : null;
+  // A named family ("mugs") is more exact than a guessed department, and may span several.
+  const present = new Set(products.map(familyOf));
+  const wantedFamilies = filters.family ? [filters.family] : parsed.families.filter((f) => present.has(f));
+  const familyCategories = [...new Set(products.filter((p) => wantedFamilies.includes(familyOf(p))).map((p) => p.category))];
+  const effectiveCategory = chosenCategory
+    || (wantedFamilies.length ? (familyCategories.length === 1 ? familyCategories[0] : null) : parsed.detectedCategory);
   const effectiveMinPrice = Number.isFinite(filters.minPrice) ? filters.minPrice : parsed.minPrice;
   const effectiveMaxPrice = Number.isFinite(filters.maxPrice) ? filters.maxPrice : parsed.maxPrice;
   const effectiveInStock = Boolean(filters.inStockOnly || parsed.inStockOnly);
+
+  // A size or feature only filters when some product in question lists it. Otherwise nobody could match.
+  const inScope = products.filter((p) => !wantedFamilies.length || wantedFamilies.includes(familyOf(p)));
+  const activeRequirements = parsed.requirements.filter((r) => inScope.some((p) => meets(p, r) !== null));
+  const ignoredRequirements = parsed.requirements.filter((r) => !activeRequirements.includes(r));
+  const ranking = inScope.some((p) => rankingValue(p, parsed.ranking)) ? parsed.ranking : null;
 
   const hasSemanticTerms = parsed.tokens.length > 0;
   const scored = [];
@@ -218,7 +241,16 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
       continue;
     }
 
+    const family = familyOf(product);
+    if (wantedFamilies.length && !wantedFamilies.includes(family)) {
+      continue;
+    }
+    if (activeRequirements.some((r) => meets(product, r) !== true)) {
+      continue;
+    }
+
     const corpus = buildProductCorpus(product);
+    if (wantedFamilies.length) score += 5;
 
     if (hasSemanticTerms) {
       let exactHits = 0;
@@ -268,7 +300,7 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
       if (fuzzyHits > 0) reasons.push("Typo-tolerant match");
 
       // Only drop non-matching items when there are actual lexical/concept tokens AND no explicit category/budget constraint carried the query
-      if (score === 0 && !effectiveCategory && effectiveMaxPrice === null && !parsed.budgetIntent) {
+      if (score === 0 && !activeRequirements.length && !effectiveCategory && effectiveMaxPrice === null && !parsed.budgetIntent) {
         continue;
       }
       if (score === 0 && effectiveCategory) {
@@ -277,6 +309,13 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
     } else {
       score += 1;
     }
+
+    // The fact that answers the question comes first on the card.
+    const facts = [...activeRequirements.map((r) => r.key), rankingValue(product, ranking)?.key]
+      .filter((key, i, all) => key && all.indexOf(key) === i && product.attributes?.[key] !== undefined)
+      .map((key) => describeAttribute(family, key, product.attributes[key]))
+      .filter(Boolean);
+    reasons.unshift(...facts);
 
     if (effectiveCategory) reasons.push(`Category: ${product.category}`);
     if (effectiveMaxPrice !== null) reasons.push(`Within ₹${effectiveMaxPrice.toLocaleString("en-IN")}`);
@@ -297,7 +336,18 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
   }
 
   // Sort by relevance score, then affordable/premium preference, then availability.
+  const sizeWish = activeRequirements.find((r) => r.closest);
   scored.sort((a, b) => {
+    if (ranking) {
+      const [x, y] = [a, b].map((entry) => rankingValue(entry.product, ranking)?.value);
+      if (x === undefined || y === undefined) { if (x !== y) return x === undefined ? 1 : -1; }
+      else if (x !== y) return ranking.direction === "asc" ? x - y : y - x;
+    }
+    // For "15-inch", the sleeve made for 15 inches fits better than the one for 16.
+    if (sizeWish) {
+      const fit = a.product.attributes[sizeWish.key] - b.product.attributes[sizeWish.key];
+      if (fit) return fit;
+    }
     if (b.score !== a.score) return b.score - a.score;
     if (parsed.budgetIntent === "affordable") return a.product.price - b.product.price;
     if (parsed.budgetIntent === "premium") return b.product.price - a.product.price;
@@ -308,7 +358,7 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
   let suggestions = [];
   if (!scored.length && products.length) {
     const relaxedBudget = products
-      .filter((p) => !effectiveCategory || p.category.toLowerCase() === effectiveCategory.toLowerCase())
+      .filter((p) => (wantedFamilies.length ? wantedFamilies.includes(familyOf(p)) : !effectiveCategory || p.category.toLowerCase() === effectiveCategory.toLowerCase()))
       .sort((a, b) => a.price - b.price)
       .slice(0, 3);
     suggestions = (relaxedBudget.length ? relaxedBudget : products.slice(0, 3)).map((p) => ({
@@ -321,6 +371,8 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
     }));
   }
 
+  const rankedBy = ranking ? ranking.keys.find((k) => scored.some((s) => s.product.attributes?.[k] !== undefined)) || null : null;
+
   return {
     mode: "hybrid-local",
     note: "Deterministic natural-language intent, synonym expansion, and fuzzy matching over live catalog data (no paid embedding API required).",
@@ -331,6 +383,12 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
       maxPrice: effectiveMaxPrice,
       budgetIntent: parsed.budgetIntent,
       inStockOnly: effectiveInStock,
+      families: wantedFamilies,
+      requirements: activeRequirements.map((r) => ({ key: r.key, value: r.value, op: r.op })),
+      notListed: ignoredRequirements.map((r) => r.key),
+      rankedBy,
+      labels: [...wantedFamilies.map((f) => FAMILIES[f].name), ...describeUnderstanding(wantedFamilies, activeRequirements, rankedBy)],
+      compareIntent: parsed.compareIntent,
       expandedTerms: parsed.expandedTerms.slice(0, 8)
     },
     availableCategories: categories,
