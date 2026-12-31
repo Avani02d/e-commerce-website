@@ -136,8 +136,14 @@ describe("Admin operations and access control", () => {
     assert.equal((await step(unpaid, "cancelled")).status, 200);
 
     const paid = await newOrder({ paymentMethod: "razorpay", paymentStatus: "paid", status: "paid" });
-    const results = await Promise.all([step(paid, "cancelled"), step(paid, "shipped"), step(paid, "cancelled")]);
-    assert.equal(results.filter((r) => r.status === 200).length, 1, "one change wins");
+    const stock = (await Product.findById(product._id)).stock;
+    const [cancel, ship, again] = (await Promise.all([step(paid, "cancelled"), step(paid, "shipped"), step(paid, "cancelled")])).map((r) => r.status === 200);
+    // Shipping may finish before a cancellation is read; cancelling a shipped order is allowed.
+    assert.ok(!(cancel && again), "cancelled once at most");
+    const cancelled = cancel || again;
+    assert.ok(cancelled || ship, "one change wins");
+    assert.equal((await Order.findById(paid._id)).status, cancelled ? "cancelled" : "shipped");
+    assert.equal((await Product.findById(product._id)).stock, stock + (cancelled ? 1 : 0), "stock comes back once");
     await Order.updateOne({ _id: paid._id }, { status: "cancelled", paymentStatus: "refund_pending" });
     assert.equal((await call("POST", `/admin/orders/${paid._id}/refunded`)).data.paymentStatus, "refunded");
     assert.equal((await call("POST", `/admin/orders/${paid._id}/refunded`)).status, 409);
