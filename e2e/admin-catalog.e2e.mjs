@@ -95,6 +95,17 @@ await suite("admin catalog", async ({ open, signIn, step, shot, toast, watch }) 
     await page.getByLabel("Category", { exact: true }).selectOption("Footwear");
     await page.getByLabel("Sort products").selectOption("price-high");
     await page.waitForURL(/category=Footwear.*sort=price-high|sort=price-high.*category=Footwear/);
+    // Two changes before the page is drawn again: both must count.
+    await page.evaluate(() => {
+      const pick = (label, value) => {
+        const el = document.querySelector(`select[aria-label="${label}"]`);
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(el, value);
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      pick("Category", "Home");
+      pick("Sort products", "price-low");
+    });
+    await page.waitForURL(/category=Home.*sort=price-low|sort=price-low.*category=Home/);
     await go("/admin/catalog?q=nothing-like-this");
     await page.getByText("No products match").waitFor();
     await shot(page, "admin-catalog-empty");

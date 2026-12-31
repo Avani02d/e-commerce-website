@@ -47,8 +47,9 @@ export function useFilters(defaults) {
   const [params, setParams] = useSearchParams();
   const values = Object.fromEntries(Object.entries({ page: "1", ...defaults }).map(([key, fallback]) => [key, params.get(key) ?? fallback]));
   const set = useCallback((patch) => {
-    setParams((current) => {
-      const next = new URLSearchParams(current);
+    setParams(() => {
+      // The router passes the address of the last drawing, which misses a change made since then.
+      const next = new URLSearchParams(window.location.search);
       // Any new filter starts again at the first page.
       if (!("page" in patch)) next.delete("page");
       for (const [key, value] of Object.entries(patch)) {
