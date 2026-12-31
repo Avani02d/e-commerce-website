@@ -81,14 +81,14 @@ export function pickFeatured(items, count) {
 /** Four products of different kinds with pictures, without the one that already fills the hero. */
 export function pickShowcase(items, hero) {
   const kinds = new Set([hero?.family || hero?.id]);
-  const picks = items.filter((p) => {
+  // Products that can also be opened in 3D come first, also before a newer product of the same kind.
+  const ordered = [...items.filter(modelKeyOf), ...items.filter((p) => !modelKeyOf(p))];
+  return ordered.filter((p) => {
     const kind = p.family || p.id;
     if (p.id === hero?.id || isWaitingForImages(p) || !getPrimaryImage(p) || kinds.has(kind)) return false;
     kinds.add(kind);
     return true;
-  });
-  // Products that can also be opened in 3D come first.
-  return [...picks.filter(modelKeyOf), ...picks.filter((p) => !modelKeyOf(p))].slice(0, 4);
+  }).slice(0, 4);
 }
 
 export function getPrimaryImage(product) {

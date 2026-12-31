@@ -10,7 +10,8 @@ const cartSchema = new mongoose.Schema(
       }
     ]
   },
-  { timestamps: true }
+  // Overlapping changes are noticed instead of overwriting each other; cartRoutes.js repeats them.
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 export default mongoose.models.Cart || mongoose.model("Cart", cartSchema);

@@ -235,7 +235,7 @@ const tests = {
     for (const reducedMotion of ["no-preference", "reduce"]) {
       const { page, done } = await open({ reducedMotion });
       await catalog(page);
-      const card = tiles(page).filter({ hasText: "Studio Wireless Headphones" });
+      const card = tiles(page).filter({ has: page.locator("img") }).first();
       await card.scrollIntoViewIfNeeded();
       const ghosts = await card.getByRole("button", { name: "+ Compare" }).evaluate(async (button) => {
         button.click();
