@@ -120,6 +120,37 @@ describe("Release with the live shop's settings", () => {
     assert.equal(await Product.countDocuments(), products);
   });
 
+  it("the index check only reads, and finds missing indexes, conflicts and duplicates", async () => {
+    const { host, port, name } = mongoose.connection;
+    const script = fileURLToPath(new URL("../scripts/checkIndexes.js", import.meta.url));
+    const run = (database = name) => spawnSync(process.execPath, [script, `--database=${database}`], { env: { ...process.env, MONGO_URI: `mongodb://${host}:${port}/${name}` }, encoding: "utf8", timeout: 20000 });
+    await Promise.all(Object.values(mongoose.models).map((model) => model.createIndexes()));
+    const clean = run();
+    assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+    assert.match(clean.stdout, /0 missing, 0 problems/);
+    assert.notEqual(run("another").status, 0, "refuses a database with another name");
+
+    const { insertedIds } = await Product.collection.insertMany([{ name: "Twin A" }, { name: "Twin B" }]);
+    try {
+      await Product.collection.dropIndex("catalogKey_1");
+      await Product.collection.updateMany({ _id: { $in: Object.values(insertedIds) } }, { $set: { catalogKey: "secret-twin" } });
+      await AuditLog.collection.dropIndex("createdAt_-1");
+      await AuditLog.collection.createIndex({ createdAt: -1 }, { sparse: true });
+      const broken = run();
+      assert.equal(broken.status, 1);
+      assert.match(broken.stdout, /MISSING {3}\{"catalogKey":1\}.*1 VALUES ARE USED TWICE/);
+      assert.match(broken.stdout, /CONFLICT {2}\{"createdAt":-1\}/);
+      assert.match(broken.stdout, /1 missing, 2 problems/);
+      assert.doesNotMatch(broken.stdout, /secret-twin|Twin A/, "no contents of records");
+      assert.ok(!(await Product.collection.indexes()).some((i) => i.name === "catalogKey_1"), "a check creates nothing");
+    } finally {
+      await Product.collection.deleteMany({ _id: { $in: Object.values(insertedIds) } });
+      await AuditLog.collection.dropIndex("createdAt_-1");
+      await Product.createIndexes();
+      await AuditLog.createIndexes();
+    }
+  });
+
   it("the record check only reads, and notices a changed or missing record", async () => {
     const { host, port, name } = mongoose.connection;
     const script = fileURLToPath(new URL("../scripts/recordCounts.js", import.meta.url));
