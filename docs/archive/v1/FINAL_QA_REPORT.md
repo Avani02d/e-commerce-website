@@ -50,12 +50,12 @@ Live servers ran via `npm run dev` (`http://localhost:5173` & `http://localhost:
 ## 3. Screenshots Captured
 
 Copied to `docs/screenshots/` for GitHub & portfolio display:
-- [home-light.png](docs/screenshots/home-light.png) — Desktop light storefront (`1366×768`)
-- [home-dark.png](docs/screenshots/home-dark.png) — Desktop dark storefront (`1366×768`)
-- [order-details.png](docs/screenshots/order-details.png) — Paid order details & 4-step tracking timeline
-- [ai-assistant.png](docs/screenshots/ai-assistant.png) — Cancelled order (`refund_pending`) + open AI assistant
-- [mobile-home.png](docs/screenshots/mobile-home.png) — Mobile storefront (`375×812`)
-- [admin-orders.png](docs/screenshots/admin-orders.png) — Admin operations dashboard & order detail view
+- [home-light.png](../../screenshots/production/01-home-light.png) — Desktop light storefront (`1366×768`)
+- [home-dark.png](../../screenshots/production/02-home-dark.png) — Desktop dark storefront (`1366×768`)
+- [order-details.png](../../screenshots/order-details.png) — Paid order details & 4-step tracking timeline
+- [ai-assistant.png](../../screenshots/ai-assistant.png) — Cancelled order (`refund_pending`) + open AI assistant
+- [mobile-home.png](../../screenshots/mobile-home.png) — Mobile storefront (`375×812`)
+- [admin-orders.png](../../screenshots/admin-orders.png) — Admin operations dashboard & order detail view
 
 ---
 

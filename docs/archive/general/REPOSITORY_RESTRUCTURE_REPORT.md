@@ -1,5 +1,7 @@
 # Shopwise+ — Repository Restructure Report
 
+> Archived. Describes an earlier reorganization; paths in it may have changed since.
+
 **Branch:** `chore/professional-repository-restructure` (branched from `feature/premium-frontend-redesign` @ `1fcc09e`)  
 **Live Production Version (Untouched):** **`v2.1.0`** (`main` @ `f8569b2`, https://shopwise-plus.vercel.app)  
 **Date:** 2026-12-26  

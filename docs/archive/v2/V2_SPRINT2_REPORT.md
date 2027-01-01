@@ -9,17 +9,17 @@
 ## 1. Implemented Features
 
 ### A. Product Reviews & Ratings
-- **Backend:** [Review.js](server/models/Review.js), [reviewService.js](server/services/reviewService.js), [reviewController.js](server/controllers/reviewController.js), [reviewRoutes.js](server/routes/reviewRoutes.js), additive `ratingAverage`/`ratingCount` on `Product.js`.
+- **Backend:** [Review.js](../../../server/models/Review.js), [reviewService.js](../../../server/services/reviewService.js), [reviewController.js](../../../server/controllers/reviewController.js), [reviewRoutes.js](../../../server/routes/reviewRoutes.js), additive `ratingAverage`/`ratingCount` on `Product.js`.
 - **APIs:**
   - `GET /api/products/:productId/reviews` (sort `newest|highest|lowest`, filter `rating=1..5`, pagination, rating distribution summary)
   - `POST /api/products/:productId/reviews` (auth, rate limit `20/15m`, XSS tag stripping, duplicate blocked via unique `{ user, product }` index)
   - `PUT /api/reviews/:id` (owner only), `DELETE /api/reviews/:id` (owner or admin)
   - `GET /api/reviews/mine` (customer profile), `GET /api/reviews/admin` & `PATCH /api/reviews/admin/:id/status` (admin moderation: `published|hidden|flagged`)
 - **Purchase Badges (Truthful):** `verifiedPurchase` is derived **strictly** from real captured Razorpay orders (`paid|shipped|delivered`). Simulated COD/mock orders receive a distinct **`Demo order`** badge — client spoof flags are ignored.
-- **UI:** [ReviewSection.jsx](client/src/components/ReviewSection.jsx), [AdminReviewsPage.jsx](client/src/components/AdminReviewsPage.jsx), real rating display on `ProductCard`, `ProductDetailsPage`, and `ComparePage` (never fabricates stars when `ratingCount === 0`).
+- **UI:** [ReviewSection.jsx](../../../client/src/components/product/ReviewSection.jsx), [AdminReviewsPage.jsx](../../../client/src/components/admin/AdminReviewsPage.jsx), real rating display on `ProductCard`, `ProductDetailsPage`, and `ComparePage` (never fabricates stars when `ratingCount === 0`).
 
 ### B. Coupon & Discount Management
-- **Backend:** [Coupon.js](server/models/Coupon.js), [CouponRedemption.js](server/models/CouponRedemption.js), [couponService.js](server/services/couponService.js), [couponController.js](server/controllers/couponController.js), [couponRoutes.js](server/routes/couponRoutes.js), additive immutable snapshot fields on `Order.js` (`subtotal`, `discountAmount` in paise, `couponCode`, `couponId`).
+- **Backend:** [Coupon.js](../../../server/models/Coupon.js), [CouponRedemption.js](../../../server/models/CouponRedemption.js), [couponService.js](../../../server/services/couponService.js), [couponController.js](../../../server/controllers/couponController.js), [couponRoutes.js](../../../server/routes/couponRoutes.js), additive immutable snapshot fields on `Order.js` (`subtotal`, `discountAmount` in paise, `couponCode`, `couponId`).
 - **APIs:**
   - `POST /api/coupons/validate` (auth, rate limit `40/15m`, server-side integer-paise preview)
   - `GET /api/coupons/admin`, `POST /api/coupons/admin`, `PUT /api/coupons/admin/:id`, `PATCH /api/coupons/admin/:id/toggle` (admin only)
@@ -28,10 +28,10 @@
   - Atomic guarded `$inc` on `Coupon.usedCount` + unique `{ order }` index on `CouponRedemption` prevents over-redemption under concurrency.
   - `releaseCouponForOrder` atomically releases at most once on customer cancel, admin cancel, and expired online order sweep (`releaseExpiredOrders`).
   - Razorpay `paymentAmount` matches the exact discounted total automatically.
-- **UI:** Coupon apply/remove & price breakdown inside Checkout, immutable discount breakdown on `OrderDetailsPage`, and full [AdminCouponsPage.jsx](client/src/components/AdminCouponsPage.jsx).
+- **UI:** Coupon apply/remove & price breakdown inside Checkout, immutable discount breakdown on `OrderDetailsPage`, and full [AdminCouponsPage.jsx](../../../client/src/components/admin/AdminCouponsPage.jsx).
 
 ### C. Google OAuth / OpenID Connect Authentication
-- **Backend:** [googleAuthService.js](server/services/googleAuthService.js) (standards-compliant RS256 JWKS verification via Node `crypto`, checking signature, `iss`, `aud === GOOGLE_CLIENT_ID`, `exp`, `nbf`, `sub`, and `email_verified === true`), additive fields on `User.js` (`authProvider`, `googleSub`, `emailVerified`, password optional only for Google-only users).
+- **Backend:** [googleAuthService.js](../../../server/services/googleAuthService.js) (standards-compliant RS256 JWKS verification via Node `crypto`, checking signature, `iss`, `aud === GOOGLE_CLIENT_ID`, `exp`, `nbf`, `sub`, and `email_verified === true`), additive fields on `User.js` (`authProvider`, `googleSub`, `emailVerified`, password optional only for Google-only users).
 - **APIs:** `GET /api/auth/providers`, `POST /api/auth/google`, `POST /api/auth/link/google` (`protect`).
 - **Security:** Never auto-links an existing password account by email (`409` requiring authenticated linking); never grants or elevates `admin` role.
 - **UI:** Graceful disabled fallback on `/account` when `GOOGLE_CLIENT_ID` is unset (no fake login) + enhanced signed-in profile showing auth method, orders, wishlist, compare, admin links, and submitted reviews.

@@ -25,7 +25,7 @@
 
 ## Fresh v2.0 Local Production-Build Lighthouse Results
 
-Run reproducibly via `npm run audit:lighthouse` ([e2e/lighthouse.mjs](e2e/lighthouse.mjs)):
+Run reproducibly via `npm run audit:lighthouse` ([e2e/lighthouse.mjs](../../../e2e/lighthouse.mjs)):
 
 | Page | Preset | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS | SI |
 |---|---|---|---|---|---|---|---|---|---|---|

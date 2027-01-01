@@ -48,7 +48,7 @@
 | **Dependency Security** | `npm audit --omit=dev --audit-level=high` (root, client, server) | **`0` vulnerabilities** |
 | **Secret Scan** | `git grep` on migration & config files | **Clean (`0` leaked secrets)** |
 
-*(Full live QA details: [VERCEL_QA_REPORT.md](VERCEL_QA_REPORT.md).)*
+*(Full live QA details: [VERCEL_QA_REPORT.md](../v2.1/VERCEL_QA_REPORT.md).)*
 
 ---
 

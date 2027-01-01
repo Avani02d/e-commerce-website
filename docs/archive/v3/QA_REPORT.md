@@ -1,5 +1,7 @@
 # Shopwise+ v3.0 — Frontend QA & Lighthouse Report
 
+> Archived. Results of v3.0.0. The `sprint1` to `sprint4` suites have descriptive names today, see [Testing](../../guides/TESTING.md).
+
 **Branch:** `feature/premium-frontend-redesign`  
 **Date:** 2026-12-26  
 **Scope:** Automated tests, all 5 isolated Playwright E2E suites, `320–1920px` visual/image audit, and local production-build Lighthouse
