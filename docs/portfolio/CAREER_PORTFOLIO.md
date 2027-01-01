@@ -1,14 +1,12 @@
-# Shopwise+ v3.0.0 — Career Portfolio & Resume Kit
+# Shopwise+ — Career Portfolio & Resume Kit
 
 **Live Website:** https://shopwise-plus.avanidpoojary.tech *(Vercel Hobby `bom1` + MongoDB Atlas M0)*  
 **GitHub Repository:** https://github.com/Avani02d/e-commerce-website  
-**Release:** `v3.0.0` · **License:** MIT
+**Release:** `v4.1.0` · **License:** MIT
 
 ---
 
 ## v4.1.0, Intelligent Product Discovery & Immersive Shopping
-
-*Use this once v4.1.0 is live.*
 
 **Title:** Shopwise+: full-stack shop with search by need, comparison by product type and 3D products
 
@@ -20,7 +18,9 @@
 - Built search that turns everyday requests into requirements on size, battery life, capacity and price, without a paid AI service, and tells the shopper what it understood.
 - Built a comparison that recommends a product only after the shopper states priorities, and shows the calculation.
 - Modelled six products in code with Three.js, each 1 to 3 kB compressed and loaded only when opened, with a lamp, lid and case that work.
-- Wrote a data migration that reports before it writes, never changes prices, stock or orders, and can be repeated and undone; rehearsed it against v4.0.0 data.
+- Wrote a data migration that reports before it writes, never changes prices, stock or orders, and can be repeated and undone; rehearsed it on v4.0.0 data, then used it on the live database without changing an existing record.
+- Built an admin area for products, stock, orders, coupons, reviews and roles with an activity log; the database decides the role on every request, and a test tries all 50 administrator routes as each kind of user.
+- Kept live Lighthouse performance at 98 or more on phones and 100 or more on desktop with almost three times as many products.
 
 **LinkedIn draft**
 

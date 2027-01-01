@@ -1,13 +1,13 @@
 # Changelog
 
-## [Unreleased] v4.1.0
+## [v4.1.0] Intelligent Product Discovery & Immersive Shopping — Live since 2026-12-31
 
 ### Added
 - Catalog of 32 fictional demo products in 9 families (26 new), with typed specifications. New products stay out of the live shop until all their images exist.
 - Search understands product families, laptop sizes, battery life, capacity and features, and says what it understood.
 - Comparison by family: shaded differences, "differences only", advantages and drawbacks taken from values, a match for the shopper's own priorities, links that can be shared.
 - Every suggested search is tested against the products on sale.
-- Draft release notes, rehearsed migration guide, screenshots and videos for v4.1.0.
+- Release notes, rehearsed migration guide, screenshots and videos for v4.1.0.
 - Filters by type and budget, 12 products at a time, similar products with a cheaper and a dearer choice.
 - Images for the first eleven new products, three each. The other 15 stay out of the shop.
 - Prompts, manifest and import tool for 78 product images (`assets/product-images`).
@@ -21,6 +21,8 @@
 - `npm --prefix server run indexes` lists missing database indexes and creates them with `--apply`. Vercel does not create them.
 - `npm --prefix server run counts` fingerprints every collection, to prove that a restore or a release changed nothing.
 - Release, backup and rollback guide: `docs/guides/RELEASE_V4.1.md`. Device checklist: `docs/testing/DEVICE_CHECKLIST_V4.1.md`.
+- `addProducts.js` adds only missing finished products and never touches existing ones; `undoProducts.js` removes unused ones again. `checkIndexes.js` compares the indexes without writing.
+- A test reads every administrator route from the code and tries each as visitor, shopper, former administrator and administrator.
 - The image import reports studio pictures with a tinted background or too little space around the product.
 
 ### Changed
@@ -28,6 +30,7 @@
 - Admin requests have their own rate limit (1200 per 15 minutes), separate from the shop's.
 - Reports cover whole UTC days.
 - `seed:products` only reports unless `--apply` is given, and refuses other computers' databases without their name.
+- `make:admin` only reports on other databases unless `--apply` and the database name are given, and changes nothing but the role.
 - Product views are counted by a separate request, once per visit, instead of on every read.
 - Product images are described as AI-generated in the shop and the documents.
 - Product cards fetch the photo size that fits: smaller files on phones, a sharper one for the large homepage photo.

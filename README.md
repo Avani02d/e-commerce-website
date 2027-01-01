@@ -11,7 +11,7 @@
 An AI-assisted e-commerce platform combining an editorial 3D product experience, natural-language search, personalized recommendations, secure commerce workflows, admin analytics, and serverless deployment on Vercel.
 
 <p>
-  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v4.0.0"><img src="https://img.shields.io/badge/Release-v4.0.0-101010?style=flat-square" alt="Release v4.0.0" /></a>
+  <a href="https://github.com/Avani02d/e-commerce-website/releases/tag/v4.1.0"><img src="https://img.shields.io/badge/Release-v4.1.0-101010?style=flat-square" alt="Release v4.1.0" /></a>
   <a href="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml"><img src="https://github.com/Avani02d/e-commerce-website/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI" /></a>
   <a href="https://shopwise-plus.avanidpoojary.tech"><img src="https://img.shields.io/badge/Live%20Demo-avanidpoojary.tech-b85c39?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo on shopwise-plus.avanidpoojary.tech" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5c5852?style=flat-square" alt="MIT License" /></a>
@@ -29,7 +29,7 @@ An AI-assisted e-commerce platform combining an editorial 3D product experience,
 
 </div>
 
-> **Public Demo Notice:** Live production runs **`v4.0.0`** on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`). Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls remain intentionally disabled. Demonstration COD orders do not collect money or ship physical goods.
+> **Public Demo Notice:** Live production runs **`v4.1.0`** on **Vercel Hobby (`bom1` Mumbai)** with **MongoDB Atlas M0** (`$0/month`). Online payments (`PAYMENT_MODE=disabled`), live email (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI calls remain intentionally disabled. Demonstration COD orders do not collect money or ship physical goods.
 
 ---
 
@@ -41,10 +41,24 @@ Shoppers can inspect the featured **Studio Wireless Headphones** in interactive 
 
 ---
 
-## Verified `v4.0.0` Results
+## Verified `v4.1.0` Results
 
 | Page | Performance, phone | Performance, desktop | Largest paint, phone | Largest paint, desktop | Layout shift |
 |---|---|---|---|---|---|
+| Home | 98 | 100 | 2.05 s | 0.47 s | 0 |
+| Catalog | 99 | 100 | 1.86 s | 0.45 s | 0 |
+| Headphones | 99 | 100 | 1.84 s | 0.45 s | 0 |
+
+Measured on the live site on 1 January 2027, median of three runs, one at a time. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 122 ms on phones and 0 ms on desktop. Earlier results are in the [v4.0.0 release notes](docs/releases/v4.0.0.md).
+
+| Check | Result |
+|---|---|
+| Automated checks | 311 pass: 124 server, 22 client and outage, 65 shopping, 21 catalog and 3D, 23 admin area, 21 motion, 35 in Chromium, Firefox and WebKit |
+| Live shop, read only | 28 of 28: products, pictures, 3D, search, comparison, layouts |
+| Administrator routes | 50 of 50 refuse visitors, shoppers and former administrators |
+| Package vulnerabilities | 0 known (`npm audit`) |
+
+---|---|---|---|---|---|
 | Home | 99 | 100 | 1.96 s | 0.41 s | 0 |
 | Catalog | 99 | 100 | 1.98 s | 0.43 s | 0 |
 | Headphones | 100 | 100 | 1.81 s | 0.43 s | 0 |
@@ -61,56 +75,53 @@ Measured on the live site on 27 December 2026, median of three runs. Accessibili
 
 ## Live Showcase
 
-Captured from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech). Phone images come from an emulated phone.
+Captured from [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) on 1 January 2027. Phone images come from an emulated phone.
 
 | Homepage, light | Homepage, dark |
 |---|---|
-| <img src="docs/screenshots/v4/production/desktop-hero.webp" alt="Homepage with the headphones in 3D, light theme" width="100%" /> | <img src="docs/screenshots/v4/production/dark-hero.webp" alt="Homepage with the headphones in 3D, dark theme" width="100%" /> |
+| <img src="docs/screenshots/v4.1/production/desktop-home.webp" alt="Homepage with the headphones in 3D, light theme" width="100%" /> | <img src="docs/screenshots/v4.1/production/desktop-home-dark.webp" alt="Homepage with the headphones in 3D, dark theme" width="100%" /> |
 
-| Scroll story | Product viewer |
+| Catalog | Search by need |
 |---|---|
-| <img src="docs/screenshots/v4/production/desktop-story.webp" alt="Scroll story showing the ear cushion up close" width="100%" /> | <img src="docs/screenshots/v4/production/desktop-viewer.webp" alt="Product page with the 3D view open" width="100%" /> |
+| <img src="docs/screenshots/v4.1/production/desktop-catalog.webp" alt="Product catalog with filters" width="100%" /> | <img src="docs/screenshots/v4.1/production/desktop-search.webp" alt="Search for bags for a 16 inch laptop, with what it understood" width="100%" /> |
 
-| Catalog | Product viewer, dark |
+| Comparison by family | Headphones in 3D |
 |---|---|
-| <img src="docs/screenshots/v4/production/desktop-products.webp" alt="Product catalog" width="100%" /> | <img src="docs/screenshots/v4/production/dark-viewer.webp" alt="Product page with the 3D view open, dark theme" width="100%" /> |
+| <img src="docs/screenshots/v4.1/production/desktop-compare.webp" alt="Two pairs of sneakers compared" width="100%" /> | <img src="docs/screenshots/v4.1/production/desktop-3d-headphones.webp" alt="Headphones in the 3D view" width="100%" /> |
 
-| Phone homepage | Phone catalog | Phone viewer |
-|---|---|---|
-| <img src="docs/screenshots/v4/production/phone-emulated-hero.webp" alt="Homepage on a phone" width="100%" /> | <img src="docs/screenshots/v4/production/phone-emulated-products.webp" alt="Catalog on a phone" width="100%" /> | <img src="docs/screenshots/v4/production/phone-emulated-viewer.webp" alt="3D view on a phone" width="100%" /> |
+| Earbuds in 3D | Desk lamp in 3D |
+|---|---|
+| <img src="docs/screenshots/v4.1/production/desktop-3d-earbuds.webp" alt="Pocket Wireless Earbuds in the 3D view" width="100%" /> | <img src="docs/screenshots/v4.1/production/desktop-3d-lamp.webp" alt="Minimal Desk Lamp in the 3D view" width="100%" /> |
 
-Screenshots of [v3.0.0](docs/screenshots/3d-redesign/production) are kept for reference.
+| Phone homepage | Phone catalog | Phone comparison | Phone 3D view |
+|---|---|---|---|
+| <img src="docs/screenshots/v4.1/production/phone-home.webp" alt="Homepage on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/production/phone-catalog.webp" alt="Catalog on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/production/phone-compare.webp" alt="Comparison on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/production/phone-3d-earbuds.webp" alt="3D view on a phone" width="100%" /> |
+
+| Admin dashboard, example data | Stock, example data |
+|---|---|
+| <img src="docs/screenshots/v4.1/admin-dashboard.webp" alt="Admin dashboard with totals, sales trend and low stock" width="100%" /> | <img src="docs/screenshots/v4.1/admin-stock-dialog.webp" alt="Dialog for changing the stock of several products" width="100%" /> |
+
+Admin images are from a local copy with made-up customers and orders. The live shop has none.
+
+Videos: [3D models](docs/media/v4.1/3d-models.mp4), [search and compare](docs/media/v4.1/search-and-compare.mp4), [homepage and cart](docs/media/v4.1/homepage-and-cart.mp4). Screenshots of [v4.0.0](docs/screenshots/v4/production) are kept for reference.
 
 ---
 
-## Coming in `v4.1.0`
+## New in `v4.1.0`
 
-**Intelligent Product Discovery & Immersive Shopping.** Finished on its branch and tested locally, not live yet. See the [draft release notes](docs/releases/v4.1.0.md).
-
-| Catalog | Comparison by family |
-|---|---|
-| <img src="docs/screenshots/v4.1/storefront/catalog-desktop.webp" alt="Catalog with seventeen products" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/compare-sneakers-desktop.webp" alt="Two pairs of sneakers compared by upper, sole, weight and use" width="100%" /> |
-
-| Earbuds in 3D | Homepage showcase |
-|---|---|
-| <img src="docs/screenshots/v4.1/storefront/earbuds-3d-desktop.webp" alt="Pocket Wireless Earbuds in the 3D view with the case open" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/showcase-desktop.webp" alt="Homepage showcase with the travel tumbler" width="100%" /> |
-
-| Phone catalog | Phone comparison | Phone 3D view |
-|---|---|---|
-| <img src="docs/screenshots/v4.1/storefront/catalog-phone.webp" alt="Catalog on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/compare-phone.webp" alt="Comparison on a phone" width="100%" /> | <img src="docs/screenshots/v4.1/storefront/earbuds-3d-phone.webp" alt="3D view on a phone" width="100%" /> |
-
-Videos: [3D models](docs/media/v4.1/3d-models.mp4), [search and compare](docs/media/v4.1/search-and-compare.mp4), [homepage and cart](docs/media/v4.1/homepage-and-cart.mp4)
+**Intelligent Product Discovery & Immersive Shopping.** See the [release notes](docs/releases/v4.1.0.md).
 
 - **More to choose from:** 17 products in 9 families, eleven of them new. Another 15 stay hidden until their images exist.
 - **Search that understands needs:** "bags for a 16 inch laptop", "waterproof speaker", "longer battery earbuds".
 - **Comparison that fits the product:** its own values, shaded differences, and a recommendation only after the shopper says what matters.
 - **Six products in 3D:** headphones, mug, tumbler, desk lamp, speaker and earbuds, with a lid, case and light that work.
+- **Admin area:** dashboard, product options, stock history, orders, customers and roles, coupons, reviews, analytics and an activity log.
 
 ---
 
 ## 3D Experience
 
-New in `v4.0.0`. See the [release notes](docs/releases/v4.0.0.md) and the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
+Introduced in `v4.0.0`, extended in `v4.1.0`. See the [release notes](docs/releases/v4.0.0.md) and the [implementation report](docs/reports/PREMIUM_MOTION_REPORT.md).
 
 | Homepage, before and after | Scroll story, before and after |
 |---|---|
@@ -118,7 +129,7 @@ New in `v4.0.0`. See the [release notes](docs/releases/v4.0.0.md) and the [imple
 
 Videos: [image to 3D](docs/media/premium-3d-motion/cinematic-hero.mp4), [scroll story](docs/media/premium-3d-motion/scroll-story.mp4), [product viewer](docs/media/premium-3d-motion/product-viewer.mp4)
 
-**Studio Wireless Headphones** has a 3D model, built in code from the two product images (`buildHeadphones.js`), so there is no model file to download. The v4.1.0 branch adds the ceramic mug, travel tumbler, desk lamp, palm speaker and pocket earbuds. The other products use images.
+**Studio Wireless Headphones** has a 3D model, built in code from the two product images (`buildHeadphones.js`), so there is no model file to download. The ceramic mug, travel tumbler, desk lamp, palm speaker and pocket earbuds have one too, built the same way. The other eleven products use images.
 
 - **Homepage:** the product image appears first, then hands over to the 3D model in the same pose. On desktop, one and a half screens of scrolling move the camera to the cushion, headband and microphone, ending at the price and Add to cart. Scrolling itself is never slowed or captured, and "Skip to products" is always there.
 - **Product page:** drag, swipe or use the arrow keys to turn; zoom, reset, full screen, and two hotspots that repeat what the catalog says.
@@ -132,7 +143,7 @@ Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system]
 ## Core Features
 
 - **Discovery:** Hybrid natural-language search (`hybrid-local` with budgets, typos, synonyms, product families and measurements), content-based recommendations, recently viewed history, comparison of 2 to 4 products by family, and catalog-grounded demo assistant.
-- **Storefront:** 13 bundled AI-generated WebP product images (`490.5 KB` total), Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
+- **Storefront:** AI-generated product images in three sizes, Quick View modal, slide-over Cart Drawer, fullscreen gallery Lightbox, wishlist, reviews & ratings, server-validated coupons, order history, and in-memory `pdfkit` summaries.
 - **Admin area:** Dashboard, products with options and images, inventory with history, orders, customers and roles, coupons, review moderation, notifications, analytics with CSV export, and an activity log.
 - **Security & Reliability:** HS256 JWT + DB-backed RBAC, single-use SHA-256 password reset invalidation, integer-paise server pricing, atomic stock & coupon concurrency guards, MongoDB TTL distributed rate limiting (`RateLimitCounter`), Helmet 9 CSP, strict CORS, and `PAYMENT_MODE=disabled` safety.
 - **PWA & Serverless:** Installable manifest, `sw.js` (`shopwise-static-v4`, strict private-API exclusions, Three.js excluded from precache), CSP-clean `/offline.html`, single-project Vercel Hobby (`bom1`), and `CRON_SECRET`-protected daily maintenance sweep.
@@ -188,6 +199,7 @@ npm run test:server    # 16 backend & Vercel serverless suites
 npm run test:e2e:all   # 5 isolated Playwright E2E suites (temp MongoDB DBs)
 npm run audit:lighthouse
 npm run test:e2e:catalog   # Catalog, search, comparison and 3D models
+npm run test:e2e:admin     # Admin area
 npm run test:e2e:motion    # Animation, 3D, fallback, clean-up and layout checks
 npm run test:e2e:browsers  # Shopping journey in Chromium, Firefox and WebKit (build with VITE_ENABLE_PAYMENTS=true)
 ```
@@ -224,7 +236,7 @@ e-commerce-website/
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · [`docs/security/V2_SECURITY_REPORT.md`](docs/security/V2_SECURITY_REPORT.md)
 - **Full Documentation Hub:** [`docs/README.md`](docs/README.md)
 - **Design & 3D Docs:** [`CREATIVE_DIRECTION.md`](docs/design/CREATIVE_DIRECTION.md) · [`MOTION_DESIGN_SYSTEM.md`](docs/design/MOTION_DESIGN_SYSTEM.md) · [`3D_ASSET_GUIDE.md`](docs/design/3D_ASSET_GUIDE.md) · [`ASSET_LICENSES.md`](docs/design/ASSET_LICENSES.md)
-- **Release & Reports:** [`v4.1.0.md` (draft)](docs/releases/v4.1.0.md) · [`V4.1_RELEASE_READINESS.md`](docs/reports/V4.1_RELEASE_READINESS.md) · [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
+- **Release & Reports:** [`v4.1.0.md`](docs/releases/v4.1.0.md) · [`V4.1_RELEASE_READINESS.md`](docs/reports/V4.1_RELEASE_READINESS.md) · [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
 - **Career Resources:** [`CAREER_PORTFOLIO.md`](docs/portfolio/CAREER_PORTFOLIO.md) · [`INTERVIEW_PREPARATION.md`](docs/portfolio/INTERVIEW_PREPARATION.md) · [`DEMO_SCRIPT.md`](docs/portfolio/DEMO_SCRIPT.md)
 
 ---
@@ -232,7 +244,10 @@ e-commerce-website/
 ## Known Limitations
 
 - v4.0.0 and v4.1.0 were tested in Chromium, Firefox and WebKit and with emulated phones, not on physical phones or in Safari itself.
-- Interactive 3D rendering is live for **Studio Wireless Headphones** only. v4.1.0 brings it to six of seventeen products; the others use AI-generated images.
+- Six of seventeen products have a 3D model. They are illustrations built from AI-generated images, not scans.
+- A forgotten password cannot be reset on the live shop, because email is switched off. Product images cannot be uploaded there either.
+- WebKit, the engine of Safari: leaving the homepage at the moment its 3D code loads can put a script error in the console. The next page works.
+- The six original products show "Not listed" for values that only newer products have.
 - Optional third-party integrations (Razorpay keys, Resend email, Cloudinary uploads, Google OAuth, paid OpenAI) remain disabled on the public demo.
 - `ceramic-pour-over-mug-2.webp` is a clean macro crop of the original mug studio shot due to earlier image-API quota limits.
 - Free-tier serverless cold starts can occur after idle periods on Vercel Hobby.
