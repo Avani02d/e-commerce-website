@@ -122,7 +122,7 @@ after(async () => {
   }
 });
 
-describe("Sprint 1 — Hybrid Semantic Product Search", () => {
+describe("Hybrid Semantic Product Search", () => {
   it("parses budget & category from natural language and reports hybrid-local mode honestly", async () => {
     const res = await api(`/api/products/search?q=${encodeURIComponent("Best headphones for studying under ₹2,000")}`);
     assert.equal(res.status, 200);
@@ -153,7 +153,7 @@ describe("Sprint 1 — Hybrid Semantic Product Search", () => {
   });
 });
 
-describe("Sprint 1 — Personalized Recommendation Engine", () => {
+describe("Personalized Recommendation Engine", () => {
   it("supports cold-start recommendations without fabricating metrics", async () => {
     const res = await api("/api/recommendations");
     assert.equal(res.status, 200);
@@ -228,7 +228,7 @@ describe("Sprint 1 — Personalized Recommendation Engine", () => {
   });
 });
 
-describe("Sprint 1 — AI Product Comparison", () => {
+describe("AI Product Comparison", () => {
   it("validates 2-4 distinct products and generates grounded deterministic comparison", async () => {
     const sneakers = seeded[0]._id.toString();
     const tote = seeded[1]._id.toString();
@@ -257,7 +257,7 @@ describe("Sprint 1 — AI Product Comparison", () => {
   });
 });
 
-describe("Sprint 1 — Enhanced Multi-Turn AI Shopping Assistant", () => {
+describe("Enhanced Multi-Turn AI Shopping Assistant", () => {
   it("returns clickable product matches, comparison intent, and blocks prompt injection", async () => {
     const searchChat = await api("/api/ai", {
       method: "POST",

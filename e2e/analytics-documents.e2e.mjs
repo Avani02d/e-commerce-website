@@ -9,7 +9,7 @@ const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
 const API_URL = process.env.E2E_API_URL || "http://localhost:5000/api";
 const MONGO_URI = process.env.E2E_MONGO_URI || "mongodb://127.0.0.1:27017/shopwise";
 const REPO_ROOT = process.cwd();
-const OUT_DIR = process.env.E2E_SCREENSHOT_DIR || path.join(REPO_ROOT, "docs", "screenshots", "v2", "sprint3");
+const OUT_DIR = process.env.E2E_SCREENSHOT_DIR || path.join(REPO_ROOT, "e2e", "screenshots", "analytics-documents");
 const SAVE_SCREENSHOTS = process.env.E2E_SAVE_SCREENSHOTS !== "false";
 
 async function loadPlaywright() {
@@ -239,7 +239,7 @@ try {
   await browser.close();
 }
 
-console.log(`\n=== SPRINT 3 E2E SUMMARY: ${results.filter((r) => r.ok).length}/${results.length} ===`);
+console.log(`\n=== ANALYTICS AND DOCUMENTS E2E SUMMARY: ${results.filter((r) => r.ok).length}/${results.length} ===`);
 console.log("Console errors:", consoleErrors.length, consoleErrors);
 console.log("Page errors:", pageErrors.length, pageErrors);
 console.log("Failed requests:", failedRequests.length, failedRequests);

@@ -23,7 +23,7 @@ import { deliverNotification, processPendingNotifications } from "../services/no
 const BASE_MONGO_URI = (process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017").replace(/\/$/, "");
 const TEST_DB = `${BASE_MONGO_URI}/shopwise_s4_test_${Date.now()}`;
 
-describe("Shopwise+ v2 Sprint 4 — Security, Integrations, Migration & PWA Guards", () => {
+describe("Security, integrations, older data and PWA guards", () => {
   let server;
   let baseUrl;
   let savedEnv;
