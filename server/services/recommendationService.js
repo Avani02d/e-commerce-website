@@ -6,6 +6,7 @@ import ProductView from "../models/ProductView.js";
 import { FAMILIES } from "../data/families.js";
 import { familyOf } from "./familyService.js";
 import { buildProductCorpus } from "./searchService.js";
+import { rupees } from "./money.js";
 
 /** Minimum content similarity required before showing an item as "Similar". */
 export const SIMILAR_THRESHOLD = 0.22;
@@ -62,7 +63,6 @@ export async function getSimilarProducts(productId, limit = 4) {
   return rankSimilar(target, candidates, limit);
 }
 
-const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Closest matches, with the nearest cheaper and dearer product of the same family always among them. */
 export function rankSimilar(target, candidates, limit = 4) {

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Coupon from "../models/Coupon.js";
 import CouponRedemption from "../models/CouponRedemption.js";
+import { rupees } from "./money.js";
 
 export function normalizeCouponCode(raw) {
   if (typeof raw !== "string") return "";
@@ -47,8 +48,7 @@ export async function evaluateCoupon({ code, items, userId, now = new Date() }) 
 
   const subtotalPaise = items.reduce((sum, item) => sum + item.pricePaise * item.quantity, 0);
   if (subtotalPaise < (coupon.minOrderAmount || 0)) {
-    const minRupees = ((coupon.minOrderAmount || 0) / 100).toLocaleString("en-IN");
-    return { valid: false, status: 400, message: `Minimum order of ₹${minRupees} required for this coupon` };
+    return { valid: false, status: 400, message: `Minimum order of ${rupees((coupon.minOrderAmount || 0) / 100)} required for this coupon` };
   }
 
   const catSet = new Set((coupon.applicableCategories || []).map((c) => c.toLowerCase()));

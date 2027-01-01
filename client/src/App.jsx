@@ -39,6 +39,7 @@ import { SUGGESTED_SEARCHES } from "./utils/suggestions.js";
 import { CATEGORY_IMAGES, getPrimaryImage, getProductTone, getSecondaryImage, HERO_IMAGE, isWaitingForImages, modelKeyOf, pickFeatured, pickShowcase, responsiveImage } from "./utils/productMedia.js";
 import { hasOptions, lineName, orderLine, priceLabel } from "./utils/variants.js";
 import ImagePlaceholder from "./components/product/ImagePlaceholder.jsx";
+import { rupees } from "./utils/money.js";
 
 
 // Route-based code splitting keeps secondary & admin bundles off the initial storefront payload.
@@ -846,7 +847,7 @@ function Products({ onQuickView }) {
         </select>
         <select value={budget} onChange={(event) => setBudget(event.target.value)} aria-label="Filter by budget">
           <option value="">Any price</option>
-          {BUDGETS.map((n) => <option key={n} value={n}>Up to ₹{n.toLocaleString("en-IN")}</option>)}
+          {BUDGETS.map((n) => <option key={n} value={n}>Up to {rupees(n)}</option>)}
         </select>
         <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort products">
           <option value="featured">Featured</option>
@@ -888,10 +889,10 @@ function Products({ onQuickView }) {
             ? smartResult.interpreted.labels.map((label) => <span className="match-chip" key={label}>{label}</span>)
             : smartResult.interpreted?.category && <span className="match-chip">{smartResult.interpreted.category}</span>}
           {smartResult.interpreted?.maxPrice !== null && (
-            <span className="match-chip">Under ₹{smartResult.interpreted.maxPrice.toLocaleString("en-IN")}</span>
+            <span className="match-chip">Under {rupees(smartResult.interpreted.maxPrice)}</span>
           )}
           {smartResult.interpreted?.minPrice !== null && (
-            <span className="match-chip">Over ₹{smartResult.interpreted.minPrice.toLocaleString("en-IN")}</span>
+            <span className="match-chip">Over {rupees(smartResult.interpreted.minPrice)}</span>
           )}
           {smartResult.interpreted?.budgetIntent && (
             <span className="match-chip">{smartResult.interpreted.budgetIntent}</span>
@@ -920,7 +921,7 @@ function Products({ onQuickView }) {
         <div className="filter-meta">
           {category !== "All" && <span className="match-chip">{category}</span>}
           {family && <span className="match-chip">{items.find((p) => p.family === family)?.familyName || family}</span>}
-          {budget && <span className="match-chip">Up to ₹{Number(budget).toLocaleString("en-IN")}</span>}
+          {budget && <span className="match-chip">Up to {rupees(Number(budget))}</span>}
           {inStockOnly && <span className="match-chip">In stock</span>}
           <button type="button" className="text-button" onClick={resetAll}>Clear filters</button>
         </div>
@@ -956,7 +957,7 @@ function Products({ onQuickView }) {
               <div className="admin-links">
                 {smartResult.suggestions.map((s) => (
                   <Link className="button-secondary" to={`/products/${s.id}`} key={s.id}>
-                    {s.name} (₹{s.price.toLocaleString("en-IN")})
+                    {s.name} ({rupees(s.price)})
                   </Link>
                 ))}
               </div>
@@ -1002,7 +1003,7 @@ function Cart() {
                       </Link>
                       <div>
                         <Link to={`/products/${item.productId || item.id}`} className="cart-item-title">{lineName(item)}</Link>
-                        <small className="product-cat">{item.category} · ₹{item.price.toLocaleString("en-IN")} each</small>
+                        <small className="product-cat">{item.category} · {rupees(item.price)} each</small>
                       </div>
                     </div>
                     <span className="quantity">
@@ -1350,16 +1351,16 @@ function Checkout() {
               {couponError && <p className="form-error">{couponError}</p>}
               {appliedCoupon && (
                 <div className="coupon-applied">
-                  <span>Applied <strong>{appliedCoupon.code}</strong> (−₹{discount.toLocaleString("en-IN")})</span>
+                  <span>Applied <strong>{appliedCoupon.code}</strong> (−{rupees(discount)})</span>
                   <button type="button" className="text-button" onClick={() => { setAppliedCoupon(null); setCouponInput(""); }}>
                     Remove
                   </button>
                 </div>
               )}
               <div className="checkout-summary">
-                <div><span>Subtotal</span><span>₹{subtotal.toLocaleString("en-IN")}</span></div>
-                {appliedCoupon && <div><span>Discount ({appliedCoupon.code})</span><span className="discount-text">−₹{discount.toLocaleString("en-IN")}</span></div>}
-                <div className="checkout-total"><strong>Payable total</strong><strong>₹{finalTotal.toLocaleString("en-IN")}</strong></div>
+                <div><span>Subtotal</span><span>{rupees(subtotal)}</span></div>
+                {appliedCoupon && <div><span>Discount ({appliedCoupon.code})</span><span className="discount-text">−{rupees(discount)}</span></div>}
+                <div className="checkout-total"><strong>Payable total</strong><strong>{rupees(finalTotal)}</strong></div>
               </div>
             </div>
 
@@ -1397,7 +1398,7 @@ function Checkout() {
                       <strong>{lineName(item)}</strong>
                       <small>Qty {item.quantity}</small>
                     </div>
-                    <span>₹{(item.price * item.quantity).toLocaleString("en-IN")}</span>
+                    <span>{rupees(item.price * item.quantity)}</span>
                   </div>
                 );
               })}
@@ -1479,7 +1480,7 @@ function OrderHistory() {
             <span>
               <strong>#{order._id.slice(-6)}</strong> · {new Date(order.createdAt).toLocaleDateString()}
             </span>
-            <strong>₹{order.total.toLocaleString("en-IN")}</strong>
+            <strong>{rupees(order.total)}</strong>
             <span className={`status-pill status-${order.status}`}>{order.status}</span>
           </Link>
         ))}

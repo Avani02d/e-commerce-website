@@ -9,6 +9,7 @@ import { getPrimaryImage, getProductTone } from "../../utils/productMedia.js";
 import { lineName } from "../../utils/variants.js";
 import RollingNumber from "../common/RollingNumber.jsx";
 import { IconArrowRight, IconBag, IconClose, IconTrash } from "../common/Icons.jsx";
+import { rupees } from "../../utils/money.js";
 
 export default function CartDrawer({ open, onClose }) {
   const { items, count, cartError, updateQuantity, remove } = useCart();
@@ -73,7 +74,7 @@ export default function CartDrawer({ open, onClose }) {
                       <Link to={`/products/${item.productId || item.id}`} className="drawer-item-name" onClick={onClose}>
                         {lineName(item)}
                       </Link>
-                      <span className="drawer-item-price">₹{item.price.toLocaleString("en-IN")}</span>
+                      <span className="drawer-item-price">{rupees(item.price)}</span>
                       <div className="drawer-item-controls">
                         <div className="qty-stepper compact">
                           <button

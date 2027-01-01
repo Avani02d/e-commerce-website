@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useMotion } from "../../context/MotionContext.jsx";
+import { rupees } from "../../utils/money.js";
 
 const ROLL_MS = 300;
 
@@ -8,7 +9,7 @@ export default function RollingNumber({ value, money = false }) {
   const { reduced } = useMotion();
   const last = useRef(value);
   const [from, setFrom] = useState(null);
-  const write = (n) => (money ? `₹${n.toLocaleString("en-IN")}` : String(n));
+  const write = (n) => (money ? rupees(n) : String(n));
 
   // Before the browser paints, so the new value never flashes ahead of its animation.
   useLayoutEffect(() => {
