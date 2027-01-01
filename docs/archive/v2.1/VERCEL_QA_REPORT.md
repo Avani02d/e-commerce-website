@@ -1,5 +1,7 @@
 # Shopwise+ — Vercel Live Production QA Report
 
+> Archived. Results of v2.1.0.
+
 **Target URL:** https://shopwise-plus.vercel.app  
 **Date:** 2026-12-26  
 **Environment:** Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`shopwise-prod`)  

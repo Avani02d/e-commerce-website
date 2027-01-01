@@ -1,21 +1,19 @@
 ---
-name: Feature Request
-about: Suggest an enhancement or improvement for Shopwise+
-title: "[Feature]: "
+name: Feature request
+about: Suggest an improvement
+title: ""
 labels: enhancement
-assignees: ''
+assignees: ""
 ---
 
-## Problem or Goal
-Describe the problem this feature solves or the improvement you want to achieve.
+## The problem
 
-## Proposed Solution
-Outline how the feature should behave from a customer, administrator, or developer perspective.
+<!-- Who has it, and when? -->
 
-## Scope & Constraints
-- Does this require any paid third-party service? [ ] No / [ ] Yes (describe free-tier fallback)
-- Does this affect database schema or existing API contracts?
-- Any security or privacy considerations?
+## Your idea
 
-## Additional Context
-Add links, mockups, or examples if relevant.
+## Other ways you thought about
+
+## What it touches
+
+<!-- If you know: database, API, a paid service, security or privacy. -->

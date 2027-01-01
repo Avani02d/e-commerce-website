@@ -1,6 +1,6 @@
-# Adding the v4.1.0 catalog to production
+# Adding the v4.1.0 catalog to a database
 
-**Not run yet. Every step that writes needs the owner's approval.**
+**Done for the live shop on 1 January 2027**, with "Adding only the new products": 11 added, the 6 older ones unchanged. Kept for your own copy and for products that get their images later.
 
 ## Adding only the new products
 
@@ -32,7 +32,7 @@ The new code works with the old data, so the code goes first.
 
 ## Steps
 
-1. **Back up** the whole database, restore the copy on this computer and compare the two. The commands for Windows PowerShell are in `RELEASE_V4.1.md`, "Back up and try the copy", which comes with the admin branch. Keep the backup outside the project folder: it holds personal data.
+1. **Back up** the whole database, restore the copy on this computer and compare the two. The commands are in [Backup and rollback](BACKUP_AND_ROLLBACK.md#back-up). Keep the backup outside the project folder: it holds personal data.
 2. **Release the code** and check the shop with its six products.
 3. **Report.** With `MONGO_URI` set for this one terminal: `npm --prefix server run seed:products`. Read the list. It should show 11 new, 6 filled, 15 waiting for images and no conflicts.
 4. **Write:** `npm --prefix server run seed:products -- --apply --database=<name>`. This also creates the new indexes. Keep the output: it lists the identifier of every new product.

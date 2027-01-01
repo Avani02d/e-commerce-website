@@ -1,5 +1,7 @@
 # Shopwise+ v2.0 Security Report
 
+> Archived. Current: [Security overview](../../security/SECURITY_OVERVIEW.md).
+
 ## Controls Verified
 
 ### Authentication & Authorization

@@ -1,32 +1,32 @@
-## Description
-Summarize what changed and why.
+## Summary
 
-## Type of Change
-- [ ] Bug fix (`fix`)
-- [ ] New feature (`feat`)
-- [ ] Documentation (`docs`)
-- [ ] Refactor / repository hygiene (`chore`)
-- [ ] Tests (`test`)
-- [ ] Performance / accessibility improvement
+<!-- What does this change do? One or two sentences. -->
 
-## Testing Performed
-List the commands and manual checks executed:
-- [ ] `npm run check`
-- [ ] `npm test`
-- [ ] `npm run test:server`
-- [ ] `npm run test:e2e:all` (or relevant Playwright suites)
-- [ ] Visual check in light & dark mode (desktop + mobile)
+## Motivation
+
+<!-- Why is it needed? Link the issue, for example: Closes #12 -->
+
+## Changes
+
+-
+
+## Testing
+
+<!-- What did you run, and what did you try by hand? -->
+
+- [ ] `npm run check` and `npm test`
+- [ ] The suites for the changed area ([list](https://github.com/Avani02d/e-commerce-website/blob/main/CONTRIBUTING.md#checks))
+
+## Security
+
+<!-- Does it touch accounts, roles, prices, stock, payments, uploads or personal data? If not, write "None". -->
+
+- [ ] No secrets or personal data in code, logs or pictures
 
 ## Screenshots
-Attach before/after screenshots for UI or layout changes.
 
-## Security Considerations
-- [ ] No secrets, `.env` files, or credentials committed
-- [ ] Server-authoritative validation, pricing, and authorization preserved
-- [ ] No unintended changes to production payment/email/storage defaults
-- [ ] No private customer/admin data included in screenshots or logs
+<!-- Only for visible changes: desktop and phone, light and dark. Otherwise delete this part. -->
 
-## Checklist
-- [ ] Changes stay focused and follow repository conventions
-- [ ] Documentation and `.env.example` files updated if needed
-- [ ] Branch uses an up-to-date base and passes GitHub Actions CI
+## Deployment
+
+<!-- Merging into main goes live at once. New settings, indexes or changes of data? How can it be undone? If nothing, write "None". -->

@@ -27,10 +27,10 @@ Reproducible Playwright suites covering storefront shopping, hybrid search, reco
 4. Run a single suite with the isolated runner:
    ```bash
    node e2e/run-isolated.mjs e2e/shopwise.e2e.mjs
-   node e2e/run-isolated.mjs e2e/sprint1.e2e.mjs
-   node e2e/run-isolated.mjs e2e/sprint2.e2e.mjs
-   node e2e/run-isolated.mjs e2e/sprint3.e2e.mjs
-   node e2e/run-isolated.mjs e2e/sprint4.e2e.mjs
+   node e2e/run-isolated.mjs e2e/search-recommendations.e2e.mjs
+   node e2e/run-isolated.mjs e2e/reviews-coupons.e2e.mjs
+   node e2e/run-isolated.mjs e2e/analytics-documents.e2e.mjs
+   node e2e/run-isolated.mjs e2e/pwa-payments.e2e.mjs
    ```
 
 5. Run the motion and interaction checks (scroll story, 3D viewer, reduced motion, WebGL fallback, focus, layout from 320 to 1920 px):
@@ -48,7 +48,7 @@ Reproducible Playwright suites covering storefront shopping, hybrid search, reco
 
 Both suites run in GitHub Actions. Its machines have no graphics card, so the output says where an image was shown instead of 3D.
 
-6. Run local production-build Lighthouse audits:
+7. Run local production-build Lighthouse audits:
    ```bash
    npm run audit:lighthouse
    ```
@@ -58,4 +58,4 @@ Both suites run in GitHub Actions. Its machines have no graphics card, so the ou
 - `E2E_MONGO_BASE` (default `mongodb://127.0.0.1:27017`) — base MongoDB URI for `run-isolated.mjs`
 - `E2E_BASE_URL` / `E2E_API_URL` / `E2E_MONGO_URI` — used when running a suite directly against an already-running server
 - `CHROME_PATH` — override auto-detected Chrome/Edge executable path
-- `E2E_SAVE_SCREENSHOTS=true` — saves captures to `e2e/screenshots/` (git-ignored)
+- `E2E_SAVE_SCREENSHOTS=true` or `false` — pictures go to `e2e/screenshots/` (ignored by Git). Three suites save by default: reviews-coupons, analytics-documents and pwa-payments. Published pictures in `docs/screenshots/` are never changed

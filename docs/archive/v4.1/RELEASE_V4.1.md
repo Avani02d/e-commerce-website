@@ -1,5 +1,7 @@
 # Releasing v4.1.0: catalog and admin area
 
+> Archived. v4.1.0 was released on 1 January 2027. Current steps: [Backup and rollback](../../guides/BACKUP_AND_ROLLBACK.md), [Maintenance](../../guides/MAINTENANCE.md).
+
 **The code is live since 31 December 2026 (`77ca6fc`). The 10 indexes were created on 1 January 2027. The 11 new products were added the same day. The administrator and the tag are still to come. Every step that writes to the live shop needs the owner's approval.** Commands are for Windows PowerShell, started in the project folder.
 
 ## Open points
@@ -8,7 +10,7 @@
 |---|---|---|
 | Owner's approval | **Yes** | Each merge into `main` goes live at once |
 | Backup of the live database | Done on 31 December 2026 | Repeat it if the fingerprint in step 5 differs. [Back up](#back-up-and-try-the-copy) |
-| Real phones and Safari | Recommended first | [Device checklist](../testing/DEVICE_CHECKLIST_V4.1.md) |
+| Real phones and Safari | Recommended first | [Device checklist](../../testing/DEVICE_CHECKLIST_V4.1.md) |
 | Preview shares `JWT_SECRET` and `CRON_SECRET` with Production | Recommended first. **Required before a preview gets a database** | [Separate secrets](#separate-secrets-for-preview) |
 | No permanent image storage | No | Uploads stay off and are refused with a message, never lost. [Turning them on](#turning-uploads-on-later) |
 | 15 of 26 new products have no pictures | No | They are not written to the live database |
@@ -126,7 +128,7 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 6. Until the end of the checks, push nothing else to `main` and do not redeploy: that would use up the one step back.
 7. **Indexes**, which Vercel does not create: `node server/scripts/checkIndexes.js --database=shopwise-prod`. It only reads. It must end with "10 missing, 0 problems": no index with other rules, no duplicates. After approval `npm --prefix server run indexes -- --apply --database=shopwise-prod`.
 8. **Administrator.** The live database has no accounts yet, so register in the live shop first. Then `node server/scripts/promoteAdmin.js <email> --database=shopwise-prod`, which only reports, and the same with `--apply`. The database user needs only `find` and `update` on the collection `users`. Then sign out and in again. Email is switched off, so a forgotten password cannot be reset: keep it in a password manager.
-9. **New products:** [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md), "Adding only the new products". The report must say 11 new, 6 present, 15 left out, 0 conflicts. This may also be done before step 8.
+9. **New products:** [CATALOG_MIGRATION.md](../../guides/CATALOG_MIGRATION.md), "Adding only the new products". The report must say 11 new, 6 present, 15 left out, 0 conflicts. This may also be done before step 8.
 10. **Fingerprint again.** It must say "6 kept price, stock and text, 0 changed, 0 missing". A sale in between changes the stock of that product.
 11. Go through the list below. Then close the PowerShell window, so that it forgets the address.
 

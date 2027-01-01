@@ -37,7 +37,7 @@ const VALID_WEBP = Buffer.concat([
   Buffer.from([0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
 ]);
 
-describe("Shopwise+ v2 Sprint 3", () => {
+describe("Analytics, documents, email and image uploads", () => {
   let server;
   let baseUrl;
   let adminToken;

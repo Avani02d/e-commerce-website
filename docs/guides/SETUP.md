@@ -1,109 +1,79 @@
-# Shopwise+ Setup & Deployment Checklist
+# Development setup
 
-## 1. Install Dependencies
+For running Shopwise+ on your own computer. Commands work in PowerShell and in a Unix shell unless noted.
 
-```powershell
-npm ci
-npm ci --prefix client
-npm ci --prefix server
+## What you need
+
+- Node.js 22 or newer. On Windows, avoid 24.15.0: it has a [known crash](TROUBLESHOOTING.md#nodejs-stops-without-a-message-on-windows).
+- MongoDB 8 on `127.0.0.1:27017`, installed or through Docker.
+- Chromium, only for the browser tests.
+
+Never connect a development copy or a test to the production database.
+
+## Steps
+
+1. **Get the code and its packages**
+
+   ```bash
+   git clone https://github.com/Avani02d/e-commerce-website.git
+   cd e-commerce-website
+   npm ci
+   npm ci --prefix client
+   npm ci --prefix server
+   ```
+
+2. **Create the settings files**
+
+   ```bash
+   cp server/.env.example server/.env
+   cp client/.env.example client/.env
+   ```
+
+   In `server/.env`, replace `JWT_SECRET` with a long random value. Everything else works as it is. Every setting is explained in [Configuration](CONFIGURATION.md).
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+3. **Start MongoDB**, if it is not running yet
+
+   ```bash
+   docker compose up -d mongo
+   ```
+
+4. **Add the demo products**
+
+   ```bash
+   npm --prefix server run seed:products              # only reports
+   npm --prefix server run seed:products -- --apply   # writes
+   ```
+
+   Repeating it is safe. It adds what is missing and never changes prices, stock or orders.
+
+5. **Start the shop**
+
+   ```bash
+   npm run dev
+   ```
+
+   The shop is at `http://localhost:5173` and the API at `http://localhost:5000/api/health`.
+
+## An administrator
+
+Register in the shop first, then:
+
+```bash
+npm --prefix server run make:admin -- you@example.com
 ```
 
-(Or `npm install` followed by `npm run install:all`.)
+Sign out and in again. The admin area is at `/admin`.
 
-## 2. Configure the API (`server/.env`)
+## Trying the online payment page
 
-Copy `server/.env.example` to `server/.env`:
+Set `PAYMENT_MODE=mock` in `server/.env` and `VITE_ENABLE_PAYMENTS=true` in `client/.env`, then restart. Mock payments move no money and are refused when `NODE_ENV=production`.
 
-```env
-PORT=5000
-NODE_ENV=development
-CLIENT_URL=http://localhost:5173
-MONGO_URI=mongodb://127.0.0.1:27017/shopwise
-JWT_SECRET=<cryptographically-secure-secret-at-least-32-chars>
-OPENAI_API_KEY=
-OPENAI_MODEL=gpt-4.1-mini
-PAYMENT_MODE=mock
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
-RAZORPAY_WEBHOOK_SECRET=
-```
+## Next
 
-Keep `server/.env` local — it is ignored by Git and `.dockerignore`.
-
-### Environment Variable Notes
-
-- `PAYMENT_MODE` accepts only `mock` or `live`. `mock` is **forbidden** when `NODE_ENV=production`.
-- `JWT_SECRET` must be a strong random value (32+ characters in production).
-- `OPENAI_API_KEY` is optional; without it, `/api/ai` runs in catalog-aware demo mode.
-- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` are required only when `PAYMENT_MODE=live`.
-
-## 3. Configure the Client (`client/.env`)
-
-Copy `client/.env.example` to `client/.env`:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_ENABLE_PAYMENTS=true
-```
-
-Set `VITE_ENABLE_PAYMENTS=false` when you want order placement without payment step. In production single-service hosting (Render/Docker), omit `VITE_API_URL` so the client uses `${window.location.origin}/api`.
-
-## 4. Start MongoDB & Seed Products
-
-If MongoDB is running locally as a Windows service (`127.0.0.1:27017`), you can seed immediately. Otherwise, start Docker MongoDB:
-
-```powershell
-docker compose up -d mongo
-```
-
-Then seed the catalog (idempotent upsert by product name — safe to re-run):
-
-```powershell
-npm --prefix server run seed:products -- --apply
-```
-
-## 5. Grant Admin Access
-
-Register a normal account via the storefront UI first, then promote it from the project root:
-
-```powershell
-npm --prefix server run make:admin -- user@example.com
-```
-
-Only promote intended accounts. Normal users cannot access admin API routes (`403`).
-
-## 6. Run and Verify Locally
-
-```powershell
-npm run dev
-npm run check
-npm test
-npm run test:server
-```
-
-- Storefront: `http://localhost:5173`
-- API Health: `http://localhost:5000/api/health`
-
-## 7. Enabling Razorpay (Test → Live)
-
-1. Switch `PAYMENT_MODE=live` in `server/.env`.
-2. Add Razorpay **test** keys: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`.
-3. Configure your webhook URL to `https://<your-domain>/api/payments/webhook` for events `payment.captured`, `order.paid`, and `payment.failed`.
-4. Set `VITE_ENABLE_PAYMENTS=true` and rebuild the client.
-5. Complete end-to-end test-mode transactions before switching to live keys.
-
-## 8. Render Deployment
-
-1. Push the repository to GitHub (ensure CI passes).
-2. Create a Blueprint / Web Service from `render.yaml`.
-3. Supply secret env vars in the Render dashboard: `MONGO_URI` (Atlas URI), `CLIENT_URL` (your Render URL), and optionally `OPENAI_API_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
-4. `JWT_SECRET` is auto-generated by `render.yaml`.
-5. Keep `PAYMENT_MODE=live` and `VITE_ENABLE_PAYMENTS=false` until Razorpay test keys are verified.
-6. Add the catalog to the production database as described in [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md).
-
-## Troubleshooting
-
-- **HTTP 503 on auth/orders/cart/payments:** MongoDB is unreachable or `MONGO_URI` is unset. Check `/api/health`.
-- **Startup error `PAYMENT_MODE="mock" is not permitted in production`:** Set `PAYMENT_MODE=live` when `NODE_ENV=production`.
-- **Startup error `Unsupported PAYMENT_MODE "razorpay"`:** Use `PAYMENT_MODE=live` instead of `razorpay`.
-- **CORS blocked in browser:** Verify `CLIENT_URL` exactly matches the browser origin (comma-separated for multiple origins).
+- [Testing](TESTING.md)
+- [Contributing](../../CONTRIBUTING.md)
+- [Troubleshooting](TROUBLESHOOTING.md)

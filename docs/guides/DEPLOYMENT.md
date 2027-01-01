@@ -1,104 +1,53 @@
-# Shopwise+ — Vercel Deployment Guide
+# Deployment
 
-This guide covers deploying **Shopwise+** as a **single Vercel Hobby project** (React 19 + Vite 8 static SPA on the Edge CDN, Express 5 API on Vercel Node.js Functions in `bom1`, and existing MongoDB Atlas M0 `shopwise-prod`).
+The shop runs as one Vercel project: the built client on Vercel's network, and the Express API as one function in Mumbai (`bom1`). The data is in MongoDB Atlas. Both are on free plans.
 
-> **Cost:** `$0/month` (Vercel Hobby + MongoDB Atlas M0 Free). Keep `PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`, `ALLOW_LIVE_PAYMENTS=false`, `EMAIL_MODE=disabled`, and `IMAGE_STORAGE_MODE=disabled` for safe public demo hosting.
+`vercel.json` holds the build commands, the routes, the headers and the daily maintenance run. `api/index.js` is the function; it starts the same Express app as the local server.
 
----
+## How a change goes live
 
-## 1. Prerequisites
+1. Open a pull request. Vercel builds a **preview** of it. Previews have no database, so they show the catalog, but nobody can sign in or order.
+2. Wait for the GitHub checks and look at the preview.
+3. Merge. **Every push to `main` goes live by itself**, including changes to documents only.
+4. Do the [check after a deployment](#check-after-a-deployment).
 
-- GitHub account with access to `https://github.com/Avani02d/e-commerce-website`
-- Free **Vercel Hobby** account (sign up via GitHub at https://vercel.com)
-- Existing **MongoDB Atlas M0** cluster (`ShopwiseCluster`, DB `shopwise-prod`, user `shopwise_app`)
-- A **separate** MongoDB database (or Atlas dev cluster / blank `MONGO_URI`) for Preview deployments — **never connect untrusted previews to `shopwise-prod`**
+Before merging something risky, read [Backup and rollback](BACKUP_AND_ROLLBACK.md): on the free plan, Vercel can go back one deployment only.
 
----
+Vercel does not create database indexes. A version with new ones needs the [index step](../architecture/DATABASE.md#creating-indexes). No workflow merges or deploys anything by itself, Dependabot included.
 
-## 2. Import the Repository on Vercel
+## Setting up your own copy
 
-1. Go to https://vercel.com/new and select **Import Git Repository** → `Avani02d/e-commerce-website`.
-2. Set **Project Name** to `shopwise-plus` (or an available slug).
-3. Keep **Root Directory** as `./` (repository root).
-4. Vercel automatically detects `vercel.json`:
-   - **Install Command:** `npm ci --prefix client && npm ci --omit=dev --prefix server`
-   - **Build Command:** `npm run build --prefix client`
-   - **Output Directory:** `client/dist`
-   - **Function Region:** `bom1` (Mumbai, India)
-   - **Cron Job:** `0 3 * * *` → `GET /api/internal/maintenance/sweep` (daily UTC — Hobby limit)
-5. **Do not click Deploy yet** until environment variables are configured below.
+1. **Atlas:** create a free cluster and a user with `readWrite` on one database only. Vercel's addresses change, so network access has to allow `0.0.0.0/0`. The password is then the only lock: use a long random one.
+2. **Vercel:** import the repository and keep the root folder. The build settings come from `vercel.json`.
+3. **Settings:** enter these for **Production** before the first deployment. All others are in [Configuration](CONFIGURATION.md).
 
----
+   | Name | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `MONGO_URI` | Atlas address with the database name |
+   | `JWT_SECRET`, `CRON_SECRET` | Two different random values |
+   | `CLIENT_URL` | The address of your shop, without a slash at the end |
+   | `PAYMENT_MODE`, `EMAIL_MODE`, `IMAGE_STORAGE_MODE` | `disabled` |
+   | `ALLOW_LIVE_PAYMENTS`, `VITE_ENABLE_PAYMENTS` | `false` |
 
-## 3. Configure Environment Variables
+4. **Previews:** enter the same switches, but **their own** `JWT_SECRET` and `CRON_SECRET`, and no `MONGO_URI`. The API refuses a preview that names the production database `shopwise-prod`.
+5. **Deploy**, then create the indexes and add the products: [catalog migration](CATALOG_MIGRATION.md).
+6. **Administrator:** register in the shop, then run `node server/scripts/promoteAdmin.js <email> --database=<name>`. It only reports; `--apply` writes.
 
-In **Project Settings → Environment Variables**, configure **Production** variables first (never expose backend secrets with `VITE_*`):
+## Check after a deployment
 
-| Variable | Scope | Value | Notes |
-|---|---|---|---|
-| `NODE_ENV` | Production | `production` | Enforces security checks & disables `mock` payments |
-| `MONGO_URI` | Production | Atlas `shopwise-prod` URI | URL-encode special password characters; never commit |
-| `JWT_SECRET` | Production | 32+ char random secret | Preserve existing Render secret if keeping active sessions, or rotate |
-| `CLIENT_URL` | Production | `https://shopwise-plus.avanidpoojary.tech` | The site's exact address, without a trailing slash. Use your own for a fork |
-| `CRON_SECRET` | Production | 32+ char random secret | Protects `/api/internal/maintenance/sweep` (Vercel Cron sends Bearer token automatically) |
-| `PAYMENT_MODE` | Production | `disabled` | Returns HTTP `503` on online payment endpoints |
-| `VITE_ENABLE_PAYMENTS` | Production | `false` | Build-time flag keeping online checkout disabled |
-| `ALLOW_LIVE_PAYMENTS` | Production | `false` | Blocks `rzp_live_*` keys |
-| `EMAIL_MODE` | Production | `disabled` | Keeps live Resend email disabled |
-| `IMAGE_STORAGE_MODE` | Production | `disabled` | Keeps admin uploads disabled (ephemeral filesystem) |
-| `ORDER_RESERVATION_MINUTES` | Production | `30` | Online unpaid reservation expiry window |
+- `/api/health` answers `"ok":true` and `"database":"connected"`
+- An unknown address under `/api/` answers 404 as JSON
+- The shop shows the products with pictures, and one 3D view turns
+- Opening `/products` and `/compare` directly works
+- `/admin` is refused without an administrator
+- Checkout offers no online payment
+- Vercel's logs show no errors in the first hour
 
-Generate strong secrets locally without echoing to shared logs:
-```powershell
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+## Docker
 
-For **Preview** scope, set the same non-secret flags (`PAYMENT_MODE=disabled`, `VITE_ENABLE_PAYMENTS=false`, `EMAIL_MODE=disabled`, `IMAGE_STORAGE_MODE=disabled`, `NODE_ENV=production`) plus a **separate staging `MONGO_URI`** (or leave `MONGO_URI` unset so DB-backed routes safely return `503`).
+The `Dockerfile` builds client and server into one image for other hosts: `docker build -t shopwise .` It listens on port 5000 and takes its [settings](CONFIGURATION.md) from environment variables.
 
----
+`docker-compose.yml` only starts a local MongoDB.
 
-## 4. MongoDB Atlas Network Access (Explicit Security Decision)
-
-Vercel Hobby Functions do **not** have static outbound IP addresses.
-
-- **Free-tier option:** In MongoDB Atlas → **Network Access**, explicitly allow `0.0.0.0/0` *only after confirming*:
-  - `shopwise_app` has a freshly rotated, high-entropy password (not shared in chat/logs).
-  - User privileges are strictly scoped to `readWrite` on `shopwise-prod` (no admin/cluster-wide roles).
-  - TLS remains enforced (default on `mongodb+srv://`).
-- **Stricter paid option (out of scope for `$0/month`):** Upgrade to Vercel Pro + Static IPs or Atlas Private Endpoint.
-
----
-
-## 5. Deploy & Verify Preview First
-
-1. Push `feature/vercel-migration` to GitHub — Vercel builds a **Preview Deployment** automatically.
-2. Verify on the Preview URL:
-   - `GET /api/health` returns `HTTP 200` JSON with `"runtime":"vercel-serverless"`.
-   - `GET /api/does-not-exist` returns `HTTP 404` JSON (never HTML).
-   - `GET /api/internal/maintenance/sweep` returns `401` without Bearer token (`503` if `CRON_SECRET` unset).
-   - Direct navigation/refresh on `/products` and `/compare` loads the SPA cleanly.
-   - `/manifest.webmanifest`, `/sw.js`, and `/offline.html` return `HTTP 200` with proper cache headers.
-   - Zero errors in Vercel **Runtime Logs**.
-
----
-
-## 6. Promote to Production & Update `CLIENT_URL`
-
-1. Open a PR from `feature/vercel-migration` into `main`, verify GitHub Actions CI passes, and merge.
-2. Vercel deploys `main` to Production.
-3. Confirm the exact production domain (e.g., `https://shopwise-plus.avanidpoojary.tech`).
-4. Update `CLIENT_URL` in Vercel **Production** env vars if the assigned domain differs, then redeploy once.
-5. Run non-destructive production QA, Lighthouse audits, and capture screenshots under `docs/screenshots/vercel/production/`.
-6. **PWA Notice:** Existing PWA users who installed Shopwise+ from `https://shopwise-q9d2.onrender.com` must uninstall that shortcut and reinstall from the new Vercel origin.
-
----
-
-## 7. Optional CLI Deployment
-
-```powershell
-npx vercel login
-npx vercel link
-npx vercel --prod
-```
-
-Do **not** commit `.vercel/` directory or any `.env` files.
+Until 26 December 2026 the shop ran on Render. Its settings are in the [archive](../archive/render-migration/).

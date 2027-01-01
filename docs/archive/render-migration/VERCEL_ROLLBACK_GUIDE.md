@@ -1,10 +1,12 @@
 # Shopwise+ — Vercel Migration Rollback Guide
 
+> Archived. Current: [Backup and rollback](../../guides/BACKUP_AND_ROLLBACK.md).
+
 This guide ensures zero-downtime recovery if an issue is discovered during or after migrating from Render to Vercel.
 
 ---
 
-**v4.1.0** (catalog and admin area): see [RELEASE_V4.1.md](RELEASE_V4.1.md#emergency-going-back).
+**v4.1.0** (catalog and admin area): see [RELEASE_V4.1.md](../v4.1/RELEASE_V4.1.md#emergency-going-back).
 
 ## Rolling back v4.0.0 (Cinematic Commerce Experience)
 

@@ -141,7 +141,7 @@ try {
   await browser.close();
 }
 
-console.log(`\n=== SPRINT 1 E2E SUMMARY: ${results.filter((r) => r.ok).length}/${results.length} ===`);
+console.log(`\n=== SEARCH AND RECOMMENDATIONS E2E SUMMARY: ${results.filter((r) => r.ok).length}/${results.length} ===`);
 console.log("Console errors:", consoleErrors.length, consoleErrors);
 console.log("Page errors:", pageErrors.length, pageErrors);
 console.log("Failed requests:", failedRequests.length, failedRequests);

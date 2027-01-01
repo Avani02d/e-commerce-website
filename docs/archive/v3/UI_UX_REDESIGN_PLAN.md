@@ -1,5 +1,7 @@
 # Shopwise+ v3.0 — UI/UX Redesign Plan
 
+> Archived. Plan for v3.0.0.
+
 **Branch:** `feature/premium-frontend-redesign` (from `main` @ `f8569b2`, tag `v2.1.0` preserved)  
 **Target Release (after user review & approval):** `v3.0.0 — Premium Interactive Shopping Experience`
 

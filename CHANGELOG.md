@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Repository and documentation only. The shop works as in v4.1.0.
+
+### Added
+- Pages for configuration, testing, troubleshooting, backup and rollback, database, and security. A code of conduct.
+
+### Changed
+- README rewritten, with a new banner. Setup, deployment and maintenance guides describe the present hosting.
+- Finished plans and old reports moved to `docs/archive/`.
+- Test files named after sprints have descriptive names. Browser tests no longer write into `docs/screenshots/`.
+- `npm run check:server` finds the files by itself; 41 were missing from the old list.
+- Packages declared as `latest` have a version range. Installed versions are the same.
+- GitHub's checks run once per pull request and once on `main`.
+
+### Removed
+- Four unused icons, one unused import, one unused setting in `client/.env.example`, five duplicate pictures.
+
 ## [v4.1.0] Expanded Catalog & Immersive Commerce Experience — Released & Live (2027-01-01)
 
 ### Added
@@ -20,7 +38,7 @@
 - `npm run test:e2e:admin`: the admin area in a browser.
 - `npm --prefix server run indexes` lists missing database indexes and creates them with `--apply`. Vercel does not create them.
 - `npm --prefix server run counts` fingerprints every collection, to prove that a restore or a release changed nothing.
-- Release, backup and rollback guide: `docs/guides/RELEASE_V4.1.md`. Device checklist: `docs/testing/DEVICE_CHECKLIST_V4.1.md`.
+- Release, backup and rollback guide (now `docs/archive/v4.1/RELEASE_V4.1.md`). Device checklist: `docs/testing/DEVICE_CHECKLIST_V4.1.md`.
 - `addProducts.js` adds only missing finished products and never touches existing ones; `undoProducts.js` removes unused ones again. `checkIndexes.js` compares the indexes without writing.
 - A test reads every administrator route from the code and tries each as visitor, shopper, former administrator and administrator.
 - The image import reports studio pictures with a tinted background or too little space around the product.

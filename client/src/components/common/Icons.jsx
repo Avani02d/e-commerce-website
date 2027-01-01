@@ -48,14 +48,6 @@ export const IconEyeOff = ({ size }) => (
   <svg {...svgProps(size)}><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 5.1-5.9M9.9 4.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.1 3.1M1 1l22 22" /></svg>
 );
 
-export const IconSparkle = ({ size }) => (
-  <svg {...svgProps(size)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /></svg>
-);
-
-export const IconShield = ({ size }) => (
-  <svg {...svgProps(size)}><path d="M12 3 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-);
-
 export const IconTruck = ({ size }) => (
   <svg {...svgProps(size)}><rect x="2" y="6" width="13" height="10" rx="1" /><path d="M15 9h4l3 3v4h-7V9Z" /><circle cx="7" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></svg>
 );
@@ -78,14 +70,6 @@ export const IconArrowRight = ({ size }) => (
 
 export const IconTrash = ({ size }) => (
   <svg {...svgProps(size)}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-);
-
-export const IconSliders = ({ size }) => (
-  <svg {...svgProps(size)}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
-);
-
-export const IconLock = ({ size }) => (
-  <svg {...svgProps(size)}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 );
 
 export const IconUser = ({ size }) => (

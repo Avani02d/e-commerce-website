@@ -1,10 +1,12 @@
 # Shopwise+ Project Status
 
+> Archived on 1 January 2027. The current state is in the [README](../../../README.md).
+
 **Latest Released & Live Production Version:** **`v4.1.0`** (deployed on `main`, https://shopwise-plus.avanidpoojary.tech)  
 **Hosting & Database:** Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`shopwise-prod`, `$0/month`)  
 **Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`, `v3.0.0`, `v3.1.0`, `v4.0.0`
 
-Checks and open points: [readiness report](V4.1_RELEASE_READINESS.md).
+Checks and open points: [readiness report](../../reports/V4.1_RELEASE_READINESS.md).
 
 ---
 
@@ -16,7 +18,7 @@ Checks and open points: [readiness report](V4.1_RELEASE_READINESS.md).
 | Catalog | 99 | 100 | 1.86 s | 0.45 s | 0 |
 | Headphones | 99 | 100 | 1.84 s | 0.45 s | 0 |
 
-Measured on the live site on 1 January 2027, median of three runs, one at a time. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 122 ms on phones and 0 ms on desktop. Details: [release notes](../releases/v4.1.0.md).
+Measured on the live site on 1 January 2027, median of three runs, one at a time. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 122 ms on phones and 0 ms on desktop. Details: [release notes](../../releases/v4.1.0.md).
 
 ## Earlier production (`v4.0.0`)
 
@@ -26,7 +28,7 @@ Measured on the live site on 1 January 2027, median of three runs, one at a time
 | Catalog | 99 | 100 | 1.98 s | 0.43 s | 0 |
 | Headphones | 100 | 100 | 1.81 s | 0.43 s | 0 |
 
-Measured on the live site on 27 December 2026, median of three runs. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 24 ms on phones and 0 on desktop. Details: [release notes](../releases/v4.0.0.md).
+Measured on the live site on 27 December 2026, median of three runs. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 24 ms on phones and 0 on desktop. Details: [release notes](../../releases/v4.0.0.md).
 
 ## Earlier production (`v3.0.0`)
 

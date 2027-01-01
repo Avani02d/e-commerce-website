@@ -1,5 +1,7 @@
 # Shopwise+ — 3D Redesign Performance & QA Report
 
+> Archived. Results of v3.0.0. The `sprint1` to `sprint4` suites have descriptive names today, see [Testing](../../guides/TESTING.md).
+
 **Branch:** `feature/cinematic-3d-motion-redesign`  
 **Date:** 2026-12-26  
 **Environment:** Local production build (`vite build`, `npm run audit:lighthouse`, isolated Playwright E2E)

@@ -101,7 +101,7 @@ after(async () => {
   }
 });
 
-describe("Sprint 2 — Product Reviews & Ratings", () => {
+describe("Product Reviews & Ratings", () => {
   let reviewId;
 
   it("validates auth, rating bounds, strips XSS, blocks duplicates, and distinguishes demo orders from verified purchases", async () => {
@@ -220,7 +220,7 @@ describe("Sprint 2 — Product Reviews & Ratings", () => {
   });
 });
 
-describe("Sprint 2 — Coupons & Discounts (Integer-Paise & Concurrency)", () => {
+describe("Coupons & Discounts (Integer-Paise & Concurrency)", () => {
   it("validates percentage/cap, fixed, expiry, inactive, min order, and category scope", async () => {
     const future = new Date(Date.now() + 7 * 86400_000).toISOString();
     const past = new Date(Date.now() - 86400_000).toISOString();
@@ -331,7 +331,7 @@ describe("Sprint 2 — Coupons & Discounts (Integer-Paise & Concurrency)", () =>
   });
 });
 
-describe("Sprint 2 — Google OAuth / OIDC Authentication (Mocked Verifier)", () => {
+describe("Google OAuth / OIDC Authentication (Mocked Verifier)", () => {
   it("reports googleEnabled=false and returns 503 when GOOGLE_CLIENT_ID is unset", async () => {
     const prov = await api("/api/auth/providers");
     assert.equal(prov.status, 200);

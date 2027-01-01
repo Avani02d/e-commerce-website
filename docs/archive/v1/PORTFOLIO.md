@@ -145,6 +145,6 @@ GitHub: `https://github.com/Avani02d/e-commerce-website` · Live Demo: `https://
 38. **Why exclude `/api/`, `/admin`, `/orders`, and `token=` URLs from the service worker?**  
     Caching authenticated responses or reset links risks exposing private data on shared devices and showing stale prices/inventory. Only versioned static assets and `offline.html` are cached.
 39. **How did you fix the inline event handler CSP violation on `offline.html`?**  
-    Sprint 4 E2E caught `<button onclick="window.location.reload()">` violating Helmet's `script-src-attr 'none'`. Replacing it with a plain `<a href="/">Try again</a>` eliminated the error without weakening CSP.
+    Sprint 4 E2E caught `<button onclick="window.location.reload()">` violating Helmet's `script-src-attr 'none'`. Replacing it with a plain `<a href="../../../../">Try again</a>` eliminated the error without weakening CSP.
 40. **How did you eliminate temporary scratch directories for E2E & Lighthouse testing?**  
     `playwright-core` and `lighthouse` were added as root `devDependencies` (keeping `client/` and `server/` production installs minimal), and `e2e/run-isolated.mjs` runs every suite cleanly against an ephemeral temp MongoDB database with programmatic rate-limit overrides.

@@ -1,5 +1,7 @@
 # Node.js stopping without a message on Windows
 
+> Archived. Summary in [Troubleshooting](../../guides/TROUBLESHOOTING.md#nodejs-stops-without-a-message-on-windows). `v2-sprint4.test.js` is now `security-integrations.test.js`.
+
 **Cause: a fault in Node.js 24.15.0 itself, not in this project. It only affects Windows.** Fixed in Node.js 24.16.0.
 
 ## What happened

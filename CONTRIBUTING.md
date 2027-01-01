@@ -1,74 +1,57 @@
-# Contributing to Shopwise+
+# Contributing
 
-Thank you for your interest in improving **Shopwise+**! Contributions—bug fixes, documentation improvements, tests, and feature ideas—are welcome.
+Bug fixes, tests and better documentation are welcome. For a larger change, please open an issue first, so that nobody works for nothing.
 
-## Development Setup
+By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md). Report security problems [privately](SECURITY.md).
 
-1. **Fork and clone** the repository:
-   ```bash
-   git clone https://github.com/Avani02d/e-commerce-website.git
-   cd e-commerce-website
-   ```
-2. **Prerequisites:** Node.js `>= 22`, `npm`, and a local MongoDB 8 instance (`mongodb://127.0.0.1:27017`). Never connect local development or tests to the production database.
-3. **Install dependencies:**
-   ```bash
-   npm ci
-   npm ci --prefix client
-   npm ci --prefix server
-   ```
-4. **Configure local environment variables:**
-   ```bash
-   cp server/.env.example server/.env
-   cp client/.env.example client/.env
-   ```
-5. **Seed demo products and run locally:**
-   ```bash
-   npm --prefix server run seed:products -- --apply
-   npm run dev
-   ```
+## How a change is made
 
-For detailed instructions, see [`docs/guides/SETUP.md`](docs/guides/SETUP.md).
+1. Fork the repository and follow the [setup guide](docs/guides/SETUP.md).
+2. Create a branch from `main`.
+3. Make one focused change, with a test if behaviour changes.
+4. Run the checks below.
+5. Open a pull request into `main` and fill in the template.
 
-## Branch Naming Conventions
+### Branch names
 
-Create a branch from `main` using a clear prefix:
+`feature/`, `fix/`, `docs/`, `test/` or `chore/`, then a short description: `fix/coupon-rounding`.
 
-- `feat/<short-description>` — new functionality
-- `fix/<short-description>` — bug fixes
-- `docs/<short-description>` — documentation improvements
-- `chore/<short-description>` — refactoring, dependencies, or repository hygiene
-- `test/<short-description>` — automated test additions or updates
+### Commit messages
 
-## Coding Guidelines
+A type, a part of the project if it helps, and what the change does:
 
-- Follow existing ES module conventions (`import`/`export`).
-- Keep React components focused and organized under `client/src/components/` (`admin`, `assistant`, `cart`, `common`, `product`) or `client/src/pages/`.
-- Keep backend business logic inside `server/services/` rather than duplicating database logic inside controllers.
-- Match exact filename casing in imports (deployments run on Linux).
-- Do not commit `.env` files, credentials, database exports, or build artifacts.
-- Preserve existing security controls (server-authoritative integer-paise pricing, Helmet CSP without inline scripts, strict CORS, RBAC checks, and rate limiting).
-
-## Testing Requirements
-
-Before opening a pull request, run the checks relevant to your change:
-
-```bash
-npm run check          # Vite build + server/API syntax checks
-npm test               # Client security & DB-outage (HTTP 503) tests
-npm run test:server    # Backend integration & Vercel serverless tests
-npm run test:e2e:all   # All 5 isolated Playwright E2E suites (requires local MongoDB)
+```text
+fix(cart): keep both changes when two arrive together
+docs: explain preview secrets
 ```
 
-For UI changes, include desktop and mobile screenshots (light and dark mode where applicable).
+Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `chore`, `ci`.
 
-## Pull Request Guidelines
+## Code
 
-- Fill out the [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md).
-- Keep pull requests focused and reasonably scoped.
-- Document any new environment variables in `server/.env.example` or `client/.env.example`.
-- Wait for GitHub Actions CI checks to pass before requesting review or merge.
-- Do not force-push shared branches or overwrite existing release tags.
+- ES modules everywhere. Match upper and lower case in file names exactly: the shop runs on Linux.
+- Client: components in `client/src/components/<area>/`, pages in `client/src/pages/`.
+- Server: a route calls a controller, and rules that several places need live in `server/services/`.
+- The server decides prices, stock and roles. Never rely on a value from the browser.
+- New settings belong in the `.env.example` file and in [Configuration](docs/guides/CONFIGURATION.md).
+- Never commit `.env` files, secrets, database exports or build results.
 
-## Reporting Issues
+## Checks
 
-Use the appropriate GitHub issue template for [bug reports](.github/ISSUE_TEMPLATE/bug_report.md), [feature requests](.github/ISSUE_TEMPLATE/feature_request.md), or [documentation improvements](.github/ISSUE_TEMPLATE/documentation.md). For security vulnerabilities, please follow [`SECURITY.md`](SECURITY.md).
+| Your change | Run |
+|---|---|
+| Any | `npm run check` and `npm test` |
+| Server | `npm run test:server` |
+| Shopping, accounts, orders | `npm run test:e2e:all` |
+| Catalog, search, comparison, 3D | `npm run test:e2e:catalog` |
+| Admin area | `npm run test:e2e:admin` |
+| Animation or layout | `npm run test:e2e:motion` |
+
+[Testing](docs/guides/TESTING.md) explains what each one needs. Use a local database only.
+
+## Pull requests
+
+- GitHub runs all suites for every pull request. They must be green before a merge.
+- Visible changes need pictures: desktop and phone, light and dark.
+- Say so if a change needs a new setting, an index or a change of data. **Merging into `main` puts it live at once.**
+- Pull requests are merged with a merge commit. Do not force-push to branches others use, and never move a release tag.

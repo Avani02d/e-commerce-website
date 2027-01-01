@@ -258,21 +258,21 @@ flowchart TD
   Deny -- "Yes" --> Bypass["Bypass SW completely (never cache)"]
   Deny -- "No" --> Nav{"mode === navigate?"}
   Nav -- "Yes" --> Net["Network-first -> fallback ONLY offline.html"]
-  Nav -- "No" --> Static["Cache-first versioned static assets (shopwise-static-v2)"]
+  Nav -- "No" --> Static["Cache-first versioned static assets (shopwise-static-v4)"]
 ```
 
 ## 19. CI/CD Pipeline (`.github/workflows/ci.yml`)
 
 ```mermaid
 flowchart LR
-  Push["Push / PR"] --> CI["ubuntu-latest + MongoDB 8"]
+  Push["Pull request / push to main"] --> CI["ubuntu-latest + MongoDB 8"]
   CI --> Check["npm ci + npm run check"]
   Check --> Tests["client, outage and server suites"]
   Tests --> E2E["Build mock flag + Playwright: shop, catalog, admin, motion and 3-engine suites"]
   E2E --> ProdBuild["Rebuild production-safe + secret scan + API smoke test + npm audit"]
 ```
 
-## 20. Cloud Deployment Architecture (Historical Render / Standby Rollback)
+## 20. Cloud Deployment Architecture (Render, until 26 December 2026)
 
 ```mermaid
 flowchart LR
@@ -290,7 +290,7 @@ flowchart LR
   Cron["Vercel Cron (0 3 * * *)"] -->|"Bearer CRON_SECRET"| Fn
   Fn -->|"Cached Pool maxPoolSize=5 (TLS)"| Atlas[("MongoDB Atlas M0 (shopwise-prod)")]
   Fn -->|"Atomic TTL Counters"| RL[("RateLimitCounter Collection")]
-  GH["GitHub main (PR #2+)"] -->|"Auto-deploy"| CDN
+  GH["GitHub main"] -->|"Auto-deploy"| CDN
   GH -->|"Auto-deploy"| Fn
 ```
 

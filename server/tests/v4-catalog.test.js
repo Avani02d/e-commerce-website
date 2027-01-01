@@ -7,7 +7,6 @@ import mongoose from "mongoose";
 import { createApp } from "../app.js";
 import { pickForComparison } from "../controllers/aiController.js";
 import { CATALOG } from "../data/catalog.js";
-import { FAMILIES } from "../data/families.js";
 import Product from "../models/Product.js";
 import { demoCatalog, isComplete, syncCatalog } from "../services/catalogSeed.js";
 import { buildComparisonMatrix } from "../services/comparisonService.js";
