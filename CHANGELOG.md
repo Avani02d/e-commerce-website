@@ -1,6 +1,6 @@
 # Changelog
 
-## [v4.1.0] Intelligent Product Discovery & Immersive Shopping — Live since 2026-12-31
+## [v4.1.0] Expanded Catalog & Immersive Commerce Experience — Released & Live (2027-01-01)
 
 ### Added
 - Catalog of 32 fictional demo products in 9 families (26 new), with typed specifications. New products stay out of the live shop until all their images exist.

@@ -80,7 +80,7 @@ Welcome to the central documentation index for **Shopwise+**.
 
 | Release | Date | Notes |
 |---|---|---|
-| [`v4.1.0`](releases/v4.1.0.md) | 2027-01 | **Live Production:** larger catalog, search by need, comparison by family, six products in 3D |
+| [`v4.1.0`](releases/v4.1.0.md) | 2027-01-01 | **Live Production:** larger catalog, search by need, comparison by family, six products in 3D |
 | [`v4.0.0`](releases/v4.0.0.md) | 2026-12-27 | Image-to-3D hero, scroll story, new viewer, one motion system, three-browser tests |
 | [`v3.1.0`](releases/v3.1.0.md) | 2026-12-26 | Refined fold, single nav cart, recommendation threshold, WebGL compat, `100/100/100` A11y/BP/SEO |
 | [`v3.0.0`](releases/v3.0.0.md) | 2026-12-26 | Editorial 3D Hero, procedural Three.js headphones, 360° viewer, scroll storytelling, AI slop removal |

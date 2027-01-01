@@ -6,7 +6,7 @@
 
 ---
 
-## v4.1.0, Intelligent Product Discovery & Immersive Shopping
+## v4.1.0, Expanded Catalog & Immersive Commerce Experience
 
 **Title:** Shopwise+: full-stack shop with search by need, comparison by product type and 3D products
 

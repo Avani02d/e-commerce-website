@@ -110,7 +110,7 @@ Videos: [3D models](docs/media/v4.1/3d-models.mp4), [search and compare](docs/me
 
 ## New in `v4.1.0`
 
-**Intelligent Product Discovery & Immersive Shopping.** See the [release notes](docs/releases/v4.1.0.md).
+**Expanded Catalog & Immersive Commerce Experience.** See the [release notes](docs/releases/v4.1.0.md).
 
 - **More to choose from:** 17 products in 9 families, eleven of them new. Another 15 stay hidden until their images exist.
 - **Search that understands needs:** "bags for a 16 inch laptop", "waterproof speaker", "longer battery earbuds".
@@ -260,6 +260,7 @@ e-commerce-website/
 - The six original products show "Not listed" for values that only newer products have.
 - Optional third-party integrations (Razorpay keys, Resend email, Cloudinary uploads, Google OAuth, paid OpenAI) remain disabled on the public demo.
 - `ceramic-pour-over-mug-2.webp` is a clean macro crop of the original mug studio shot due to earlier image-API quota limits.
+- Vercel Preview and Production share two secrets (`JWT_SECRET`, `CRON_SECRET`). Previews have no database; the secrets are to be separated before one is added.
 - Free-tier serverless cold starts can occur after idle periods on Vercel Hobby.
 
 ---
