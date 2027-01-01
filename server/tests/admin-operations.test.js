@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
+import jwt from "jsonwebtoken";
 import AuditLog from "../models/AuditLog.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
@@ -7,6 +8,7 @@ import Review from "../models/Review.js";
 import StockMovement from "../models/StockMovement.js";
 import User from "../models/User.js";
 import { ADDRESS, PASSWORD, startAdminApp, startServer } from "./lib/adminHarness.js";
+import { adminRouteList } from "./lib/adminRoutes.js";
 
 describe("Admin operations and access control", () => {
   let app, admin, second, user, product;
@@ -193,6 +195,19 @@ describe("Admin operations and access control", () => {
     assert.equal((await call("DELETE", `/coupons/admin/${unused._id}`)).status, 200);
   });
 
+  it("says that customers get emails only when they really do", async () => {
+    const before = process.env.EMAIL_MODE;
+    const sent = async (mode) => {
+      process.env.EMAIL_MODE = mode;
+      return (await call("GET", "/admin/todo")).data.emailsSent;
+    };
+    try {
+      assert.deepEqual([await sent("live"), await sent("preview"), await sent("disabled"), await sent("nonsense")], [true, false, false, false]);
+    } finally {
+      process.env.EMAIL_MODE = before;
+    }
+  });
+
   it("reports real totals on the dashboard", async () => {
     await Order.deleteMany({});
     await newOrder();
@@ -217,5 +232,22 @@ describe("Admin operations and access control", () => {
     const csv = (await call("GET", "/admin/analytics/export?report=inventory")).data;
     assert.match(csv, /'=HYPERLINK\(1\),Red/);
     assert.equal(await AuditLog.countDocuments({ action: "report.export" }), 1);
+  });
+
+  it("closes every administrator route in the code, whatever its method", async () => {
+    const routes = adminRouteList();
+    assert.ok(routes.length >= 50, `${routes.length} routes`);
+    const former = await app.person("user", "former");
+    const claim = jwt.sign({ id: former.id, email: former.email, role: "admin" }, process.env.JWT_SECRET, { algorithm: "HS256" });
+    await Promise.all(routes.map(async ([method, path]) => {
+      const status = async (token) => (await app.call(method, path, { token, body: method === "GET" ? undefined : {} })).status;
+      assert.equal(await status(), 401, `${method} ${path} without a session`);
+      assert.equal(await status("not-a-token"), 401, `${method} ${path} with an invalid session`);
+      assert.equal(await status(user.token), 403, `${method} ${path} as a shopper`);
+      assert.equal(await status(claim), 403, `${method} ${path} with an old administrator session`);
+      const mine = await status(admin.token);
+      assert.ok(mine !== 401 && mine !== 403, `${method} ${path} as administrator: ${mine}`);
+    }));
+    assert.ok(await Product.exists({ _id: product._id }));
   });
 });

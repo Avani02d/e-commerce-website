@@ -1,4 +1,6 @@
-export const rupees = (value) => `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+import { rupees } from "../../utils/money.js";
+
+export { rupees };
 export const paise = (value) => rupees(Number(value || 0) / 100);
 export const count = (value) => Number(value || 0).toLocaleString("en-IN");
 export const plural = (n, one, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;

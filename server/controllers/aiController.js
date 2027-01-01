@@ -5,6 +5,7 @@ import { buildComparisonMatrix } from "../services/comparisonService.js";
 import { familyOf } from "../services/familyService.js";
 import { searchProductsHybrid } from "../services/searchService.js";
 import { demoProducts } from "./productController.js";
+import { rupees } from "../services/money.js";
 
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_HISTORY_TURNS = 10;
@@ -100,11 +101,11 @@ function buildDemoAssistantResponse(message, catalog) {
   if (outcome.results.length) {
     const top = outcome.results.slice(0, 3).map((r) => r.product);
     const listText = top
-      .map((p) => `${p.name} (₹${p.price.toLocaleString("en-IN")}, ${p.stock > 0 ? `${p.stock} in stock` : "out of stock"})`)
+      .map((p) => `${p.name} (${rupees(p.price)}, ${p.stock > 0 ? `${p.stock} in stock` : "out of stock"})`)
       .join(" · ");
 
     const constraintNotes = [];
-    if (outcome.interpreted.maxPrice !== null) constraintNotes.push(`under ₹${outcome.interpreted.maxPrice.toLocaleString("en-IN")}`);
+    if (outcome.interpreted.maxPrice !== null) constraintNotes.push(`under ${rupees(outcome.interpreted.maxPrice)}`);
     if (outcome.interpreted.category) constraintNotes.push(`in ${outcome.interpreted.category}`);
     const prefix = constraintNotes.length
       ? `Here are the top catalog matches ${constraintNotes.join(" ")}: `
@@ -122,7 +123,7 @@ function buildDemoAssistantResponse(message, catalog) {
 
   const suggestions = outcome.suggestions.slice(0, 3);
   const fallbackText = suggestions.length
-    ? `I didn't find an exact match for that request. You might consider: ${suggestions.map((s) => `${s.name} (₹${s.price.toLocaleString("en-IN")})`).join(" · ")}.`
+    ? `I didn't find an exact match for that request. You might consider: ${suggestions.map((s) => `${s.name} (${rupees(s.price)})`).join(" · ")}.`
     : "I didn't find matching products right now. Try asking about footwear, electronics, accessories, or home essentials.";
 
   return {

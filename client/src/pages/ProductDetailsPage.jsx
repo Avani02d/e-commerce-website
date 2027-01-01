@@ -27,6 +27,7 @@ import {
   IconHeart,
   IconStar
 } from "../components/common/Icons.jsx";
+import { rupees } from "../utils/money.js";
 
 function saveLocalRecentView(productId) {
   try {
@@ -332,7 +333,7 @@ export default function ProductDetailsPage() {
           <h1>{product.name}</h1>
 
           <div className="detail-meta-bar">
-            <strong className="detail-price">₹{price.toLocaleString("en-IN")}</strong>
+            <strong className="detail-price">{rupees(price)}</strong>
             {product.ratingCount > 0 && (
               <span className="rating-pill">
                 <IconStar size={14} filled />
@@ -496,7 +497,7 @@ export default function ProductDetailsPage() {
       <div className="mobile-buy-bar" aria-label="Quick purchase bar">
         <div>
           <small>{product.name}{option ? ` (${option.name})` : ""}</small>
-          <strong>₹{price.toLocaleString("en-IN")}</strong>
+          <strong>{rupees(price)}</strong>
         </div>
         <button type="button" className="button" onClick={handleAddToCart} disabled={outOfStock}>
           {outOfStock ? "Sold out" : "Add to cart"}

@@ -2,7 +2,7 @@
 
 Welcome to the central documentation index for **Shopwise+**.
 
-- **Latest Released & Live Production Version:** [`v4.0.0`](releases/v4.0.0.md) — [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (Vercel Hobby `bom1` + MongoDB Atlas M0)
+- **Latest Released & Live Production Version:** [`v4.1.0`](releases/v4.1.0.md) — [shopwise-plus.avanidpoojary.tech](https://shopwise-plus.avanidpoojary.tech) (Vercel Hobby `bom1` + MongoDB Atlas M0)
 - **Root Quick Start:** [../README.md](../README.md)
 
 ---
@@ -61,6 +61,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [PROJECT_STATUS.md](reports/PROJECT_STATUS.md) | Current implementation status across live `v2.1.0` and pending external integrations |
+| [V4.1_RELEASE_REPORT.md](reports/V4.1_RELEASE_REPORT.md) | Final result of v4.1.0: checks, limitations, going back, deployment plan |
 | [V4.1_RELEASE_READINESS.md](reports/V4.1_RELEASE_READINESS.md) | What was checked for v4.1.0, results, open points and release order |
 | [PREMIUM_MOTION_REPORT.md](reports/PREMIUM_MOTION_REPORT.md) | Implementation, performance, tests and before/after media for the premium 3D motion branch |
 | [V3.1_REFINEMENT_REPORT.md](reports/V3.1_REFINEMENT_REPORT.md) | Resolution matrix, recommendation tests, and screenshots for the `v3.1.0` refinement branch |
@@ -72,15 +73,15 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [CAREER_PORTFOLIO.md](portfolio/CAREER_PORTFOLIO.md) | Resume bullets, LinkedIn announcement draft, project descriptions, and skills summary |
-| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 127 technical interview questions and answers across React, Node, MongoDB, AI, security, serverless, 3D and testing |
+| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 130 technical interview questions and answers across React, Node, MongoDB, AI, security, serverless, 3D and testing |
 | [DEMO_SCRIPT.md](portfolio/DEMO_SCRIPT.md) | 30-second pitch through 10-minute walkthrough scripts and recording sequence |
 
 ## Release History
 
 | Release | Date | Notes |
 |---|---|---|
-| [`v4.1.0`](releases/v4.1.0.md) | Draft | Larger catalog, search by need, comparison by family, six products in 3D |
-| [`v4.0.0`](releases/v4.0.0.md) | 2026-12-27 | **Live Production:** image-to-3D hero, scroll story, new viewer, one motion system, three-browser tests |
+| [`v4.1.0`](releases/v4.1.0.md) | 2027-01-01 | **Live Production:** larger catalog, search by need, comparison by family, six products in 3D |
+| [`v4.0.0`](releases/v4.0.0.md) | 2026-12-27 | Image-to-3D hero, scroll story, new viewer, one motion system, three-browser tests |
 | [`v3.1.0`](releases/v3.1.0.md) | 2026-12-26 | Refined fold, single nav cart, recommendation threshold, WebGL compat, `100/100/100` A11y/BP/SEO |
 | [`v3.0.0`](releases/v3.0.0.md) | 2026-12-26 | Editorial 3D Hero, procedural Three.js headphones, 360° viewer, scroll storytelling, AI slop removal |
 | [`v2.1.0`](releases/v2.1.0.md) | 2026-12-26 | Serverless migration to Vercel Hobby (`bom1`), MongoDB rate-limit store, cron sweep |
@@ -91,8 +92,9 @@ Welcome to the central documentation index for **Shopwise+**.
 
 | Directory | Contents | Status |
 |---|---|---|
-| [`screenshots/v4/production/`](screenshots/v4/production/) | Homepage, story, catalog and viewer from the live site | **Live (`v4.0.0`)** |
-| [`screenshots/v4.1/storefront/`](screenshots/v4.1/storefront/) | Storefront of the `v4.1.0` branch: desktop, tablet, phone and dark | Local, not live |
+| [`screenshots/v4/production/`](screenshots/v4/production/) | Homepage, story, catalog and viewer from the live site | Historical (`v4.0.0`) |
+| [`screenshots/v4.1/production/`](screenshots/v4.1/production/) | Homepage, catalog, search, comparison and 3D from the live site | **Live (`v4.1.0`)** |
+| [`screenshots/v4.1/storefront/`](screenshots/v4.1/storefront/) | Storefront of the `v4.1.0` branch: desktop, tablet, phone and dark | Local, before the release |
 | [`screenshots/premium-3d-motion/`](screenshots/premium-3d-motion/) | Before and after images for `v4.0.0` | Reference |
 | [`screenshots/vercel/production/`](screenshots/vercel/production/) | 12 historical screenshots captured from `https://shopwise-plus.vercel.app` (`v2.1.0`) | Historical (`v2.1.0`) |
 | [`screenshots/v3/preview/`](screenshots/v3/preview/) | 12 screenshots from the unmerged v3.0 frontend redesign branch | **Preview (local)** |

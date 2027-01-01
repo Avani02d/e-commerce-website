@@ -1,4 +1,6 @@
-const inr = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
+import { rupees } from "./money.js";
+
+const inr = rupees;
 
 export const hasOptions = (product) => Boolean(product?.variants?.length);
 

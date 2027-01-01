@@ -1,14 +1,12 @@
-# Shopwise+ v3.0.0 — Career Portfolio & Resume Kit
+# Shopwise+ — Career Portfolio & Resume Kit
 
 **Live Website:** https://shopwise-plus.avanidpoojary.tech *(Vercel Hobby `bom1` + MongoDB Atlas M0)*  
 **GitHub Repository:** https://github.com/Avani02d/e-commerce-website  
-**Release:** `v3.0.0` · **License:** MIT
+**Release:** `v4.1.0` · **License:** MIT
 
 ---
 
-## v4.1.0, Intelligent Product Discovery & Immersive Shopping
-
-*Use this once v4.1.0 is live.*
+## v4.1.0, Expanded Catalog & Immersive Commerce Experience
 
 **Title:** Shopwise+: full-stack shop with search by need, comparison by product type and 3D products
 
@@ -20,7 +18,9 @@
 - Built search that turns everyday requests into requirements on size, battery life, capacity and price, without a paid AI service, and tells the shopper what it understood.
 - Built a comparison that recommends a product only after the shopper states priorities, and shows the calculation.
 - Modelled six products in code with Three.js, each 1 to 3 kB compressed and loaded only when opened, with a lamp, lid and case that work.
-- Wrote a data migration that reports before it writes, never changes prices, stock or orders, and can be repeated and undone; rehearsed it against v4.0.0 data.
+- Wrote a data migration that reports before it writes, never changes prices, stock or orders, and can be repeated and undone; rehearsed it on v4.0.0 data, then used it on the live database without changing an existing record.
+- Built an admin area for products, stock, orders, coupons, reviews and roles with an activity log; the database decides the role on every request, and a test tries all 50 administrator routes as each kind of user.
+- Kept live Lighthouse performance at 98 or more on phones and 100 or more on desktop with almost three times as many products.
 
 **LinkedIn draft**
 
@@ -30,9 +30,13 @@
 >
 > You can also open the earbuds' case and switch on the lamp in 3D.
 >
+> Behind it is an admin area for stock, orders, coupons and roles. Every change is logged, and a test tries each of its 50 routes as visitor, shopper and former administrator.
+>
 > Live: https://shopwise-plus.avanidpoojary.tech
 > Code: https://github.com/Avani02d/e-commerce-website
 > (Demo shop: the products are fictional, their images are AI-generated, and online payments are switched off.)
+
+**Say what is live.** Live: catalog, search, comparison, 3D, accounts, cash on delivery orders, reviews, coupons, admin area. In the code and tested, but switched off: Razorpay payments, emails, Cloudinary uploads, Google sign-in, OpenAI answers. There are no real customers or sales.
 
 ## v4.0.0, Cinematic Commerce Experience
 

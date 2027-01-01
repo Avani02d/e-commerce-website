@@ -104,7 +104,7 @@ Every path needs an administrator; the role is read from the database on each re
 | Method | Path | Notes |
 |---|---|---|
 | `GET` | `/admin/dashboard` | Totals, trend, recent orders and low stock for a date range |
-| `GET` | `/admin/todo` | Counts of waiting work, shown in the menu |
+| `GET` | `/admin/todo` | Counts of waiting work, shown in the menu, and whether customers really get emails (`emailsSent`) |
 | `GET` | `/admin/activity` | Activity log |
 | `GET` | `/admin/products`, `/admin/products/:id` | All products, drafts and archived ones included |
 | `GET` | `/admin/products/options` | Categories, families and brands for the forms |

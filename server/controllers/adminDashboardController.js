@@ -4,6 +4,7 @@ import Product from "../models/Product.js";
 import Review from "../models/Review.js";
 import User from "../models/User.js";
 import { getOrdersAnalytics, getOverviewAnalytics } from "../services/analyticsService.js";
+import { getEmailMode } from "../services/emailService.js";
 import { lowStockRows, stockCounts } from "../services/inventoryService.js";
 import { contains, oneOf, pageParams, pagination, textParam } from "../services/queryHelpers.js";
 import { WAITING } from "../services/reviewService.js";
@@ -61,14 +62,22 @@ export async function dashboard(req, res) {
   });
 }
 
-/** Counts beside the navigation links. */
+function emailsSent() {
+  try {
+    return getEmailMode() === "live";
+  } catch {
+    return false; // With invalid settings nothing is sent.
+  }
+}
+
+/** Counts beside the navigation links, and whether customers really get emails. */
 export async function todoCounts(_req, res) {
   const [orders, reviews, stock] = await Promise.all([
     Order.countDocuments({ $or: [{ status: "paid" }, { status: "pending", paymentMethod: "cod" }, { paymentStatus: "refund_pending" }] }),
     Review.countDocuments(WAITING),
     stockCounts()
   ]);
-  res.json({ orders, reviews, inventory: stock.low + stock.out });
+  res.json({ orders, reviews, inventory: stock.low + stock.out, emailsSent: emailsSent() });
 }
 
 export async function listActivity(req, res) {

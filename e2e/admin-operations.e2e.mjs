@@ -72,6 +72,7 @@ await suite("admin operations", async ({ open, signIn, step, shot, toast, watch,
     assert.equal(fs.readFileSync(await file.path()).subarray(0, 5).toString(), "%PDF-");
     await go(`/admin/orders/${second._id}`);
     await page.getByRole("button", { name: "Cancel order" }).click();
+    assert.doesNotMatch(await page.getByRole("dialog").innerText(), /email/i, "no email is promised when none is sent");
     await confirm("Cancel");
     await page.getByRole("button", { name: "Cancel order" }).click();
     await confirm("Cancel order");

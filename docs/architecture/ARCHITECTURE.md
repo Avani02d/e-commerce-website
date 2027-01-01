@@ -1,6 +1,6 @@
-# Shopwise+ v2.0.0 — System & Workflow Architecture
+# Shopwise+ — System & Workflow Architecture
 
-All 20 diagrams below match the **actual deployed `v2.0.0` codebase**.
+Updated for `v4.1.0`. Diagram 20 is kept as history. Dotted lines are integrations that exist in the code and are **switched off on the live shop**.
 
 ---
 
@@ -8,14 +8,14 @@ All 20 diagrams below match the **actual deployed `v2.0.0` codebase**.
 
 ```mermaid
 flowchart LR
-  User["Browser / PWA (React 19 + Vite 8)"] -->|"HTTPS / Same-Origin /api"| App["Render Node Service (Express 5)"]
+  User["Browser / PWA (React 19 + Vite 8)"] -->|"HTTPS / Same-Origin /api"| App["Vercel Function bom1 (Express 5)"]
   App -->|"Mongoose 9 (TLS)"| DB[("MongoDB Atlas M0: shopwise-prod")]
-  App -->|"PAYMENT_MODE=disabled"| RZP["Razorpay (mock / test / live)"]
-  App -->|"GOOGLE_CLIENT_ID unset"| Google["Google OIDC JWKS"]
-  App -->|"EMAIL_MODE=disabled"| Resend["Resend REST API"]
-  App -->|"IMAGE_STORAGE_MODE=disabled"| Cloud["Cloudinary REST API"]
-  App -->|"OPENAI_API_KEY unset"| OpenAI["OpenAI API / Demo Fallback"]
-  Sweeper["Startup + 5m Sweeper"] --> DB
+  App -.->|"PAYMENT_MODE=disabled"| RZP["Razorpay (mock / test / live)"]
+  App -.->|"GOOGLE_CLIENT_ID unset"| Google["Google OIDC JWKS"]
+  App -.->|"EMAIL_MODE=disabled"| Resend["Resend REST API"]
+  App -.->|"IMAGE_STORAGE_MODE=disabled"| Cloud["Cloudinary REST API"]
+  App -.->|"OPENAI_API_KEY unset: answers from the catalog"| OpenAI["OpenAI API"]
+  Cron["Vercel Cron, daily"] -->|"CRON_SECRET"| App
 ```
 
 ## 2. Frontend Component Architecture
@@ -41,12 +41,12 @@ flowchart TD
   App --> Sec["Helmet CSP + CORS + apiLimiter"]
   Sec --> Raw["Raw Body: /api/payments/webhook & /api/uploads"]
   Raw --> Json["express.json (1mb) + sanitizeRequest"]
-  Json --> Routes["Express Routers (auth, products, recommendations, reviews, cart, coupons, orders, invoice, payments, ai, analytics, notifications)"]
-  Routes --> Services["Services (search, recommendation, comparison, review, coupon, reservation, analytics, invoice, email, notification, imageStorage, googleAuth)"]
-  Services --> Models["Mongoose Models (10 collections)"]
+  Json --> Routes["Express Routers (auth, products, recommendations, reviews, cart, coupons, orders, invoice, payments, ai, admin, analytics, notifications, uploads, maintenance)"]
+  Routes --> Services["Services (search, recommendation, comparison, review, coupon, reservation, analytics, invoice, email, notification, imageStorage, googleAuth, product, inventory, audit, family)"]
+  Services --> Models["Mongoose Models (13 collections)"]
 ```
 
-## 4. MongoDB Database Schema (10 Collections)
+## 4. MongoDB Database Schema (13 Collections)
 
 ```mermaid
 erDiagram
@@ -59,6 +59,13 @@ erDiagram
   PRODUCT ||--o{ PRODUCTVIEW : tracked_in
   COUPON ||--o{ COUPONREDEMPTION : tracks
   ORDER ||--o| COUPONREDEMPTION : applies
+  PRODUCT ||--o{ STOCKMOVEMENT : "changes stock in"
+  ORDER ||--o{ STOCKMOVEMENT : causes
+  USER ||--o{ AUDITLOG : "acts as administrator in"
+  RATELIMITCOUNTER {
+    string key
+    date expiresAt
+  }
   NOTIFICATION {
     string type
     string status
@@ -164,6 +171,7 @@ stateDiagram-v2
   paid --> shipped : Admin transition
   shipped --> delivered : Admin transition
   paid --> cancelled : Cancel (sets refund_pending + restock once)
+  cancelled --> cancelled : Admin records the refund (refunded, moves no money)
 ```
 
 ## 12. Payment Verification Workflow
@@ -175,7 +183,7 @@ sequenceDiagram
   participant RZP as Razorpay
   participant DB as MongoDB
   C->>API: POST /api/payments/create-order { orderId }
-  API->>DB: Load user's order; use server paymentAmount (paise)
+  API->>DB: Load user's order, use server paymentAmount (paise)
   API->>RZP: Create gateway order (test or live mode)
   API-->>C: { paymentOrderId, amount, currency, keyId }
   C->>API: POST /api/payments/verify { orderId, paymentOrderId, paymentId, signature }
@@ -259,8 +267,8 @@ flowchart TD
 flowchart LR
   Push["Push / PR"] --> CI["ubuntu-latest + MongoDB 8"]
   CI --> Check["npm ci + npm run check"]
-  Check --> Tests["npm test (8) + npm run test:server (48)"]
-  Tests --> E2E["Build mock flag + Playwright --with-deps + E2E, motion and 3-engine browser suites"]
+  Check --> Tests["client, outage and server suites"]
+  Tests --> E2E["Build mock flag + Playwright: shop, catalog, admin, motion and 3-engine suites"]
   E2E --> ProdBuild["Rebuild production-safe + secret scan + API smoke test + npm audit"]
 ```
 
@@ -326,3 +334,18 @@ flowchart LR
 - **Comparison:** the server returns a score per priority for every product. `rankByPriorities` in the browser averages the ones the shopper chose. With no choice there is no recommendation, and a missing value scores 0 and is marked as unknown.
 - **3D models:** `models.js` names a builder and its clickable points per product. Each builder is a separate 1 to 3 kB file, loaded only when its 3D view is opened.
 - **Product views:** counted by `POST /api/products/:id/view` once per visit, so reading a product no longer writes to the database.
+
+## 24. Administrator Access and the Activity Log (`v4.1.0`)
+
+```mermaid
+flowchart TD
+  Req["Request to an administrator route"] --> Tok{"Valid session?"}
+  Tok -->|"No"| R401["401"]
+  Tok -->|"Yes"| Role{"Role in the database,<br/>not the one in the session"}
+  Role -->|"Shopper or former administrator"| R403["403"]
+  Role -->|"Administrator"| Do["Product, stock, order, coupon,<br/>review or role is changed"]
+  Do -->|"stock changed"| Move[("stockmovements")]
+  Do --> Log[("auditlogs: who, what, when.<br/>No route edits or deletes entries")]
+```
+
+The first administrator is made with `server/scripts/promoteAdmin.js`, which only reports unless `--apply` is given. Later role changes are made in the admin area and need the administrator's own password. One administrator always remains. `server/tests/lib/adminRoutes.js` reads all administrator routes from the routers, and a test tries each as every kind of user.

@@ -1,7 +1,7 @@
 import { FAMILIES } from "../data/families.js";
 import { familyOf, formatValue } from "./familyService.js";
+import { rupees } from "./money.js";
 
-const rupees = (n) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 /** One sentence of value per family. Families without a fair single measure are left out. */
 const VALUE_MEASURE = {

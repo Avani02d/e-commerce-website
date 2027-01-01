@@ -1,14 +1,24 @@
 # Shopwise+ Project Status
 
-**Latest Released & Live Production Version:** **`v4.0.0`** (deployed on `main`, https://shopwise-plus.avanidpoojary.tech)  
+**Latest Released & Live Production Version:** **`v4.1.0`** (deployed on `main`, https://shopwise-plus.avanidpoojary.tech)  
 **Hosting & Database:** Vercel Hobby (`bom1` Mumbai) + MongoDB Atlas M0 (`shopwise-prod`, `$0/month`)  
-**Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`, `v3.0.0`, `v3.1.0`
+**Preserved Tags:** `v1.0.0`, `v2.0.0`, `v2.1.0`, `v3.0.0`, `v3.1.0`, `v4.0.0`
 
-**Next Version:** `v4.1.0`, tested locally and waiting for approval. See the [readiness report](V4.1_RELEASE_READINESS.md).
+Checks and open points: [readiness report](V4.1_RELEASE_READINESS.md).
 
 ---
 
-## Live Production (`v4.0.0`)
+## Live Production (`v4.1.0`)
+
+| Page | Performance, phone | Performance, desktop | Largest paint, phone | Largest paint, desktop | Layout shift |
+|---|---|---|---|---|---|
+| Home | 98 | 100 | 2.05 s | 0.47 s | 0 |
+| Catalog | 99 | 100 | 1.86 s | 0.45 s | 0 |
+| Headphones | 99 | 100 | 1.84 s | 0.45 s | 0 |
+
+Measured on the live site on 1 January 2027, median of three runs, one at a time. Accessibility, best practices and SEO are 100 on every page. Blocking time is at most 122 ms on phones and 0 ms on desktop. Details: [release notes](../releases/v4.1.0.md).
+
+## Earlier production (`v4.0.0`)
 
 | Page | Performance, phone | Performance, desktop | Largest paint, phone | Largest paint, desktop | Layout shift |
 |---|---|---|---|---|---|

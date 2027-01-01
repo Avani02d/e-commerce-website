@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { invoiceApi, orderApi } from "../services/api";
+import { rupees } from "../utils/money.js";
 
 const statusSteps = ["pending", "paid", "shipped", "delivered"];
 
@@ -134,8 +135,8 @@ export default function OrderDetailsPage() {
             <span>
               {item.name} × {item.quantity}
             </span>
-            <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
-            <span>₹{item.price.toLocaleString("en-IN")}</span>
+            <strong>{rupees(item.price * item.quantity)}</strong>
+            <span>{rupees(item.price)}</span>
           </div>
         ))}
       </div>
@@ -143,17 +144,17 @@ export default function OrderDetailsPage() {
         <>
           <div className="cart-total order-breakdown">
             <span>Subtotal</span>
-            <span>₹{(order.subtotal ?? (order.total + order.discountAmount / 100)).toLocaleString("en-IN")}</span>
+            <span>{rupees(order.subtotal ?? (order.total + order.discountAmount / 100))}</span>
           </div>
           <div className="cart-total order-breakdown">
             <span>Discount {order.couponCode ? `(${order.couponCode})` : ""}</span>
-            <span className="discount-text">−₹{(order.discountAmount / 100).toLocaleString("en-IN")}</span>
+            <span className="discount-text">−{rupees(order.discountAmount / 100)}</span>
           </div>
         </>
       )}
       <div className="cart-total">
         <span>Total</span>
-        <strong>₹{order.total.toLocaleString("en-IN")}</strong>
+        <strong>{rupees(order.total)}</strong>
       </div>
       {actionError && <p className="form-error">{actionError}</p>}
       <div className="admin-links">

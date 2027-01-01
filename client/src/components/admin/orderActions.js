@@ -6,12 +6,12 @@ import { label, orderRef } from "./format.js";
 export function useOrderStep() {
   const api = useAdminApi();
   const toast = useToast();
-  const { confirm } = useAdminArea();
+  const { confirm, todo } = useAdminArea();
   return async function changeStep(order, status) {
     if (status === order.status) return null;
     if (status === "cancelled" && !(await confirm({
       title: `Cancel order ${orderRef(order._id)}?`, danger: true, action: "Cancel order",
-      body: `The items go back into stock and the customer gets an email. This cannot be undone.${order.paymentStatus === "paid" ? " The payment then has to be refunded." : ""}`
+      body: `The items go back into stock${todo.emailsSent ? " and the customer gets an email" : ""}. This cannot be undone.${order.paymentStatus === "paid" ? " The payment then has to be refunded." : ""}`
     }))) return null;
     try {
       const next = await api.send("PATCH", `/orders/admin/${order._id}/status`, { status });
