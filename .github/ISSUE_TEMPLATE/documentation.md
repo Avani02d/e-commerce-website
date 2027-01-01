@@ -1,16 +1,15 @@
 ---
-name: Documentation Improvement
-about: Fix typos, broken links, or unclear instructions in Shopwise+ documentation
-title: "[Docs]: "
+name: Documentation
+about: Something is wrong, unclear or missing in the documents
+title: ""
 labels: documentation
-assignees: ''
+assignees: ""
 ---
 
-## Affected Document(s)
-List the file path(s) (e.g., `README.md`, `docs/guides/SETUP.md`).
+## Page
 
-## Issue / Improvement
-Describe what is outdated, unclear, broken, or missing.
+<!-- Link or path, for example docs/guides/SETUP.md -->
 
-## Suggested Fix
-Optionally provide the exact wording, correction, or link update.
+## What is wrong or missing
+
+## Suggestion

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/Avani02d/e-commerce-website/security/policy
+    about: Please report it privately. The policy explains how.

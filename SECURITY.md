@@ -1,35 +1,37 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-| Version | Supported | Notes |
-|---|---|---|
-| `v2.1.x` | Yes | Current live production release on Vercel Hobby (`bom1`) |
-| `v2.0.x` | No | Superseded by `v2.1.0` |
-| `v1.0.x` | No | Legacy initial MVP |
+| Version | Supported |
+|---|---|
+| 4.1.x | Yes, this is the live version |
+| 4.0.x and older | No. Please update |
 
-## Reporting a Vulnerability
+Fixes are made on `main` and released as a new version. Older releases stay available for reference.
 
-**Please do not report security vulnerabilities in public GitHub issues, discussions, or pull requests.**
+## Reporting a vulnerability
 
-To report a vulnerability privately:
+**Please do not describe a vulnerability in a public issue, discussion or pull request.**
 
-1. Use GitHub's **Private Vulnerability Reporting** (under the repository **Security** tab → **Advisories** → **Report a vulnerability**), if enabled on this repository.
-2. Never include real credentials, production tokens, customer personal data, or live exploit payloads in any public message.
+1. Open the repository's **Security** tab and choose **Report a vulnerability**. Only the maintainer can read the report.
+2. If that button is not there, open an issue that says only that you would like to report a security problem. Leave out every detail. You will be told how to send it privately.
 
-When submitting a report, please include:
+Helpful in a private report:
 
-- A concise description of the issue and potential impact.
-- Steps to reproduce using a local isolated environment.
-- Any relevant file paths or affected endpoints.
-- Suggested remediation, if known.
+- what can happen, and which page, route or file is affected
+- steps to reproduce it on a local copy
+- an idea for a fix, if you have one
 
-## Public Demo Limitations
+This project is maintained by one person in their spare time, so there is no promised response time. Please allow time for a fix before you publish anything.
 
-The public deployment at https://shopwise-plus.avanidpoojary.tech is a portfolio demonstration environment:
+## When testing
 
-- Online payments (`PAYMENT_MODE=disabled`), live email delivery (`EMAIL_MODE=disabled`), cloud image uploads (`IMAGE_STORAGE_MODE=disabled`), Google OAuth, and paid OpenAI API calls are intentionally disabled.
-- Do **not** enter real payment card details, sensitive personal information, or reused passwords on the public demo.
-- Demonstration Cash-on-Delivery (COD) orders do not collect money or ship physical goods.
+- Use a [local copy](docs/guides/SETUP.md), not the live shop.
+- Do not try to read, change or delete other people's data, and do not overload the service.
+- Never put passwords, keys, tokens, database addresses or personal data into an issue, a pull request or a screenshot. If a secret was published by mistake, change it first and delete the text afterwards.
 
-For a technical summary of implemented controls (JWT/RBAC, NoSQL sanitization, atomic inventory/coupon guards, distributed MongoDB rate limiting, CSP headers, and webhook signature verification), see [`docs/security/V2_SECURITY_REPORT.md`](docs/security/V2_SECURITY_REPORT.md).
+## About the live demo
+
+The shop is a demonstration. Orders are cash on delivery, cost nothing and ship nothing. Online payments, email, image uploads, sign-in with Google and OpenAI are switched off. Do not use a password there that you use anywhere else, and do not enter real personal data.
+
+The controls in the code are described in the [security overview](docs/security/SECURITY_OVERVIEW.md).

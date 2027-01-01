@@ -1,31 +1,30 @@
 ---
-name: Bug Report
-about: Report a confirmed bug or unexpected behavior in Shopwise+
-title: "[Bug]: "
+name: Bug report
+about: Something does not work as it should
+title: ""
 labels: bug
-assignees: ''
+assignees: ""
 ---
 
-## Description
-A clear and concise description of the bug.
+<!-- Security problem? Please do not describe it here. See SECURITY.md -->
 
-## Steps to Reproduce
-1. Go to '...'
-2. Click on '...'
-3. Enter '...'
-4. Observe error
+## What happens
 
-## Expected Behavior
-What you expected to happen.
+## What you expected
 
-## Actual Behavior
-What actually happened (include HTTP status codes or console messages if available, **without** pasting secrets or tokens).
+## Steps to reproduce
 
-## Environment
-- Location: [ ] Live demo (`shopwise-plus.avanidpoojary.tech`) / [ ] Local development
-- Branch / Version: (e.g., `v2.1.0`)
-- OS & Browser: (e.g., Windows 11, Chrome 131)
-- Viewport: (e.g., Desktop 1440px / Mobile 375px)
+1.
+2.
+3.
 
-## Screenshots
-If applicable, add screenshots to help explain the issue (avoid showing private data).
+## Where
+
+- Live demo or local copy:
+- Version or commit:
+- Browser and system:
+- Device or window size:
+
+## Messages and pictures
+
+<!-- Console or server messages help. Remove passwords, tokens and personal data first. -->
