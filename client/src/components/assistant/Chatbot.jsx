@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { askAI } from "../../services/api";
 import { getPrimaryImage } from "../../utils/productMedia.js";
 import { IconClose, IconMessage } from "../common/Icons.jsx";
+import { rupees } from "../../utils/money.js";
 
 const INITIAL_MESSAGE = {
   role: "assistant",
@@ -128,7 +129,7 @@ export default function Chatbot({ open: controlledOpen, setOpen: setControlledOp
                           {img && <img src={img.url} alt={p.name} className="chat-product-thumb" />}
                           <div className="chat-product-info">
                             <span className="chat-product-name">{p.name}</span>
-                            <strong>₹{p.price.toLocaleString("en-IN")}</strong>
+                            <strong>{rupees(p.price)}</strong>
                           </div>
                         </Link>
                       );

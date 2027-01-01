@@ -1,6 +1,7 @@
 import { FAMILIES } from "../data/families.js";
 import { editDistance, familyOf, findFamilies } from "./familyService.js";
 import { describeAttribute, meets, parseRequirements, rankingValue } from "./requirementParser.js";
+import { rupees } from "./money.js";
 
 const STOP_WORDS = new Set([
   "a", "an", "and", "are", "best", "buy", "for", "from", "get", "good",
@@ -318,7 +319,7 @@ export function searchProductsHybrid(products, rawQuery, filters = {}) {
     reasons.unshift(...facts);
 
     if (effectiveCategory) reasons.push(`Category: ${product.category}`);
-    if (effectiveMaxPrice !== null) reasons.push(`Within ₹${effectiveMaxPrice.toLocaleString("en-IN")}`);
+    if (effectiveMaxPrice !== null) reasons.push(`Within ${rupees(effectiveMaxPrice)}`);
     if ((product.stock ?? 0) > 0) score += 0.5;
 
     if (parsed.budgetIntent === "affordable") {

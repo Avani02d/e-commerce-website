@@ -12,6 +12,7 @@ import { firstOption } from "../../utils/variants.js";
 import OptionPicker from "./OptionPicker.jsx";
 import ImagePlaceholder from "./ImagePlaceholder.jsx";
 import { IconArrowRight, IconClose, IconCompare, IconHeart, IconStar } from "../common/Icons.jsx";
+import { rupees } from "../../utils/money.js";
 
 export default function QuickViewModal({ product: requested, onClose }) {
   const { mounted, layer } = usePresence(Boolean(requested), 180);
@@ -104,7 +105,7 @@ export default function QuickViewModal({ product: requested, onClose }) {
             <h2 id="quickview-title">{product.name}</h2>
 
             <div className="qv-meta-row">
-              <strong className="qv-price">₹{Number(price).toLocaleString("en-IN")}</strong>
+              <strong className="qv-price">{rupees(Number(price))}</strong>
               {product.ratingCount > 0 && (
                 <span className="rating-pill">
                   <IconStar size={14} filled />

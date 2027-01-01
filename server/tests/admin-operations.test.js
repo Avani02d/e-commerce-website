@@ -195,6 +195,19 @@ describe("Admin operations and access control", () => {
     assert.equal((await call("DELETE", `/coupons/admin/${unused._id}`)).status, 200);
   });
 
+  it("says that customers get emails only when they really do", async () => {
+    const before = process.env.EMAIL_MODE;
+    const sent = async (mode) => {
+      process.env.EMAIL_MODE = mode;
+      return (await call("GET", "/admin/todo")).data.emailsSent;
+    };
+    try {
+      assert.deepEqual([await sent("live"), await sent("preview"), await sent("disabled"), await sent("nonsense")], [true, false, false, false]);
+    } finally {
+      process.env.EMAIL_MODE = before;
+    }
+  });
+
   it("reports real totals on the dashboard", async () => {
     await Order.deleteMany({});
     await newOrder();

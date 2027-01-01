@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import OpenAI from "openai";
 import Product, { ON_SALE } from "../models/Product.js";
 import { buildPriorities, buildRows, prosAndCons, valueFor } from "./comparisonFacts.js";
+import { rupees } from "./money.js";
 
 function normalizeSpecs(specs) {
   if (!specs) return {};
@@ -63,7 +64,7 @@ export function buildComparisonMatrix(products) {
   const inStockItems = items.filter((i) => i.stock > 0);
   const summaryParts = [];
   if (lowestItem) {
-    summaryParts.push(`${lowestItem.name} is the most affordable at ₹${lowestItem.price.toLocaleString("en-IN")}.`);
+    summaryParts.push(`${lowestItem.name} is the most affordable at ${rupees(lowestItem.price)}.`);
   }
   if (inStockItems.length === items.length) {
     summaryParts.push("All compared products are currently in stock.");

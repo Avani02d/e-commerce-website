@@ -9,9 +9,10 @@ import { listWords, rankByPriorities } from "../utils/comparison.js";
 import ImagePlaceholder from "../components/product/ImagePlaceholder.jsx";
 import { IconArrowRight, IconStar } from "../components/common/Icons.jsx";
 import "../styles/compare.css";
+import { rupees } from "../utils/money.js";
 
 const VIEW_NAMES = ["Main picture", "Second picture", "In use"];
-const money = (n) => `₹${n.toLocaleString("en-IN")}`;
+const money = rupees;
 const differ = (values) => new Set(values.map(String)).size > 1;
 
 export default function ComparePage() {
