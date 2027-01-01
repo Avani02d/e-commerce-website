@@ -10,7 +10,7 @@ import { CATALOG } from "../data/catalog.js";
 import Product from "../models/Product.js";
 
 const name = `shopwise_scripts_test_${process.pid}`;
-const uri = `mongodb://127.0.0.1:27017/${name}`;
+const uri = `${process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017"}/${name}`;
 const file = path.join(os.tmpdir(), `${name}.json`);
 const run = (script, ...args) => spawnSync(process.execPath, [fileURLToPath(new URL(`../scripts/${script}`, import.meta.url)), ...args], { env: { ...process.env, MONGO_URI: uri }, encoding: "utf8", timeout: 20000 });
 const add = (...args) => run("addProducts.js", `--database=${name}`, ...args);
