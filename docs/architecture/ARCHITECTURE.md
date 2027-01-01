@@ -183,7 +183,7 @@ sequenceDiagram
   participant RZP as Razorpay
   participant DB as MongoDB
   C->>API: POST /api/payments/create-order { orderId }
-  API->>DB: Load user's order; use server paymentAmount (paise)
+  API->>DB: Load user's order, use server paymentAmount (paise)
   API->>RZP: Create gateway order (test or live mode)
   API-->>C: { paymentOrderId, amount, currency, keyId }
   C->>API: POST /api/payments/verify { orderId, paymentOrderId, paymentId, signature }
