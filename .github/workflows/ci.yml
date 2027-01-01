@@ -1,8 +1,18 @@
 name: CI
 
+# Once per pull request and once on main. Branches and tags hold commits that are tested in one of the two.
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run that is still going. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
