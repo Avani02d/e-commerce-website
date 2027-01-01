@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { CATALOG } from "../data/catalog.js";
 import Product from "../models/Product.js";
+import User from "../models/User.js";
 
 const name = `shopwise_scripts_test_${process.pid}`;
 const uri = `${process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017"}/${name}`;
@@ -70,5 +71,22 @@ describe("Adding the finished catalog products and undoing it", () => {
     await Product.updateOne({ _id: sold.id }, { $inc: { stock: 1 } });
     assert.match(undo("--apply").stdout, /2 removed, 0 kept, 6 products left/);
     assert.deepEqual(await products(), old);
+  });
+
+  it("makes exactly one registered account an administrator, and only in the named database", async () => {
+    await User.create([{ name: "Owner", email: "owner@example.test", password: "x".repeat(60) }, { name: "Customer", email: "customer@example.test", password: "x".repeat(60) }]);
+    const all = () => User.find().select("+password").sort({ email: 1 }).lean();
+    const start = await all();
+    const promote = (...args) => run("promoteAdmin.js", ...args);
+    assert.match(promote("owner@example.test", `--database=${name}`).stdout, /2 accounts, 0 administrators\s+Report only/);
+    assert.match(promote("owner@example.test", "--database=another", "--apply").stderr, /Nothing was changed/);
+    assert.equal(promote("nobody@example.test", `--database=${name}`, "--apply").status, 1);
+    assert.deepEqual(await all(), start);
+    assert.match(promote("Owner@Example.test", `--database=${name}`, "--apply").stdout, /Admin access granted[\s\S]*2 accounts, 1 administrators/);
+    const [customer, owner] = await all();
+    assert.deepEqual(customer, start[0]);
+    assert.deepEqual({ ...owner, role: "user", updatedAt: start[1].updatedAt }, start[1], "only the role and the date of the change");
+    assert.match(promote("owner@example.test", `--database=${name}`, "--apply").stdout, /already. Nothing was changed/);
+    await User.deleteMany({});
   });
 });
