@@ -2,6 +2,24 @@
 
 **Not run yet. Every step that writes needs the owner's approval.**
 
+## Adding only the new products
+
+For the live shop. `addProducts.js` can only insert, so the 6 existing products cannot change. The steps further down, with `seed:products`, also fill empty fields of those 6; that is a separate decision.
+
+| | Command | Must say |
+|---|---|---|
+| Report | `node server/scripts/addProducts.js --database=shopwise-prod` | 11 new, 6 present, 15 left out, 0 conflicts |
+| Write | the same with `--apply --expect=11 --save=<file>` | 11 added, 17 products now; 6 of 6 identical |
+| Repeat the report | as above | 0 new, 17 present |
+| Undo, report | `node server/scripts/undoProducts.js --database=shopwise-prod --file=<file>` | 11 can be removed |
+| Undo | the same with `--apply` | 11 removed, 6 products left |
+
+The user for writing needs `read` on `shopwise-prod` and the action `insert` on its collection `products`, nothing else. Undoing needs `remove` instead of `insert`. Products that were ordered, put into a cart, reviewed, used in a coupon or changed in stock are never removed; archive those in the admin area.
+
+Until the fields are filled, the 6 old products show "Not listed" for specifications in the comparison. The catalog has no SKUs; they can be entered in the admin area.
+
+Tried on 1 January 2027 on a temporary server restored from the live backup, with exactly these rights: report, write, repeat, two runs at once, undo. The 6 old products stayed identical in every field.
+
 ## What changes
 
 | | |

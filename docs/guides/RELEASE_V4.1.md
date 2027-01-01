@@ -1,6 +1,6 @@
 # Releasing v4.1.0: catalog and admin area
 
-**The code is live since 31 December 2026 (`77ca6fc`). The indexes, the new products, the administrator and the tag are still to come. Every step that writes to the live shop needs the owner's approval.** Commands are for Windows PowerShell, started in the project folder.
+**The code is live since 31 December 2026 (`77ca6fc`). The 10 indexes were created on 1 January 2027. The new products, the administrator and the tag are still to come. Every step that writes to the live shop needs the owner's approval.** Commands are for Windows PowerShell, started in the project folder.
 
 ## Open points
 
@@ -126,7 +126,7 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 6. Until the end of the checks, push nothing else to `main` and do not redeploy: that would use up the one step back.
 7. **Indexes**, which Vercel does not create: `node server/scripts/checkIndexes.js --database=shopwise-prod`. It only reads. It must end with "10 missing, 0 problems": no index with other rules, no duplicates. After approval `npm --prefix server run indexes -- --apply --database=shopwise-prod`.
 8. **Administrator.** The live database has no accounts yet, so register in the live shop first. Then `npm --prefix server run make:admin -- <email>`, then sign in again.
-9. **New products:** the report, write and repeat steps of [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md). The report must say 11 new, 6 filled, 15 waiting, 0 conflicts.
+9. **New products:** [CATALOG_MIGRATION.md](CATALOG_MIGRATION.md), "Adding only the new products". The report must say 11 new, 6 present, 15 left out, 0 conflicts. This may also be done before step 8.
 10. **Fingerprint again.** It must say "6 kept price, stock and text, 0 changed, 0 missing". A sale in between changes the stock of that product.
 11. Go through the list below. Then close the PowerShell window, so that it forgets the address.
 
