@@ -53,7 +53,8 @@ Measured on the live site on 1 January 2027, median of three runs, one at a time
 
 | Check | Result |
 |---|---|
-| Automated checks | 311 pass: 124 server, 22 client and outage, 65 shopping, 21 catalog and 3D, 23 admin area, 21 motion, 35 in Chromium, Firefox and WebKit |
+| Automated checks | 314 pass: 125 server, 24 client and outage, 65 shopping, 21 catalog and 3D, 23 admin area, 21 motion, 35 in Chromium, Firefox and WebKit |
+| Management test on the live shop | Product, stock, coupon, order with cancellation and review: everything back to 17 products and 269 units |
 | Live shop, read only | 28 of 28: products, pictures, 3D, search, comparison, layouts |
 | Administrator routes | 50 of 50 refuse visitors, shoppers and former administrators |
 | Package vulnerabilities | 0 known (`npm audit`) |
@@ -148,6 +149,15 @@ Details: [motion system](docs/design/MOTION_DESIGN_SYSTEM.md) · [design system]
 - **Security & Reliability:** HS256 JWT + DB-backed RBAC, single-use SHA-256 password reset invalidation, integer-paise server pricing, atomic stock & coupon concurrency guards, MongoDB TTL distributed rate limiting (`RateLimitCounter`), Helmet 9 CSP, strict CORS, and `PAYMENT_MODE=disabled` safety.
 - **PWA & Serverless:** Installable manifest, `sw.js` (`shopwise-static-v4`, strict private-API exclusions, Three.js excluded from precache), CSP-clean `/offline.html`, single-project Vercel Hobby (`bom1`), and `CRON_SECRET`-protected daily maintenance sweep.
 
+### Live and switched off
+
+| Live on the demo | In the code, switched off on the demo |
+|---|---|
+| Catalog, search, comparison, recommendations, 3D | Online payments (Razorpay): orders are cash on delivery, nothing is charged or shipped |
+| Accounts, cart, coupons, orders, reviews, PDF summaries | Email (Resend): messages are listed for the administrator, not sent |
+| Admin area with roles, stock history and activity log | Image uploads (Cloudinary) |
+| Assistant that answers from the catalog | Answers from OpenAI, sign-in with Google |
+
 ---
 
 ## System Architecture
@@ -158,13 +168,13 @@ flowchart LR
     CDN -.->|"async lazy chunk"| WGL["Three.js PBR Scene & 360° Viewer<br/>(six products, built in code)"]
     CDN -->|"/api/*"| API["Express 5 Serverless Function<br/>(api/index.js · bom1 Mumbai)"]
     API --> SEC["Helmet 9 CSP · CORS · Sanitizer<br/>JWT · RBAC · Mongo Rate Limit"]
-    SEC --> SVC["Discovery & Commerce Services<br/>Search · Recs · Orders · Coupons · PDF"]
+    SEC --> SVC["Discovery & Commerce Services<br/>Search · Recs · Orders · Coupons · PDF<br/>Admin · Stock history · Activity log"]
     SVC --> DB[("MongoDB Atlas M0<br/>shopwise-prod (Cached Pool)")]
     CRON["Vercel Cron (0 3 * * *)<br/>CRON_SECRET"] --> API
     SVC -.->|"disabled in demo"| OPT["Razorpay · Resend · Cloudinary<br/>Google OAuth · OpenAI"]
 ```
 
-Detailed diagrams (20 workflows) live in [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md).
+Detailed diagrams (24) live in [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md).
 
 ---
 
@@ -193,9 +203,9 @@ npm run dev                             # API :5000 + Client :5173
 ```
 
 ```bash
-npm run check          # Vite build + 34 server/API syntax checks
+npm run check          # Vite build + server/API syntax checks
 npm test               # Client security & DB-outage (HTTP 503) tests
-npm run test:server    # 16 backend & Vercel serverless suites
+npm run test:server    # Server and Vercel serverless suites
 npm run test:e2e:all   # 5 isolated Playwright E2E suites (temp MongoDB DBs)
 npm run audit:lighthouse
 npm run test:e2e:catalog   # Catalog, search, comparison and 3D models
@@ -221,9 +231,9 @@ e-commerce-website/
 │       ├── context/          # Auth, Cart, Compare, Motion, Theme, Toast, Wishlist
 │       ├── pages/            # ProductDetails, Compare, OrderDetails, PasswordReset
 │       ├── services/         # API client & Razorpay loader
-│       └── utils/            # productMedia.js (images, 3D models)
+│       └── utils/            # Images and 3D models, money format, comparison, options
 ├── server/                   # Express 5 API (config, controllers, middleware, models, routes, services, scripts, tests)
-├── e2e/                      # Isolated Playwright runner, 8 suites & Lighthouse audit
+├── e2e/                      # Isolated Playwright runner, 10 suites & Lighthouse audit
 ├── docs/                     # assets, architecture, api, guides, design, security, testing, portfolio, releases, reports, screenshots, archive
 ├── README.md · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE
 └── vercel.json · Dockerfile · docker-compose.yml · render.yaml (legacy)
@@ -236,7 +246,7 @@ e-commerce-website/
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · [`docs/security/V2_SECURITY_REPORT.md`](docs/security/V2_SECURITY_REPORT.md)
 - **Full Documentation Hub:** [`docs/README.md`](docs/README.md)
 - **Design & 3D Docs:** [`CREATIVE_DIRECTION.md`](docs/design/CREATIVE_DIRECTION.md) · [`MOTION_DESIGN_SYSTEM.md`](docs/design/MOTION_DESIGN_SYSTEM.md) · [`3D_ASSET_GUIDE.md`](docs/design/3D_ASSET_GUIDE.md) · [`ASSET_LICENSES.md`](docs/design/ASSET_LICENSES.md)
-- **Release & Reports:** [`v4.1.0.md`](docs/releases/v4.1.0.md) · [`V4.1_RELEASE_READINESS.md`](docs/reports/V4.1_RELEASE_READINESS.md) · [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
+- **Release & Reports:** [`v4.1.0.md`](docs/releases/v4.1.0.md) · [`V4.1_RELEASE_REPORT.md`](docs/reports/V4.1_RELEASE_REPORT.md) · [`V4.1_RELEASE_READINESS.md`](docs/reports/V4.1_RELEASE_READINESS.md) · [`v4.0.0.md`](docs/releases/v4.0.0.md) · [`PREMIUM_MOTION_REPORT.md`](docs/reports/PREMIUM_MOTION_REPORT.md) · [`v3.0.0.md`](docs/releases/v3.0.0.md) · [`V3_PRODUCTION_RELEASE_REPORT.md`](docs/reports/V3_PRODUCTION_RELEASE_REPORT.md) · [`3D_PERFORMANCE_REPORT.md`](docs/testing/3D_PERFORMANCE_REPORT.md)
 - **Career Resources:** [`CAREER_PORTFOLIO.md`](docs/portfolio/CAREER_PORTFOLIO.md) · [`INTERVIEW_PREPARATION.md`](docs/portfolio/INTERVIEW_PREPARATION.md) · [`DEMO_SCRIPT.md`](docs/portfolio/DEMO_SCRIPT.md)
 
 ---

@@ -1,6 +1,6 @@
-# Shopwise+: Technical Interview Preparation (127 Q&As)
+# Shopwise+: Technical Interview Preparation (130 Q&As)
 
-Every answer below is grounded strictly in the **actual codebase**. Questions 1 to 103 were written for v2.0 to v3.0; where the 3D code has changed since, questions 104 to 127 are the current answer. No fabricated architecture or metrics.
+Every answer below is grounded strictly in the **actual codebase**. Questions 1 to 103 were written for v2.0 to v3.0; where the 3D code has changed since, questions 104 to 130 are the current answer. No fabricated architecture or metrics.
 
 ---
 
@@ -179,3 +179,5 @@ These replace the 3D details in 89 to 103: `ProductScene` and `StoryShowcase` no
 126. **What did a final check find that tests had not?** One suggested search returned nothing, because the matching product was not on sale yet. A label said "Frequently ordered" after a single order. Both were fixed, and a test now runs every suggestion against the products on sale.
 127. **Two branches changed the same project at once. How did you avoid conflicts?** Each had its own Git worktree. The admin branch builds on the catalog branch, so the order of merging is clear. I merged them in a temporary copy and ran the suites of both there before proposing the release.
 128. **How do you know that no admin route is open by mistake?** A test reads the routes from the routers instead of from a list I keep, and fails if one under `/admin` has no administrator check. It tries each as visitor, with an invalid session, as shopper, with an old administrator session and as administrator. The role comes from the database on every request, so an old session gives nothing.
+129. **How did you test changes on the live shop without leaving traces?** I rehearsed every step on a local copy shaped like the live shop and measured which records each step leaves. Then I did it live with a separate customer account: draft product, stock up and down, coupon, one cash on delivery order that was cancelled, one review. Afterwards the catalog was compared with a copy from before. Products and stock were the same. What stays is known: the customer, the cancelled order, unsent notifications and the log.
+130. **How do you go back after two deployments?** Instant Rollback on the Hobby plan reaches only the deployment before. So I bundle changes into as few merges as possible, use merge commits, and tried the reverts on a copy: reverting both merges, newest first, gives exactly the files of v4.0.0. The database changes only add fields, so the old version can read them.

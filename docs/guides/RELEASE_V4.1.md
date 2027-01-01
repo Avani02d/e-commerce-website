@@ -146,6 +146,8 @@ While `mongodump` runs, its address is visible to programs of your own Windows a
 
 ## Emergency: going back
 
+**After the second deployment of v4.1.0** (corrections and documents), Instant Rollback leads to the first one, `77ca6fc`, and not to v4.0.0. That is right for a fault in the second deployment. For v4.0.0, go back in Git: revert the newer merge first, then the older one, and push once: `git revert -m 1 <merge of the release documents>`, `git revert -m 1 77ca6fc`. Tried on a copy: the result is exactly v4.0.0. The live shop follows after one build. The steps below apply as well.
+
 **The shop is broken, the data is fine. About a minute.**
 
 1. Vercel, **Deployments**, v4.0.0 (`90a544b`), **Instant Rollback**. If it is not offered, because something was deployed in between, do step 4 at once: it brings v4.0.0 back in the time of one build.

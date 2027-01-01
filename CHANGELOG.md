@@ -40,6 +40,8 @@
 ### Fixed
 - Percentage coupons above 100% could be created by editing one.
 - Overlapping changes to one cart no longer lose a change or answer with an error.
+- Amounts with paise show two decimals, ₹629.10 instead of ₹629.1. The shop and the API each have one money format.
+- Cancelling an order mentions an email to the customer only when emails are really sent.
 - A suggested search found nothing among the products on sale.
 - The assistant button covered the footer's last line on wide screens.
 

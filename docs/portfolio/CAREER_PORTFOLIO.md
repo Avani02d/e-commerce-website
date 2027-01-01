@@ -30,9 +30,13 @@
 >
 > You can also open the earbuds' case and switch on the lamp in 3D.
 >
+> Behind it is an admin area for stock, orders, coupons and roles. Every change is logged, and a test tries each of its 50 routes as visitor, shopper and former administrator.
+>
 > Live: https://shopwise-plus.avanidpoojary.tech
 > Code: https://github.com/Avani02d/e-commerce-website
 > (Demo shop: the products are fictional, their images are AI-generated, and online payments are switched off.)
+
+**Say what is live.** Live: catalog, search, comparison, 3D, accounts, cash on delivery orders, reviews, coupons, admin area. In the code and tested, but switched off: Razorpay payments, emails, Cloudinary uploads, Google sign-in, OpenAI answers. There are no real customers or sales.
 
 ## v4.0.0, Cinematic Commerce Experience
 

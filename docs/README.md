@@ -61,6 +61,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [PROJECT_STATUS.md](reports/PROJECT_STATUS.md) | Current implementation status across live `v2.1.0` and pending external integrations |
+| [V4.1_RELEASE_REPORT.md](reports/V4.1_RELEASE_REPORT.md) | Final result of v4.1.0: checks, limitations, going back, deployment plan |
 | [V4.1_RELEASE_READINESS.md](reports/V4.1_RELEASE_READINESS.md) | What was checked for v4.1.0, results, open points and release order |
 | [PREMIUM_MOTION_REPORT.md](reports/PREMIUM_MOTION_REPORT.md) | Implementation, performance, tests and before/after media for the premium 3D motion branch |
 | [V3.1_REFINEMENT_REPORT.md](reports/V3.1_REFINEMENT_REPORT.md) | Resolution matrix, recommendation tests, and screenshots for the `v3.1.0` refinement branch |
@@ -72,7 +73,7 @@ Welcome to the central documentation index for **Shopwise+**.
 | Document | Description |
 |---|---|
 | [CAREER_PORTFOLIO.md](portfolio/CAREER_PORTFOLIO.md) | Resume bullets, LinkedIn announcement draft, project descriptions, and skills summary |
-| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 127 technical interview questions and answers across React, Node, MongoDB, AI, security, serverless, 3D and testing |
+| [INTERVIEW_PREPARATION.md](portfolio/INTERVIEW_PREPARATION.md) | 130 technical interview questions and answers across React, Node, MongoDB, AI, security, serverless, 3D and testing |
 | [DEMO_SCRIPT.md](portfolio/DEMO_SCRIPT.md) | 30-second pitch through 10-minute walkthrough scripts and recording sequence |
 
 ## Release History
